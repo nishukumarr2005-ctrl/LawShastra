@@ -40,6 +40,11 @@ export async function apiRequest<T>(endpoint: string, options: { method?: string
     throw new Error('Session expired. Please sign in again.')
   }
 
+  if (response.status === 429) {
+    // Don't clear auth on throttling — the credentials are still valid.
+    throw new Error('Too many requests. Please wait a moment and try again.')
+  }
+
   if (!response.ok) {
     const errorBody = await response.json().catch(() => null)
     throw new Error(errorBody?.message || 'Request failed')

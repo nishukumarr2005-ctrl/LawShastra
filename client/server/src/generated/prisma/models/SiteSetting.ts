@@ -42,6 +42,7 @@ export type SiteSettingMinAggregateOutputType = {
   contactPhone: string | null
   maintenanceMode: boolean | null
   defaultTheme: string | null
+  footerConfig: string | null
   updatedAt: Date | null
 }
 
@@ -53,6 +54,7 @@ export type SiteSettingMaxAggregateOutputType = {
   contactPhone: string | null
   maintenanceMode: boolean | null
   defaultTheme: string | null
+  footerConfig: string | null
   updatedAt: Date | null
 }
 
@@ -64,6 +66,7 @@ export type SiteSettingCountAggregateOutputType = {
   contactPhone: number
   maintenanceMode: number
   defaultTheme: number
+  footerConfig: number
   updatedAt: number
   _all: number
 }
@@ -85,6 +88,7 @@ export type SiteSettingMinAggregateInputType = {
   contactPhone?: true
   maintenanceMode?: true
   defaultTheme?: true
+  footerConfig?: true
   updatedAt?: true
 }
 
@@ -96,6 +100,7 @@ export type SiteSettingMaxAggregateInputType = {
   contactPhone?: true
   maintenanceMode?: true
   defaultTheme?: true
+  footerConfig?: true
   updatedAt?: true
 }
 
@@ -107,6 +112,7 @@ export type SiteSettingCountAggregateInputType = {
   contactPhone?: true
   maintenanceMode?: true
   defaultTheme?: true
+  footerConfig?: true
   updatedAt?: true
   _all?: true
 }
@@ -205,6 +211,7 @@ export type SiteSettingGroupByOutputType = {
   contactPhone: string | null
   maintenanceMode: boolean
   defaultTheme: string
+  footerConfig: string | null
   updatedAt: Date
   _count: SiteSettingCountAggregateOutputType | null
   _avg: SiteSettingAvgAggregateOutputType | null
@@ -239,6 +246,7 @@ export type SiteSettingWhereInput = {
   contactPhone?: Prisma.StringNullableFilter<"SiteSetting"> | string | null
   maintenanceMode?: Prisma.BoolFilter<"SiteSetting"> | boolean
   defaultTheme?: Prisma.StringFilter<"SiteSetting"> | string
+  footerConfig?: Prisma.StringNullableFilter<"SiteSetting"> | string | null
   updatedAt?: Prisma.DateTimeFilter<"SiteSetting"> | Date | string
 }
 
@@ -250,6 +258,7 @@ export type SiteSettingOrderByWithRelationInput = {
   contactPhone?: Prisma.SortOrderInput | Prisma.SortOrder
   maintenanceMode?: Prisma.SortOrder
   defaultTheme?: Prisma.SortOrder
+  footerConfig?: Prisma.SortOrderInput | Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -264,6 +273,7 @@ export type SiteSettingWhereUniqueInput = Prisma.AtLeast<{
   contactPhone?: Prisma.StringNullableFilter<"SiteSetting"> | string | null
   maintenanceMode?: Prisma.BoolFilter<"SiteSetting"> | boolean
   defaultTheme?: Prisma.StringFilter<"SiteSetting"> | string
+  footerConfig?: Prisma.StringNullableFilter<"SiteSetting"> | string | null
   updatedAt?: Prisma.DateTimeFilter<"SiteSetting"> | Date | string
 }, "id">
 
@@ -275,6 +285,7 @@ export type SiteSettingOrderByWithAggregationInput = {
   contactPhone?: Prisma.SortOrderInput | Prisma.SortOrder
   maintenanceMode?: Prisma.SortOrder
   defaultTheme?: Prisma.SortOrder
+  footerConfig?: Prisma.SortOrderInput | Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.SiteSettingCountOrderByAggregateInput
   _avg?: Prisma.SiteSettingAvgOrderByAggregateInput
@@ -294,6 +305,7 @@ export type SiteSettingScalarWhereWithAggregatesInput = {
   contactPhone?: Prisma.StringNullableWithAggregatesFilter<"SiteSetting"> | string | null
   maintenanceMode?: Prisma.BoolWithAggregatesFilter<"SiteSetting"> | boolean
   defaultTheme?: Prisma.StringWithAggregatesFilter<"SiteSetting"> | string
+  footerConfig?: Prisma.StringNullableWithAggregatesFilter<"SiteSetting"> | string | null
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"SiteSetting"> | Date | string
 }
 
@@ -305,6 +317,7 @@ export type SiteSettingCreateInput = {
   contactPhone?: string | null
   maintenanceMode?: boolean
   defaultTheme?: string
+  footerConfig?: string | null
   updatedAt?: Date | string
 }
 
@@ -316,6 +329,7 @@ export type SiteSettingUncheckedCreateInput = {
   contactPhone?: string | null
   maintenanceMode?: boolean
   defaultTheme?: string
+  footerConfig?: string | null
   updatedAt?: Date | string
 }
 
@@ -327,6 +341,7 @@ export type SiteSettingUpdateInput = {
   contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maintenanceMode?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultTheme?: Prisma.StringFieldUpdateOperationsInput | string
+  footerConfig?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -338,6 +353,7 @@ export type SiteSettingUncheckedUpdateInput = {
   contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maintenanceMode?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultTheme?: Prisma.StringFieldUpdateOperationsInput | string
+  footerConfig?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -349,6 +365,7 @@ export type SiteSettingCreateManyInput = {
   contactPhone?: string | null
   maintenanceMode?: boolean
   defaultTheme?: string
+  footerConfig?: string | null
   updatedAt?: Date | string
 }
 
@@ -360,6 +377,7 @@ export type SiteSettingUpdateManyMutationInput = {
   contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maintenanceMode?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultTheme?: Prisma.StringFieldUpdateOperationsInput | string
+  footerConfig?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -371,6 +389,7 @@ export type SiteSettingUncheckedUpdateManyInput = {
   contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   maintenanceMode?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultTheme?: Prisma.StringFieldUpdateOperationsInput | string
+  footerConfig?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -382,6 +401,7 @@ export type SiteSettingCountOrderByAggregateInput = {
   contactPhone?: Prisma.SortOrder
   maintenanceMode?: Prisma.SortOrder
   defaultTheme?: Prisma.SortOrder
+  footerConfig?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -397,6 +417,7 @@ export type SiteSettingMaxOrderByAggregateInput = {
   contactPhone?: Prisma.SortOrder
   maintenanceMode?: Prisma.SortOrder
   defaultTheme?: Prisma.SortOrder
+  footerConfig?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -408,6 +429,7 @@ export type SiteSettingMinOrderByAggregateInput = {
   contactPhone?: Prisma.SortOrder
   maintenanceMode?: Prisma.SortOrder
   defaultTheme?: Prisma.SortOrder
+  footerConfig?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -425,6 +447,7 @@ export type SiteSettingSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   contactPhone?: boolean
   maintenanceMode?: boolean
   defaultTheme?: boolean
+  footerConfig?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["siteSetting"]>
 
@@ -436,6 +459,7 @@ export type SiteSettingSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   contactPhone?: boolean
   maintenanceMode?: boolean
   defaultTheme?: boolean
+  footerConfig?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["siteSetting"]>
 
@@ -447,6 +471,7 @@ export type SiteSettingSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   contactPhone?: boolean
   maintenanceMode?: boolean
   defaultTheme?: boolean
+  footerConfig?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["siteSetting"]>
 
@@ -458,10 +483,11 @@ export type SiteSettingSelectScalar = {
   contactPhone?: boolean
   maintenanceMode?: boolean
   defaultTheme?: boolean
+  footerConfig?: boolean
   updatedAt?: boolean
 }
 
-export type SiteSettingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "siteName" | "tagline" | "supportEmail" | "contactPhone" | "maintenanceMode" | "defaultTheme" | "updatedAt", ExtArgs["result"]["siteSetting"]>
+export type SiteSettingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "siteName" | "tagline" | "supportEmail" | "contactPhone" | "maintenanceMode" | "defaultTheme" | "footerConfig" | "updatedAt", ExtArgs["result"]["siteSetting"]>
 
 export type $SiteSettingPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "SiteSetting"
@@ -474,6 +500,7 @@ export type $SiteSettingPayload<ExtArgs extends runtime.Types.Extensions.Interna
     contactPhone: string | null
     maintenanceMode: boolean
     defaultTheme: string
+    footerConfig: string | null
     updatedAt: Date
   }, ExtArgs["result"]["siteSetting"]>
   composites: {}
@@ -905,6 +932,7 @@ export interface SiteSettingFieldRefs {
   readonly contactPhone: Prisma.FieldRef<"SiteSetting", 'String'>
   readonly maintenanceMode: Prisma.FieldRef<"SiteSetting", 'Boolean'>
   readonly defaultTheme: Prisma.FieldRef<"SiteSetting", 'String'>
+  readonly footerConfig: Prisma.FieldRef<"SiteSetting", 'String'>
   readonly updatedAt: Prisma.FieldRef<"SiteSetting", 'DateTime'>
 }
     

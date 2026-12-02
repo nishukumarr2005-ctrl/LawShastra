@@ -11,7 +11,7 @@ export function NotFoundPage() {
       </p>
       <Link to="/">
         <Button variant="primary" size="md">
-          Back to EduSphere Home
+          Back to LexQuora Home
         </Button>
       </Link>
     </div>

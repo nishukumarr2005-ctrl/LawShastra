@@ -21,7 +21,7 @@ const seed = () => ({
     { id: 202, title: 'Bail Provisions Overview', slug: 'bail-provisions-overview', categoryId: 2, excerpt: 'Key principles governing bail in India.', content: '', status: 'Review', author: 'Legal Desk', tags: ['criminal', 'procedure'], updatedAt: now() },
   ],
   pages: [
-    { id: 401, title: 'About LawShastra', slug: 'about', status: 'Published', template: 'Standard', content: '', updatedAt: now() },
+    { id: 401, title: 'About LexQuora', slug: 'about', status: 'Published', template: 'Standard', content: '', updatedAt: now() },
     { id: 402, title: 'Contact', slug: 'contact', status: 'Published', template: 'Contact', content: '', updatedAt: now() },
     { id: 403, title: 'Privacy Policy', slug: 'privacy-policy', status: 'Draft', template: 'Legal', content: '', updatedAt: now() },
   ],
@@ -55,8 +55,8 @@ const seed = () => ({
     { id: 1003, component: 'Sticky CTA', desktop: false, tablet: true, mobile: true, note: 'Touch devices' },
   ],
   seoEntries: [
-    { id: 1101, path: '/', title: 'LawShastra - Legal Knowledge Platform', description: 'Browse bare acts, categories and legal resources.', noindex: false },
-    { id: 1102, path: '/categories', title: 'Law Categories | LawShastra', description: 'Explore organized legal categories and subcategories.', noindex: false },
+    { id: 1101, path: '/', title: 'LexQuora - Legal Knowledge Platform', description: 'Browse bare acts, categories and legal resources.', noindex: false },
+    { id: 1102, path: '/categories', title: 'Law Categories | LexQuora', description: 'Explore organized legal categories and subcategories.', noindex: false },
   ],
   roles: [
     { id: 1301, name: 'SUPER_ADMIN', description: 'Full system access', permissions: ['*'] },
@@ -69,9 +69,9 @@ const seed = () => ({
     { id: 1402, key: 'ai-summaries', label: 'AI Summaries', enabled: false, description: 'Show AI-generated act summaries' },
   ],
   settings: {
-    siteName: 'LawShastra',
+    siteName: 'LexQuora',
     tagline: 'Structured legal knowledge for India',
-    supportEmail: 'support@lawshastra.in',
+    supportEmail: 'support@lexquora.in',
     contactPhone: '+91-00000-00000',
     maintenanceMode: false,
     defaultTheme: 'Light',

@@ -98,7 +98,7 @@ export const AdminOverviewPage: React.FC = () => {
             <span className="text-xs font-semibold uppercase tracking-widest text-slate-500 dark:text-slate-400">Admin Dashboard</span>
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">Dashboard</h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Manage and monitor all LawShastra content from one place.</p>
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Manage and monitor all LexQuora content from one place.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant={syncError ? 'orange' : 'emerald'} className="text-xs">
@@ -138,7 +138,7 @@ export const AdminOverviewPage: React.FC = () => {
               <QuickAction to="/admin/laws" label="Legal Resources" description="Manage bare acts and statutes" icon={BookOpen} />
               <QuickAction to="/admin/media" label="Media Library" description="Upload images and documents" icon={ImageIcon} />
               <QuickAction to="/admin/seo" label="SEO Management" description="Configure metadata and indexing" icon={TrendingUp} />
-              <QuickAction to="/categories" label="View Website" description="Open public LawShastra website" icon={Eye} external />
+              <QuickAction to="/categories" label="View Website" description="Open public LexQuora website" icon={Eye} external />
             </CardContent>
           </Card>
         </section>

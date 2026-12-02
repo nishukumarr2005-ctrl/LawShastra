@@ -16,10 +16,12 @@
     "prisma:status": "prisma migrate status",
     "db:seed": "node prisma/seed.js",
     "db:setup": "prisma generate && prisma migrate deploy && node prisma/seed.js",
-    "d1:migrate:local": "wrangler d1 execute lexQuora-db --local --file=prisma/migrations/0001_init.sql",
-    "d1:migrate:remote": "wrangler d1 execute lexQuora-db --remote --file=prisma/migrations/0001_init.sql",
-    "d1:seed:local": "wrangler d1 execute lexQuora-db --local --file=prisma/seed-d1.sql",
-    "d1:seed:remote": "wrangler d1 execute lexQuora-db --remote --file=prisma/seed-d1.sql",
+    "d1:migrate:local": "wrangler d1 execute DB --local --file=prisma/migrations/0001_init.sql && wrangler d1 execute DB --local --file=prisma/migrations/0002_footer_settings.sql",
+    "d1:migrate:remote": "wrangler d1 execute DB --remote --file=prisma/migrations/0001_init.sql && wrangler d1 execute DB --remote --file=prisma/migrations/0002_footer_settings.sql",
+    "d1:migrate:footer:local": "wrangler d1 execute DB --local --file=prisma/migrations/0002_footer_settings.sql",
+    "d1:migrate:footer:remote": "wrangler d1 execute DB --remote --file=prisma/migrations/0002_footer_settings.sql",
+    "d1:seed:local": "wrangler d1 execute DB --local --file=prisma/seed-d1.sql",
+    "d1:seed:remote": "wrangler d1 execute DB --remote --file=prisma/seed-d1.sql",
     "lint": "node --check src/**/*.js"
   },
   "dependencies": {

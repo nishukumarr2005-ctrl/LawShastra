@@ -11,8 +11,8 @@ export function AdminLoginPage() {
   const location = useLocation()
   const { login } = useAuth()
 
-  const [email, setEmail] = useState<string>()
-  const [password, setPassword] = useState<string>()
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -117,7 +117,7 @@ export function AdminLoginPage() {
             <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-5">
               <div>
                 <p className="text-2xs font-extrabold uppercase tracking-widest text-slate-400">Authenticated Portal</p>
-                <h2 className="mt-1.5 text-2xl font-black tracking-tight text-slate-900">Sign in to LawShastra</h2>
+                <h2 className="mt-1.5 text-2xl font-black tracking-tight text-slate-900">Sign in to LexQuora</h2>
               </div>
               <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-amber-100 text-amber-700">
                 <ShieldCheck className="h-6 w-6" />
@@ -190,7 +190,7 @@ export function AdminLoginPage() {
                   </div>
                   <div>
                     <div className="text-xs font-bold text-slate-900">Default Credentials</div>
-                    <div className="text-2xs font-mono text-slate-500">admin@lawshastra.in / admin123</div>
+                    <div className="text-2xs font-mono text-slate-500">admin@lexquora.in / admin123</div>
                   </div>
                 </div>
                 <button

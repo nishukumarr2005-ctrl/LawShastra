@@ -60,7 +60,7 @@ export const getDashboardMetrics = async () => {
           id: 1,
           action: 'PUBLISH_LAW',
           resource: 'Code of Civil Procedure, 1908',
-          user: 'LawShastra Admin',
+          user: 'LexQuora Admin',
           timestamp: new Date().toISOString(),
         },
       ],

@@ -1,6 +1,7 @@
 ﻿import { cms } from '../../services/admin/cms.service.js'
 import { sendSuccess, sendError } from '../../utils/response.js'
 import { listMenus } from '../../services/menu.service.js'
+import { getSiteSettings, updateSiteSettings } from '../../services/site.service.js'
 
 const resource = (key, opts = {}) => ({
   list: (req, res) => sendSuccess(res, `${key} fetched`, cms.list(key)),
@@ -37,7 +38,7 @@ export const media = resource('media', { label: 'media', prepareCreate: (b) => (
 export const tags = resource('tags', { label: 'tag', prepareCreate: (b) => ({ name: b.name || 'tag', slug: b.slug || cms.slugify(b.name || ''), usage: b.usage ?? 0 }) })
 export const homepageBlocks = resource('homepageBlocks', { label: 'homepage block', prepareCreate: (b) => ({ title: b.title || 'Block', type: b.type || 'Custom', enabled: b.enabled ?? true, order: Number(b.order) || 1 }) })
 export const banners = resource('banners', { label: 'banner', prepareCreate: (b) => ({ title: b.title || 'Banner', location: b.location || 'Homepage', status: b.status || 'Active', link: b.link || '/', image: b.image || '' }) })
-export const menus = resource('menus', { label: 'menu', prepareCreate: (b) => ({ label: b.label || 'Menu', path: b.path || '/', location: b.location || 'Header', visible: b.visible ?? true, order: Number(b.order) || 1 }) })
+export const menus = resource('menus', { label: 'menu', prepareCreate: (b) => ({ label: b.label || 'Menu', path: b.path || '/', location: b.location || 'Header', section: b.section || 'General', visible: b.visible ?? true, order: Number(b.order) || 1 }) })
 export const visibilityRules = resource('visibilityRules', { label: 'visibility rule', prepareCreate: (b) => ({ component: b.component || 'Component', desktop: b.desktop ?? true, tablet: b.tablet ?? true, mobile: b.mobile ?? true, note: b.note || '' }) })
 export const seoEntries = resource('seoEntries', { label: 'seo entry', prepareCreate: (b) => ({ path: b.path || '/', title: b.title || '', description: b.description || '', noindex: b.noindex ?? false }) })
 export const featureFlags = resource('featureFlags', { label: 'feature flag', prepareCreate: (b) => ({ key: b.key || cms.slugify(b.label || 'flag'), label: b.label || 'Flag', enabled: b.enabled ?? false, description: b.description || '' }) })
@@ -51,11 +52,23 @@ export const toggleFeatureFlag = (req, res) => {
   return sendSuccess(res, 'Feature flag toggled', item)
 }
 
-export const getSettings = (req, res) => sendSuccess(res, 'Settings fetched', cms.getSettings())
-export const updateSettings = (req, res) => {
-  const s = cms.updateSettings(req.body || {})
-  cms.logActivity(req.user?.email || 'Admin', 'Updated settings', 'website settings', 'success')
-  return sendSuccess(res, 'Settings updated', s)
+export const getSettings = async (req, res, next) => {
+  try {
+    const settings = await getSiteSettings()
+    return sendSuccess(res, 'Settings fetched', settings)
+  } catch (error) {
+    return next(error)
+  }
+}
+
+export const updateSettings = async (req, res, next) => {
+  try {
+    const settings = await updateSiteSettings(req.body || {})
+    cms.logActivity(req.user?.email || 'Admin', 'Updated settings', 'website settings', 'success')
+    return sendSuccess(res, 'Settings updated', settings)
+  } catch (error) {
+    return next(error)
+  }
 }
 
 export const listActivityLogs = (req, res) => sendSuccess(res, 'Activity logs fetched', cms.list('activityLogs'))
@@ -95,10 +108,13 @@ export const runMaintenance = (req, res) => {
 export const bootstrap = async (req, res, next) => {
   try {
     const data = cms.getAll()
-    // Menus are D1-backed; merge them into the bootstrap payload so the
-    // admin Menus page reflects the persisted (D1) navigation items.
-    const menus = await listMenus().catch(() => data.menus || [])
-    return sendSuccess(res, 'CMS bootstrap fetched', { ...data, menus })
+    // Menus and site settings are D1-backed. Merge them into the bootstrap
+    // payload so the Admin Dashboard reflects persisted values.
+    const [menus, settings] = await Promise.all([
+      listMenus().catch(() => data.menus || []),
+      getSiteSettings().catch(() => data.settings),
+    ])
+    return sendSuccess(res, 'CMS bootstrap fetched', { ...data, menus, settings })
   } catch (error) {
     return next(error)
   }

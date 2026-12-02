@@ -66,7 +66,7 @@ export function WhyChooseUs() {
       <Container>
         <SectionHeading
           align="center"
-          eyebrow="The EduSphere Standard"
+          eyebrow="The LexQuora Standard"
           eyebrowColor="purple"
           title="Designed for Deep Understanding, Not Just Video Watching"
           highlightWord="Understanding"

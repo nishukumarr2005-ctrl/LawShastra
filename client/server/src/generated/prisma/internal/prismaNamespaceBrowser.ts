@@ -315,6 +315,7 @@ export const MenuItemScalarFieldEnum = {
   label: 'label',
   path: 'path',
   location: 'location',
+  section: 'section',
   visible: 'visible',
   order: 'order',
   createdAt: 'createdAt',
@@ -384,6 +385,7 @@ export const SiteSettingScalarFieldEnum = {
   contactPhone: 'contactPhone',
   maintenanceMode: 'maintenanceMode',
   defaultTheme: 'defaultTheme',
+  footerConfig: 'footerConfig',
   updatedAt: 'updatedAt'
 } as const
 

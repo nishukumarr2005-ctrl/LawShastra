@@ -5,20 +5,27 @@ const normalizeLocation = (value) => {
   return v.charAt(0).toUpperCase() + v.slice(1).toLowerCase()
 }
 
+const normalizeSection = (value) => {
+  const v = String(value || 'General').trim()
+  return v || 'General'
+}
+
 const normalizeMenu = (m) => ({
   id: m.id,
   label: m.label,
   path: m.path,
   location: m.location || 'Header',
+  section: m.section || 'General',
   visible: m.visible !== false,
   order: m.order ?? 0,
   createdAt: m.createdAt,
   updatedAt: m.updatedAt,
 })
 
-export const listMenus = async ({ location, onlyVisible } = {}) => {
+export const listMenus = async ({ location, section, onlyVisible } = {}) => {
   const where = {}
   if (location) where.location = normalizeLocation(location)
+  if (section) where.section = normalizeSection(section)
   if (onlyVisible) where.visible = true
   const menus = await prisma.menuItem.findMany({
     where,
@@ -38,6 +45,7 @@ export const createMenu = async (payload = {}) => {
       label: payload.label || 'Menu',
       path: payload.path || '/',
       location: normalizeLocation(payload.location),
+      section: normalizeSection(payload.section),
       visible: payload.visible !== false,
       order: Number(payload.order) || 0,
     },
@@ -54,6 +62,7 @@ export const updateMenu = async (id, payload = {}) => {
       label: payload.label ?? existing.label,
       path: payload.path ?? existing.path,
       location: payload.location ? normalizeLocation(payload.location) : existing.location,
+      section: payload.section !== undefined ? normalizeSection(payload.section) : existing.section,
       visible: payload.visible ?? existing.visible,
       order: payload.order !== undefined ? Number(payload.order) : existing.order,
     },

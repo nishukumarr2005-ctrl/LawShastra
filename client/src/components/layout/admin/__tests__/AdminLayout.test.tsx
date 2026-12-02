@@ -14,7 +14,7 @@ describe('AdminSidebar Component', () => {
     )
 
     // Check Branding
-    expect(screen.getByText('LAW SHASTRA')).toBeInTheDocument()
+    expect(screen.getByText('LEXQUORA')).toBeInTheDocument()
 
     // Check Module Groups
     expect(screen.getByText('Overview')).toBeInTheDocument()
@@ -98,7 +98,7 @@ describe('AdminLayout Shell Component', () => {
       </MemoryRouter>
     )
 
-    expect(screen.getByText('LAW SHASTRA')).toBeInTheDocument()
+    expect(screen.getByText('LEXQUORA')).toBeInTheDocument()
     expect(screen.getByTestId('admin-page-content')).toBeInTheDocument()
     expect(screen.getByText('Custom Content Dashboard')).toBeInTheDocument()
   })

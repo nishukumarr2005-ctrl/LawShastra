@@ -23,7 +23,7 @@ describe('Authentication and RBAC Endpoints', () => {
     const permissions = getPermissionsForRole(ROLES.SUPER_ADMIN)
     const token = generateAccessToken({
       id: 999,
-      email: 'admin@lawshastra.in',
+      email: 'admin@lexquora.in',
       name: 'Super Admin',
       role: ROLES.SUPER_ADMIN,
       permissions,
@@ -35,7 +35,7 @@ describe('Authentication and RBAC Endpoints', () => {
 
     expect(res.status).toBe(200)
     expect(res.body.success).toBe(true)
-    expect(res.body.data.email).toBe('admin@lawshastra.in')
+    expect(res.body.data.email).toBe('admin@lexquora.in')
     expect(res.body.data.role).toBe(ROLES.SUPER_ADMIN)
     expect(res.body.data.permissions).toContain('*')
   })
@@ -45,7 +45,7 @@ describe('Authentication and RBAC Endpoints', () => {
     const permissions = getPermissionsForRole(ROLES.ANALYST)
     const analystToken = generateAccessToken({
       id: 888,
-      email: 'analyst@lawshastra.in',
+      email: 'analyst@lexquora.in',
       name: 'Legal Analyst',
       role: ROLES.ANALYST,
       permissions,
@@ -64,7 +64,7 @@ describe('Authentication and RBAC Endpoints', () => {
     const permissions = getPermissionsForRole(ROLES.ADMIN)
     const adminToken = generateAccessToken({
       id: 777,
-      email: 'admin_content@lawshastra.in',
+      email: 'admin_content@lexquora.in',
       name: 'Content Admin',
       role: ROLES.ADMIN,
       permissions,

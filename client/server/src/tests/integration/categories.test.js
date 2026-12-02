@@ -7,7 +7,7 @@ describe('Admin Categories and Dashboard APIs', () => {
   const adminToken = generateAccessToken({
     id: 1,
     name: 'Admin User',
-    email: 'admin@lawshastra.in',
+    email: 'admin@lexquora.in',
     role: ROLES.ADMIN,
     permissions: getPermissionsForRole(ROLES.ADMIN),
   })
@@ -15,7 +15,7 @@ describe('Admin Categories and Dashboard APIs', () => {
   const analystToken = generateAccessToken({
     id: 2,
     name: 'Analyst User',
-    email: 'analyst@lawshastra.in',
+    email: 'analyst@lexquora.in',
     role: ROLES.ANALYST,
     permissions: getPermissionsForRole(ROLES.ANALYST),
   })

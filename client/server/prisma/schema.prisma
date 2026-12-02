@@ -195,6 +195,7 @@ model MenuItem {
   label     String
   path      String
   location  String   @default("Header")
+  section   String   @default("General")
   visible   Boolean  @default(true)
   order     Int      @default(0)
   createdAt DateTime @default(now())
@@ -243,12 +244,13 @@ model FeatureFlag {
 
 model SiteSetting {
   id              Int      @id @default(1)
-  siteName        String   @default("LawShastra")
+  siteName        String   @default("LexQuora")
   tagline         String?
   supportEmail    String?
   contactPhone    String?
   maintenanceMode Boolean  @default(false)
   defaultTheme    String   @default("Light")
+  footerConfig    String?
   updatedAt       DateTime @updatedAt
 }
 

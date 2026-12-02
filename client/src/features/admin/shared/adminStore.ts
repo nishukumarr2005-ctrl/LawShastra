@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import * as api from '@/services/adminApi'
+import { invalidatePublicCms } from '@/services/lawService'
+import type { FooterConfig } from '@/types/site'
+import { DEFAULT_FOOTER_CONFIG } from '@/data/siteDefaults'
 
 type StoreListener = () => void
 
@@ -110,6 +113,7 @@ export interface MenuItem {
   label: string
   path: string
   location: 'Header' | 'Footer' | 'Sidebar'
+  section: string
   visible: boolean
   order: number
 }
@@ -162,6 +166,7 @@ export interface WebsiteSettings {
   contactPhone: string
   maintenanceMode: boolean
   defaultTheme: string
+  footer: FooterConfig
 }
 
 export interface ActivityLog {
@@ -250,12 +255,13 @@ const seedState = (): AdminState => ({
   roles: [],
   featureFlags: [],
   settings: {
-    siteName: 'LawShastra',
+    siteName: 'LexQuora',
     tagline: 'Structured legal knowledge for India',
-    supportEmail: 'support@lawshastra.in',
+    supportEmail: 'support@lexquora.in',
     contactPhone: '+91-00000-00000',
     maintenanceMode: false,
     defaultTheme: 'Light',
+    footer: { ...DEFAULT_FOOTER_CONFIG, socialLinks: [...DEFAULT_FOOTER_CONFIG.socialLinks] },
   },
   activityLogs: [],
   notifications: [],
@@ -268,10 +274,27 @@ function loadState(): AdminState {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (!raw) return seedState()
-    const parsed = { ...seedState(), ...(JSON.parse(raw) as Partial<AdminState>) }
+    const base = seedState()
+    const parsed = JSON.parse(raw) as Partial<AdminState>
+    const settings = { ...base.settings, ...(parsed.settings || {}) }
+    settings.footer = {
+      ...base.settings.footer,
+      ...((parsed.settings || {}) as Partial<WebsiteSettings>).footer,
+      socialLinks:
+        ((parsed.settings || {}) as Partial<WebsiteSettings>).footer?.socialLinks ??
+        base.settings.footer.socialLinks,
+    }
+    const merged: AdminState = {
+      ...base,
+      ...parsed,
+      settings,
+      menus: Array.isArray(parsed.menus)
+        ? parsed.menus.map((m) => ({ ...m, section: (m as Partial<MenuItem>).section || 'General' }))
+        : base.menus,
+    }
     // never persist in-flight state across reloads
-    parsed.hydrating = false
-    return parsed
+    merged.hydrating = false
+    return merged
   } catch {
     return seedState()
   }
@@ -367,7 +390,15 @@ async function hydrateFromApi() {
           if (Array.isArray(bootstrap.seoEntries)) next.seoEntries = bootstrap.seoEntries
           if (Array.isArray(bootstrap.roles)) next.roles = bootstrap.roles
           if (Array.isArray(bootstrap.featureFlags)) next.featureFlags = bootstrap.featureFlags
-          if (bootstrap.settings) next.settings = { ...next.settings, ...bootstrap.settings }
+          if (bootstrap.settings) {
+            next.settings = {
+              ...next.settings,
+              ...bootstrap.settings,
+              footer: bootstrap.settings.footer
+                ? { ...next.settings.footer, ...bootstrap.settings.footer }
+                : next.settings.footer,
+            }
+          }
           if (Array.isArray(bootstrap.activityLogs)) next.activityLogs = bootstrap.activityLogs
           if (Array.isArray(bootstrap.notifications)) next.notifications = bootstrap.notifications
           if (Array.isArray(bootstrap.backups)) next.backups = bootstrap.backups
@@ -635,7 +666,7 @@ export const adminActions = {
 
   // Menus
   async saveMenu(input: Partial<MenuItem> & { id?: number }) {
-    const payload = { label: input.label || 'Menu', path: input.path || '/', location: input.location || 'Header', visible: input.visible ?? true, order: Number(input.order) || 1 }
+    const payload = { label: input.label || 'Menu', path: input.path || '/', location: input.location || 'Header', section: input.section || 'General', visible: input.visible ?? true, order: Number(input.order) || 1 }
     try {
       if (input.id) {
         const saved = await api.updateMenu(input.id, payload)
@@ -649,11 +680,14 @@ export const adminActions = {
       const item = { id: input.id || uid(), ...payload } as MenuItem
       setState((p) => ({ ...p, menus: input.id ? p.menus.map((m) => (m.id === input.id ? item : m)) : [...p.menus, item] }))
       log('Saved menu (local)', payload.label, 'warning')
+    } finally {
+      invalidatePublicCms()
     }
   },
   async removeMenu(id: number) {
     try { await api.deleteMenu(id) } catch {}
     setState((p) => ({ ...p, menus: p.menus.filter((m) => m.id !== id) }))
+    invalidatePublicCms()
   },
 
   // Visibility
@@ -786,8 +820,10 @@ export const adminActions = {
       setState((p) => ({ ...p, settings: { ...p.settings, ...saved } }))
       log('Updated website settings', 'settings', 'success')
     } catch {
-      setState((p) => ({ ...p, settings: { ...p.settings, ...patch } }))
+      setState((p) => ({ ...p, settings: { ...p.settings, ...patch, footer: patch.footer ? { ...p.settings.footer, ...patch.footer } : p.settings.footer } }))
       log('Updated settings (local)', 'settings', 'warning')
+    } finally {
+      invalidatePublicCms()
     }
   },
 

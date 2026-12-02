@@ -98,8 +98,8 @@ export const getAllUsers = async () => {
     return [
       {
         id: 1,
-        name: 'LawShastra Super Admin',
-        email: 'admin@lawshastra.in',
+        name: 'LexQuora Super Admin',
+        email: 'admin@lexquora.in',
         role: ROLES.SUPER_ADMIN,
         isActive: true,
         permissions: getPermissionsForRole(ROLES.SUPER_ADMIN),
@@ -107,7 +107,7 @@ export const getAllUsers = async () => {
       {
         id: 2,
         name: 'Legal Content Editor',
-        email: 'editor@lawshastra.in',
+        email: 'editor@lexquora.in',
         role: ROLES.EDITOR,
         isActive: true,
         permissions: getPermissionsForRole(ROLES.EDITOR),
@@ -125,7 +125,7 @@ export const createUser = async ({ name, email, password, role = ROLES.EDITOR })
       throw new Error('Email is already registered')
     }
 
-    const passwordHash = await hashPassword(password || 'LawShastra@2026')
+    const passwordHash = await hashPassword(password || 'LexQuora@2026')
     const user = await prisma.user.create({
       data: {
         name,

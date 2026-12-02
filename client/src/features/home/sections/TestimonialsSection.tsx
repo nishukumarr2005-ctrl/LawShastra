@@ -13,7 +13,7 @@ export function TestimonialsSection() {
           eyebrowColor="orange"
           title="From Beginners to Staff Engineers & Product Leads"
           highlightWord="Transformations"
-          description="Read how our students pivoted careers, earned promotions, and shipped production applications after completing EduSphere curricula."
+          description="Read how students, researchers and practitioners use LexQuora to study bare acts, prepare for exams and keep up with legal developments."
         />
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">

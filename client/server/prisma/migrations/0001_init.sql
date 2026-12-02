@@ -248,7 +248,7 @@ CREATE TABLE "FeatureFlag" (
 -- CreateTable
 CREATE TABLE "SiteSetting" (
     "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT DEFAULT 1,
-    "siteName" TEXT NOT NULL DEFAULT 'LawShastra',
+    "siteName" TEXT NOT NULL DEFAULT 'LexQuora',
     "tagline" TEXT,
     "supportEmail" TEXT,
     "contactPhone" TEXT,

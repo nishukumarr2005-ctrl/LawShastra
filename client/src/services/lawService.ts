@@ -1,4 +1,7 @@
 import { apiRequest } from './apiClient'
+import type { PublicCms, PublicMenu } from '@/types/site'
+
+export type { PublicCms, PublicMenu }
 
 export type LawChapterItem = { id?: number; title: string; content: string }
 
@@ -70,25 +73,6 @@ export type PublicCatalog = {
   laws: Array<LawApiItem & { slug?: string }>
 }
 
-export type PublicMenu = {
-  id: number
-  label: string
-  path: string
-  location: string
-  visible: boolean
-  order: number
-}
-
-export type PublicCms = {
-  settings?: Record<string, unknown>
-  homepageBlocks?: unknown[]
-  banners?: unknown[]
-  menus?: PublicMenu[]
-  pages?: unknown[]
-  articles?: unknown[]
-  seoEntries?: unknown[]
-}
-
 export async function getLaws(): Promise<LawApiItem[]> {
   return apiRequest<LawApiItem[]>('/laws')
 }
@@ -109,8 +93,25 @@ export async function getPublicCatalog(): Promise<PublicCatalog> {
   return apiRequest<PublicCatalog>('/public/catalog')
 }
 
+let publicCmsPromise: Promise<PublicCms> | null = null
+
+/**
+ * Load the public website content (site settings, footer, menus, etc.).
+ * Cached in-flight so Navbar and Footer share a single request.
+ * Call invalidatePublicCms() after admin edits to pick up fresh data.
+ */
 export async function getPublicCms(): Promise<PublicCms> {
-  return apiRequest<PublicCms>('/public/cms')
+  if (!publicCmsPromise) {
+    publicCmsPromise = apiRequest<PublicCms>('/public/cms').catch((error) => {
+      publicCmsPromise = null
+      throw error
+    })
+  }
+  return publicCmsPromise
+}
+
+export function invalidatePublicCms() {
+  publicCmsPromise = null
 }
 
 export async function createLaw(payload: CreateLawPayload): Promise<LawApiItem> {

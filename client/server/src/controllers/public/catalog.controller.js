@@ -3,6 +3,7 @@ import { getAllCategories } from '../../services/category.service.js'
 import { getAllLaws } from '../../services/law.service.js'
 import { listMenus } from '../../services/menu.service.js'
 import { cms } from '../../services/admin/cms.service.js'
+import { getSiteSettings } from '../../services/site.service.js'
 
 const toSlug = (v = '') =>
   String(v)
@@ -61,12 +62,16 @@ export const getPublicCatalog = async (req, res, next) => {
 export const getPublicCms = async (req, res, next) => {
   try {
     const data = cms.getAll()
-    const menus = await listMenus({ onlyVisible: true }).catch(() => [])
+    const [menus, settings] = await Promise.all([
+      listMenus({ onlyVisible: true }).catch(() => []),
+      getSiteSettings(),
+    ])
     const isPublished = (v) => String(v || '').toLowerCase() === 'published'
     const isActive = (v) => String(v || '').toLowerCase() === 'active'
 
     const publicData = {
-      settings: data.settings || {},
+      settings,
+      footer: settings.footer,
       homepageBlocks: (data.homepageBlocks || []).filter((b) => b.enabled !== false).sort((a, b) => (a.order ?? 0) - (b.order ?? 0)),
       banners: (data.banners || []).filter((b) => isActive(b.status) || isPublished(b.status)),
       menus,

@@ -15,7 +15,8 @@ export const env = {
   apiVersion: gEnv.API_VERSION || 'v1',
   logLevel: gEnv.LOG_LEVEL || 'info',
   rateLimitWindowMs: Number(gEnv.RATE_LIMIT_WINDOW_MS || 900000),
-  rateLimitMaxRequests: Number(gEnv.RATE_LIMIT_MAX_REQUESTS || 100),
+  rateLimitMaxRequests: Number(gEnv.RATE_LIMIT_MAX_REQUESTS || 1000),
+  authRateLimitMaxRequests: Number(gEnv.RATE_LIMIT_AUTH_MAX_REQUESTS || 30),
 }
 
 if (gEnv && !gEnv.DATABASE_URL && env.databaseUrl) {

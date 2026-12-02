@@ -69,18 +69,50 @@ app.use((req, _res, next) => {
 
 app.use(morgan('combined'))
 
+const rateLimitResponse = {
+  success: false,
+  message: 'Too many requests. Please wait a moment and try again.',
+  errors: [],
+}
+
+// Cloudflare Workers forbid timers (setInterval) in global scope, which
+// express-rate-limit creates when instantiated. Build the limiters lazily on
+// the first request instead. `validate: false` silences the "created in a
+// request handler" warning, which cannot be avoided in this runtime.
 let apiLimiter
-app.use('/api/v1', (req, res, next) => {
+let authLimiter
+
+const getApiLimiter = () => {
   if (!apiLimiter) {
     apiLimiter = rateLimit({
       windowMs: env.rateLimitWindowMs,
       max: env.rateLimitMaxRequests,
       standardHeaders: true,
       legacyHeaders: false,
+      message: rateLimitResponse,
+      validate: false,
     })
   }
-  return apiLimiter(req, res, next)
-})
+  return apiLimiter
+}
+
+const getAuthLimiter = () => {
+  if (!authLimiter) {
+    authLimiter = rateLimit({
+      windowMs: env.rateLimitWindowMs,
+      max: env.authRateLimitMaxRequests,
+      standardHeaders: true,
+      legacyHeaders: false,
+      message: rateLimitResponse,
+      validate: false,
+    })
+  }
+  return authLimiter
+}
+
+// Tighter limit for login attempts to slow down credential brute-forcing.
+app.use('/api/v1/auth', (req, res, next) => getAuthLimiter()(req, res, next))
+app.use('/api/v1', (req, res, next) => getApiLimiter()(req, res, next))
 
 app.get('/api/health', (req, res) => {
   res.json({ success: true, message: 'API is healthy', data: { status: 'ok' } })

@@ -18,7 +18,7 @@ function TestAuthConsumer() {
           login({
             id: 1,
             name: 'Adv. Test Admin',
-            email: 'admin@lawshastra.in',
+            email: 'admin@lexquora.in',
             role: 'SUPER_ADMIN',
             permissions: ['*'],
           })
@@ -44,7 +44,7 @@ describe('AuthContext and ProtectedRoute', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /mock login/i }))
     expect(screen.getByTestId('auth-status')).toHaveTextContent('Logged In')
-    expect(screen.getByTestId('user-email')).toHaveTextContent('admin@lawshastra.in')
+    expect(screen.getByTestId('user-email')).toHaveTextContent('admin@lexquora.in')
     expect(screen.getByTestId('can-delete-category')).toHaveTextContent('Can Delete')
 
     fireEvent.click(screen.getByRole('button', { name: /mock logout/i }))

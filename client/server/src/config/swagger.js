@@ -25,9 +25,9 @@ const crudPaths = (base, tag, itemSchemaName, secured = false) => ({
 export const swaggerSpec = {
   openapi: '3.0.0',
   info: {
-    title: 'LawShastra API',
+    title: 'LexQuora API',
     version: '1.0.0',
-    description: 'API documentation for the LawShastra legal learning platform (Cloudflare Workers + D1). Base URL includes /api/v1.',
+    description: 'API documentation for the LexQuora legal learning platform (Cloudflare Workers + D1). Base URL includes /api/v1.',
   },
   servers: [{ url: '/api/v1', description: 'Current origin /api/v1' }],
   tags: [

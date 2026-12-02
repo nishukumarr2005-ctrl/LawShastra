@@ -44,6 +44,21 @@ INSERT OR IGNORE INTO "Chapter" ("id","lawId","title","content","createdAt","upd
 (7,4,'Offences','Offences related to bribery, undue influence and abuse of office.',CURRENT_TIMESTAMP,CURRENT_TIMESTAMP),
 (8,4,'Prosecution','Procedure for investigating and prosecuting corruption offences.',CURRENT_TIMESTAMP,CURRENT_TIMESTAMP);
 
--- Default admin user (password for "admin123")
+-- Default admin user (password "admin123")
 INSERT OR IGNORE INTO "User" ("id","name","email","passwordHash","role","isActive","createdAt","updatedAt") VALUES
-(1,'LawShastra Admin','admin@lawshastra.in','$2a$10$EuIQd1kRuxjFqZRhaZNMj.ogh7PgMMYQ9/nHEPK.DqPFoVZ5101OG','SUPER_ADMIN',1,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP);
+(1,'LexQuora Admin','admin@lexquora.in','$2a$10$EuIQd1kRuxjFqZRhaZNMj.ogh7PgMMYQ9/nHEPK.DqPFoVZ5101OG','SUPER_ADMIN',1,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP);
+
+-- Starter navigation + footer links (editable in Admin -> Menus)
+INSERT OR IGNORE INTO "MenuItem" ("id","label","path","location","section","visible","order","createdAt","updatedAt") VALUES
+(1,'Home','/','Header','General',1,1,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP),
+(2,'Explore Laws','/categories','Header','General',1,2,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP),
+(3,'Courses','/courses','Header','General',1,3,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP),
+(4,'About','/#why-us','Header','General',1,4,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP),
+(5,'Civil Law','/categories?category=civil-law','Footer','Explore Topics',1,1,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP),
+(6,'Criminal Law','/categories?category=criminal-law','Footer','Explore Topics',1,2,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP),
+(7,'Commercial Law','/categories?category=commercial-law','Footer','Explore Topics',1,3,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP),
+(8,'Banking Law','/categories?category=banking-law','Footer','Explore Topics',1,4,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP),
+(9,'All Courses','/courses','Footer','Platform',1,5,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP),
+(10,'Browse Categories','/categories','Footer','Platform',1,6,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP),
+(11,'About Us','/#why-us','Footer','Resources',1,7,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP),
+(12,'Contact Support','mailto:support@lexquora.in','Footer','Resources',1,8,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP);

@@ -57,7 +57,7 @@
   "pages": [
     {
       "id": 401,
-      "title": "About LawShastra",
+      "title": "About LexQuora",
       "slug": "about",
       "status": "Published",
       "template": "Standard",
@@ -226,14 +226,14 @@
     {
       "id": 1101,
       "path": "/",
-      "title": "LawShastra - Legal Knowledge Platform",
+      "title": "LexQuora - Legal Knowledge Platform",
       "description": "Browse bare acts, categories and legal resources.",
       "noindex": false
     },
     {
       "id": 1102,
       "path": "/categories",
-      "title": "Law Categories | LawShastra",
+      "title": "Law Categories | LexQuora",
       "description": "Explore organized legal categories and subcategories.",
       "noindex": false
     }
@@ -311,9 +311,9 @@
     }
   ],
   "settings": {
-    "siteName": "LawShastra",
+    "siteName": "LexQuora",
     "tagline": "Structured legal knowledge for India",
-    "supportEmail": "support@lawshastra.in",
+    "supportEmail": "support@lexquora.in",
     "contactPhone": "+91-00000-00000",
     "maintenanceMode": false,
     "defaultTheme": "Light"

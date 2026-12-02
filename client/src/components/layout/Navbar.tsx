@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { Sparkles, Search, Menu, X, ArrowRight } from 'lucide-react'
+import { Scale, Search, Menu, X, ArrowRight } from 'lucide-react'
 import { Container } from '@/components/ui/Container'
 import { Button } from '@/components/ui/Button'
 import { cn } from '@/utils/cn'
+import { splitSiteName } from '@/utils/siteBrand'
 import { getPublicCms, type PublicMenu } from '@/services/lawService'
 
 type NavLinkItem = { label: string; href: string }
@@ -93,6 +94,9 @@ export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [isScrolled, setIsScrolled] = useState(false)
   const [navLinks, setNavLinks] = useState<NavLinkItem[]>(DEFAULT_NAV_LINKS)
+  const [siteName, setSiteName] = useState('LexQuora')
+  const [tagline, setTagline] = useState('Structured legal knowledge for India')
+  const brand = splitSiteName(siteName)
 
   // Track scroll position to add clean border elevation
   useEffect(() => {
@@ -118,6 +122,10 @@ export function Navbar() {
         if (alive && headerMenus.length > 0) {
           setNavLinks(headerMenus)
         }
+        if (alive) {
+          if (cms?.settings?.siteName) setSiteName(cms.settings.siteName)
+          if (cms?.settings?.tagline) setTagline(cms.settings.tagline)
+        }
       } catch {
         // keep defaults on failure
       }
@@ -141,14 +149,15 @@ export function Navbar() {
           {/* Brand Logo */}
           <Link to="/" className="flex items-center gap-2.5 group">
             <div className="w-10 h-10 rounded-2xl bg-[#FFD84D] flex items-center justify-center text-[#25232B] shadow-xs group-hover:rotate-6 transition-transform">
-              <Sparkles className="w-5 h-5 fill-[#25232B]" />
+              <Scale className="w-5 h-5" />
             </div>
             <div className="flex flex-col">
               <span className="text-xl font-extrabold tracking-tight text-[#25232B]">
-                <span className="text-[#25232B]">Lex</span><span className="text-[#FF8A45]">Quora</span>
+                {brand.lead}
+                {brand.accent && <span className="text-[#FF8A45]">{brand.accent}</span>}
               </span>
               <span className="text-[10px] font-bold text-[#77747F] uppercase tracking-wider -mt-1">
-                Learn Without Limits
+                {tagline}
               </span>
             </div>
           </Link>

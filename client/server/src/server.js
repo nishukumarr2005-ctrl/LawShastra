@@ -5,7 +5,7 @@ import logger from './config/logger.js'
 const startServer = async () => {
   try {
     app.listen(env.port, () => {
-      logger.info(`LawShastra server started on port ${env.port}`)
+      logger.info(`LexQuora server started on port ${env.port}`)
     })
   } catch (error) {
     logger.error('Failed to start server', error)

@@ -12,6 +12,7 @@ import {
   LayoutTemplate,
   ImagePlus,
   Compass,
+  PanelBottom,
   Eye,
   Search,
   Users,
@@ -25,6 +26,7 @@ import {
   ChevronRight,
 } from 'lucide-react'
 import { cn } from '@/utils/cn'
+import { useAdminStore } from '@/features/admin/shared/adminStore'
 
 export interface AdminSidebarProps {
   isCollapsed: boolean
@@ -69,6 +71,7 @@ export const adminNavigationGroups: NavGroup[] = [
       { label: 'Homepage Builder', href: '/admin/homepage-builder', icon: LayoutTemplate },
       { label: 'Banners & Sliders', href: '/admin/banners', icon: ImagePlus },
       { label: 'Navigation Menus', href: '/admin/menus', icon: Compass },
+      { label: 'Footer Content', href: '/admin/footer', icon: PanelBottom },
       { label: 'Visibility & Display Controls', href: '/admin/visibility', icon: Eye, badge: 'Key' },
       { label: 'SEO Management', href: '/admin/seo', icon: Search },
     ],
@@ -97,6 +100,8 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
   onToggle,
   className,
 }) => {
+  const siteName = useAdminStore((s) => s.settings.siteName)
+
   return (
     <aside
       className={cn(
@@ -113,7 +118,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
           </div>
           {!isCollapsed && (
             <div className="flex flex-col truncate">
-              <span className="text-base font-black tracking-tight text-white">LAW SHASTRA</span>
+              <span className="text-base font-black tracking-tight text-white">{siteName.toUpperCase()}</span>
               <span className="text-[10px] font-bold uppercase tracking-wider text-amber-400">
                 Admin CMS
               </span>

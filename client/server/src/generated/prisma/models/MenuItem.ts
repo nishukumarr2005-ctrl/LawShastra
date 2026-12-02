@@ -41,6 +41,7 @@ export type MenuItemMinAggregateOutputType = {
   label: string | null
   path: string | null
   location: string | null
+  section: string | null
   visible: boolean | null
   order: number | null
   createdAt: Date | null
@@ -52,6 +53,7 @@ export type MenuItemMaxAggregateOutputType = {
   label: string | null
   path: string | null
   location: string | null
+  section: string | null
   visible: boolean | null
   order: number | null
   createdAt: Date | null
@@ -63,6 +65,7 @@ export type MenuItemCountAggregateOutputType = {
   label: number
   path: number
   location: number
+  section: number
   visible: number
   order: number
   createdAt: number
@@ -86,6 +89,7 @@ export type MenuItemMinAggregateInputType = {
   label?: true
   path?: true
   location?: true
+  section?: true
   visible?: true
   order?: true
   createdAt?: true
@@ -97,6 +101,7 @@ export type MenuItemMaxAggregateInputType = {
   label?: true
   path?: true
   location?: true
+  section?: true
   visible?: true
   order?: true
   createdAt?: true
@@ -108,6 +113,7 @@ export type MenuItemCountAggregateInputType = {
   label?: true
   path?: true
   location?: true
+  section?: true
   visible?: true
   order?: true
   createdAt?: true
@@ -206,6 +212,7 @@ export type MenuItemGroupByOutputType = {
   label: string
   path: string
   location: string
+  section: string
   visible: boolean
   order: number
   createdAt: Date
@@ -240,6 +247,7 @@ export type MenuItemWhereInput = {
   label?: Prisma.StringFilter<"MenuItem"> | string
   path?: Prisma.StringFilter<"MenuItem"> | string
   location?: Prisma.StringFilter<"MenuItem"> | string
+  section?: Prisma.StringFilter<"MenuItem"> | string
   visible?: Prisma.BoolFilter<"MenuItem"> | boolean
   order?: Prisma.IntFilter<"MenuItem"> | number
   createdAt?: Prisma.DateTimeFilter<"MenuItem"> | Date | string
@@ -251,6 +259,7 @@ export type MenuItemOrderByWithRelationInput = {
   label?: Prisma.SortOrder
   path?: Prisma.SortOrder
   location?: Prisma.SortOrder
+  section?: Prisma.SortOrder
   visible?: Prisma.SortOrder
   order?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -265,6 +274,7 @@ export type MenuItemWhereUniqueInput = Prisma.AtLeast<{
   label?: Prisma.StringFilter<"MenuItem"> | string
   path?: Prisma.StringFilter<"MenuItem"> | string
   location?: Prisma.StringFilter<"MenuItem"> | string
+  section?: Prisma.StringFilter<"MenuItem"> | string
   visible?: Prisma.BoolFilter<"MenuItem"> | boolean
   order?: Prisma.IntFilter<"MenuItem"> | number
   createdAt?: Prisma.DateTimeFilter<"MenuItem"> | Date | string
@@ -276,6 +286,7 @@ export type MenuItemOrderByWithAggregationInput = {
   label?: Prisma.SortOrder
   path?: Prisma.SortOrder
   location?: Prisma.SortOrder
+  section?: Prisma.SortOrder
   visible?: Prisma.SortOrder
   order?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -295,6 +306,7 @@ export type MenuItemScalarWhereWithAggregatesInput = {
   label?: Prisma.StringWithAggregatesFilter<"MenuItem"> | string
   path?: Prisma.StringWithAggregatesFilter<"MenuItem"> | string
   location?: Prisma.StringWithAggregatesFilter<"MenuItem"> | string
+  section?: Prisma.StringWithAggregatesFilter<"MenuItem"> | string
   visible?: Prisma.BoolWithAggregatesFilter<"MenuItem"> | boolean
   order?: Prisma.IntWithAggregatesFilter<"MenuItem"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"MenuItem"> | Date | string
@@ -305,6 +317,7 @@ export type MenuItemCreateInput = {
   label: string
   path: string
   location?: string
+  section?: string
   visible?: boolean
   order?: number
   createdAt?: Date | string
@@ -316,6 +329,7 @@ export type MenuItemUncheckedCreateInput = {
   label: string
   path: string
   location?: string
+  section?: string
   visible?: boolean
   order?: number
   createdAt?: Date | string
@@ -326,6 +340,7 @@ export type MenuItemUpdateInput = {
   label?: Prisma.StringFieldUpdateOperationsInput | string
   path?: Prisma.StringFieldUpdateOperationsInput | string
   location?: Prisma.StringFieldUpdateOperationsInput | string
+  section?: Prisma.StringFieldUpdateOperationsInput | string
   visible?: Prisma.BoolFieldUpdateOperationsInput | boolean
   order?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -337,6 +352,7 @@ export type MenuItemUncheckedUpdateInput = {
   label?: Prisma.StringFieldUpdateOperationsInput | string
   path?: Prisma.StringFieldUpdateOperationsInput | string
   location?: Prisma.StringFieldUpdateOperationsInput | string
+  section?: Prisma.StringFieldUpdateOperationsInput | string
   visible?: Prisma.BoolFieldUpdateOperationsInput | boolean
   order?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -348,6 +364,7 @@ export type MenuItemCreateManyInput = {
   label: string
   path: string
   location?: string
+  section?: string
   visible?: boolean
   order?: number
   createdAt?: Date | string
@@ -358,6 +375,7 @@ export type MenuItemUpdateManyMutationInput = {
   label?: Prisma.StringFieldUpdateOperationsInput | string
   path?: Prisma.StringFieldUpdateOperationsInput | string
   location?: Prisma.StringFieldUpdateOperationsInput | string
+  section?: Prisma.StringFieldUpdateOperationsInput | string
   visible?: Prisma.BoolFieldUpdateOperationsInput | boolean
   order?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -369,6 +387,7 @@ export type MenuItemUncheckedUpdateManyInput = {
   label?: Prisma.StringFieldUpdateOperationsInput | string
   path?: Prisma.StringFieldUpdateOperationsInput | string
   location?: Prisma.StringFieldUpdateOperationsInput | string
+  section?: Prisma.StringFieldUpdateOperationsInput | string
   visible?: Prisma.BoolFieldUpdateOperationsInput | boolean
   order?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -380,6 +399,7 @@ export type MenuItemCountOrderByAggregateInput = {
   label?: Prisma.SortOrder
   path?: Prisma.SortOrder
   location?: Prisma.SortOrder
+  section?: Prisma.SortOrder
   visible?: Prisma.SortOrder
   order?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -396,6 +416,7 @@ export type MenuItemMaxOrderByAggregateInput = {
   label?: Prisma.SortOrder
   path?: Prisma.SortOrder
   location?: Prisma.SortOrder
+  section?: Prisma.SortOrder
   visible?: Prisma.SortOrder
   order?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -407,6 +428,7 @@ export type MenuItemMinOrderByAggregateInput = {
   label?: Prisma.SortOrder
   path?: Prisma.SortOrder
   location?: Prisma.SortOrder
+  section?: Prisma.SortOrder
   visible?: Prisma.SortOrder
   order?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -425,6 +447,7 @@ export type MenuItemSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   label?: boolean
   path?: boolean
   location?: boolean
+  section?: boolean
   visible?: boolean
   order?: boolean
   createdAt?: boolean
@@ -436,6 +459,7 @@ export type MenuItemSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   label?: boolean
   path?: boolean
   location?: boolean
+  section?: boolean
   visible?: boolean
   order?: boolean
   createdAt?: boolean
@@ -447,6 +471,7 @@ export type MenuItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   label?: boolean
   path?: boolean
   location?: boolean
+  section?: boolean
   visible?: boolean
   order?: boolean
   createdAt?: boolean
@@ -458,13 +483,14 @@ export type MenuItemSelectScalar = {
   label?: boolean
   path?: boolean
   location?: boolean
+  section?: boolean
   visible?: boolean
   order?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type MenuItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "label" | "path" | "location" | "visible" | "order" | "createdAt" | "updatedAt", ExtArgs["result"]["menuItem"]>
+export type MenuItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "label" | "path" | "location" | "section" | "visible" | "order" | "createdAt" | "updatedAt", ExtArgs["result"]["menuItem"]>
 
 export type $MenuItemPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "MenuItem"
@@ -474,6 +500,7 @@ export type $MenuItemPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     label: string
     path: string
     location: string
+    section: string
     visible: boolean
     order: number
     createdAt: Date
@@ -905,6 +932,7 @@ export interface MenuItemFieldRefs {
   readonly label: Prisma.FieldRef<"MenuItem", 'String'>
   readonly path: Prisma.FieldRef<"MenuItem", 'String'>
   readonly location: Prisma.FieldRef<"MenuItem", 'String'>
+  readonly section: Prisma.FieldRef<"MenuItem", 'String'>
   readonly visible: Prisma.FieldRef<"MenuItem", 'Boolean'>
   readonly order: Prisma.FieldRef<"MenuItem", 'Int'>
   readonly createdAt: Prisma.FieldRef<"MenuItem", 'DateTime'>

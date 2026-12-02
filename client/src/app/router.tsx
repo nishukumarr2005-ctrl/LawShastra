@@ -20,6 +20,7 @@ import { TagsPage } from '@/features/admin/content/pages/TagsPage'
 import { HomepageBuilderPage } from '@/features/admin/website/pages/HomepageBuilderPage'
 import { BannersPage } from '@/features/admin/website/pages/BannersPage'
 import { MenusPage } from '@/features/admin/website/pages/MenusPage'
+import { FooterPage } from '@/features/admin/website/pages/FooterPage'
 import { VisibilityPage } from '@/features/admin/website/pages/VisibilityPage'
 import { SeoPage } from '@/features/admin/website/pages/SeoPage'
 import { UsersPage } from '@/features/admin/users/pages/UsersPage'
@@ -57,7 +58,7 @@ export const router = createBrowserRouter([
       { path: 'sections', element: <HomepageBuilderPage /> },
       { path: 'banners', element: <BannersPage /> },
       { path: 'menus', element: <MenusPage /> },
-      { path: 'footer', element: <MenusPage /> },
+      { path: 'footer', element: <FooterPage /> },
       { path: 'visibility', element: <VisibilityPage /> },
       { path: 'seo', element: <SeoPage /> },
       { path: 'redirects', element: <SeoPage /> },
