@@ -155,7 +155,7 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
 
         {/* View Public Website */}
         <Link
-          to="/categories"
+          to="/bare-acts"
           target="_blank"
           rel="noopener noreferrer"
           className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 dark:border-slate-800 dark:text-slate-200 dark:hover:bg-slate-800 transition-colors"

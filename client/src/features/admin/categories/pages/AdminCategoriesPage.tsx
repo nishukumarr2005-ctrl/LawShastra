@@ -15,6 +15,12 @@ const emptyCategory = (): Partial<AdminCategory> => ({
   status: 'Live',
   featured: false,
   showOnWebsite: true,
+  icon: '',
+  image: null,
+  accentColor: null,
+  displayOrder: 0,
+  seoTitle: null,
+  seoDescription: null,
 })
 
 const emptySubcategory = (categoryId?: number): Partial<AdminSubcategory> => ({
@@ -77,6 +83,7 @@ export const AdminCategoriesPage: React.FC = () => {
       ...editingCat,
       parentId: editingCat.parentId ? Number(editingCat.parentId) : null,
       count: Number(editingCat.count || 0),
+      displayOrder: Number(editingCat.displayOrder || 0),
     })
     setCatOpen(false)
     setEditingCat(null)
@@ -144,6 +151,24 @@ export const AdminCategoriesPage: React.FC = () => {
             </Field>
             <Field label="Description" className="sm:col-span-2">
               <TextArea rows={3} value={editingCat.description || ''} onChange={(e) => setEditingCat({ ...editingCat, description: e.target.value })} />
+            </Field>
+            <Field label="Icon" hint="Emoji or short glyph, e.g. ⚖️">
+              <TextInput value={editingCat.icon || ''} onChange={(e) => setEditingCat({ ...editingCat, icon: e.target.value })} placeholder="⚖️" />
+            </Field>
+            <Field label="Display Order">
+              <TextInput type="number" min={0} value={editingCat.displayOrder ?? 0} onChange={(e) => setEditingCat({ ...editingCat, displayOrder: Number(e.target.value) })} />
+            </Field>
+            <Field label="Image URL">
+              <TextInput value={editingCat.image || ''} onChange={(e) => setEditingCat({ ...editingCat, image: e.target.value })} placeholder="https://..." />
+            </Field>
+            <Field label="Accent classes" hint="Tailwind classes used on the public card">
+              <TextInput value={editingCat.accentColor || ''} onChange={(e) => setEditingCat({ ...editingCat, accentColor: e.target.value })} placeholder="bg-[#F1ECFF] text-[#5F42D9]" />
+            </Field>
+            <Field label="SEO Title" className="sm:col-span-2">
+              <TextInput value={editingCat.seoTitle || ''} onChange={(e) => setEditingCat({ ...editingCat, seoTitle: e.target.value })} />
+            </Field>
+            <Field label="SEO Description" className="sm:col-span-2">
+              <TextArea rows={2} value={editingCat.seoDescription || ''} onChange={(e) => setEditingCat({ ...editingCat, seoDescription: e.target.value })} />
             </Field>
             <Field label="Status">
               <SelectInput value={editingCat.status || 'Live'} onChange={(e) => setEditingCat({ ...editingCat, status: e.target.value as any })}>

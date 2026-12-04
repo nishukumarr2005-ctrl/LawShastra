@@ -14,12 +14,12 @@ describe('App Smoke Test', () => {
     const router = createMemoryRouter(
       [
         {
-          path: '/categories/:lawSlug',
+          path: '/bare-acts/:lawSlug',
           element: <LawDetailPage />,
         },
       ],
       {
-        initialEntries: ['/categories/code-of-civil-procedure-1908'],
+        initialEntries: ['/bare-acts/code-of-civil-procedure-1908'],
       },
     )
 

@@ -40,6 +40,9 @@ export type SeoEntryMinAggregateOutputType = {
   title: string | null
   description: string | null
   noindex: boolean | null
+  image: string | null
+  canonicalUrl: string | null
+  nofollow: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -50,6 +53,9 @@ export type SeoEntryMaxAggregateOutputType = {
   title: string | null
   description: string | null
   noindex: boolean | null
+  image: string | null
+  canonicalUrl: string | null
+  nofollow: boolean | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -60,6 +66,9 @@ export type SeoEntryCountAggregateOutputType = {
   title: number
   description: number
   noindex: number
+  image: number
+  canonicalUrl: number
+  nofollow: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -80,6 +89,9 @@ export type SeoEntryMinAggregateInputType = {
   title?: true
   description?: true
   noindex?: true
+  image?: true
+  canonicalUrl?: true
+  nofollow?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -90,6 +102,9 @@ export type SeoEntryMaxAggregateInputType = {
   title?: true
   description?: true
   noindex?: true
+  image?: true
+  canonicalUrl?: true
+  nofollow?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -100,6 +115,9 @@ export type SeoEntryCountAggregateInputType = {
   title?: true
   description?: true
   noindex?: true
+  image?: true
+  canonicalUrl?: true
+  nofollow?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -197,6 +215,9 @@ export type SeoEntryGroupByOutputType = {
   title: string | null
   description: string | null
   noindex: boolean
+  image: string | null
+  canonicalUrl: string | null
+  nofollow: boolean
   createdAt: Date
   updatedAt: Date
   _count: SeoEntryCountAggregateOutputType | null
@@ -230,6 +251,9 @@ export type SeoEntryWhereInput = {
   title?: Prisma.StringNullableFilter<"SeoEntry"> | string | null
   description?: Prisma.StringNullableFilter<"SeoEntry"> | string | null
   noindex?: Prisma.BoolFilter<"SeoEntry"> | boolean
+  image?: Prisma.StringNullableFilter<"SeoEntry"> | string | null
+  canonicalUrl?: Prisma.StringNullableFilter<"SeoEntry"> | string | null
+  nofollow?: Prisma.BoolFilter<"SeoEntry"> | boolean
   createdAt?: Prisma.DateTimeFilter<"SeoEntry"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"SeoEntry"> | Date | string
 }
@@ -240,6 +264,9 @@ export type SeoEntryOrderByWithRelationInput = {
   title?: Prisma.SortOrderInput | Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   noindex?: Prisma.SortOrder
+  image?: Prisma.SortOrderInput | Prisma.SortOrder
+  canonicalUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  nofollow?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -253,6 +280,9 @@ export type SeoEntryWhereUniqueInput = Prisma.AtLeast<{
   title?: Prisma.StringNullableFilter<"SeoEntry"> | string | null
   description?: Prisma.StringNullableFilter<"SeoEntry"> | string | null
   noindex?: Prisma.BoolFilter<"SeoEntry"> | boolean
+  image?: Prisma.StringNullableFilter<"SeoEntry"> | string | null
+  canonicalUrl?: Prisma.StringNullableFilter<"SeoEntry"> | string | null
+  nofollow?: Prisma.BoolFilter<"SeoEntry"> | boolean
   createdAt?: Prisma.DateTimeFilter<"SeoEntry"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"SeoEntry"> | Date | string
 }, "id" | "path">
@@ -263,6 +293,9 @@ export type SeoEntryOrderByWithAggregationInput = {
   title?: Prisma.SortOrderInput | Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   noindex?: Prisma.SortOrder
+  image?: Prisma.SortOrderInput | Prisma.SortOrder
+  canonicalUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  nofollow?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.SeoEntryCountOrderByAggregateInput
@@ -281,6 +314,9 @@ export type SeoEntryScalarWhereWithAggregatesInput = {
   title?: Prisma.StringNullableWithAggregatesFilter<"SeoEntry"> | string | null
   description?: Prisma.StringNullableWithAggregatesFilter<"SeoEntry"> | string | null
   noindex?: Prisma.BoolWithAggregatesFilter<"SeoEntry"> | boolean
+  image?: Prisma.StringNullableWithAggregatesFilter<"SeoEntry"> | string | null
+  canonicalUrl?: Prisma.StringNullableWithAggregatesFilter<"SeoEntry"> | string | null
+  nofollow?: Prisma.BoolWithAggregatesFilter<"SeoEntry"> | boolean
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"SeoEntry"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"SeoEntry"> | Date | string
 }
@@ -290,6 +326,9 @@ export type SeoEntryCreateInput = {
   title?: string | null
   description?: string | null
   noindex?: boolean
+  image?: string | null
+  canonicalUrl?: string | null
+  nofollow?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -300,6 +339,9 @@ export type SeoEntryUncheckedCreateInput = {
   title?: string | null
   description?: string | null
   noindex?: boolean
+  image?: string | null
+  canonicalUrl?: string | null
+  nofollow?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -309,6 +351,9 @@ export type SeoEntryUpdateInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   noindex?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  canonicalUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nofollow?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -319,6 +364,9 @@ export type SeoEntryUncheckedUpdateInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   noindex?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  canonicalUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nofollow?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -329,6 +377,9 @@ export type SeoEntryCreateManyInput = {
   title?: string | null
   description?: string | null
   noindex?: boolean
+  image?: string | null
+  canonicalUrl?: string | null
+  nofollow?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -338,6 +389,9 @@ export type SeoEntryUpdateManyMutationInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   noindex?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  canonicalUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nofollow?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -348,6 +402,9 @@ export type SeoEntryUncheckedUpdateManyInput = {
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   noindex?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  canonicalUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nofollow?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -358,6 +415,9 @@ export type SeoEntryCountOrderByAggregateInput = {
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
   noindex?: Prisma.SortOrder
+  image?: Prisma.SortOrder
+  canonicalUrl?: Prisma.SortOrder
+  nofollow?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -372,6 +432,9 @@ export type SeoEntryMaxOrderByAggregateInput = {
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
   noindex?: Prisma.SortOrder
+  image?: Prisma.SortOrder
+  canonicalUrl?: Prisma.SortOrder
+  nofollow?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -382,6 +445,9 @@ export type SeoEntryMinOrderByAggregateInput = {
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
   noindex?: Prisma.SortOrder
+  image?: Prisma.SortOrder
+  canonicalUrl?: Prisma.SortOrder
+  nofollow?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -398,6 +464,9 @@ export type SeoEntrySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   title?: boolean
   description?: boolean
   noindex?: boolean
+  image?: boolean
+  canonicalUrl?: boolean
+  nofollow?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["seoEntry"]>
@@ -408,6 +477,9 @@ export type SeoEntrySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   title?: boolean
   description?: boolean
   noindex?: boolean
+  image?: boolean
+  canonicalUrl?: boolean
+  nofollow?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["seoEntry"]>
@@ -418,6 +490,9 @@ export type SeoEntrySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   title?: boolean
   description?: boolean
   noindex?: boolean
+  image?: boolean
+  canonicalUrl?: boolean
+  nofollow?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["seoEntry"]>
@@ -428,11 +503,14 @@ export type SeoEntrySelectScalar = {
   title?: boolean
   description?: boolean
   noindex?: boolean
+  image?: boolean
+  canonicalUrl?: boolean
+  nofollow?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type SeoEntryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "path" | "title" | "description" | "noindex" | "createdAt" | "updatedAt", ExtArgs["result"]["seoEntry"]>
+export type SeoEntryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "path" | "title" | "description" | "noindex" | "image" | "canonicalUrl" | "nofollow" | "createdAt" | "updatedAt", ExtArgs["result"]["seoEntry"]>
 
 export type $SeoEntryPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "SeoEntry"
@@ -443,6 +521,9 @@ export type $SeoEntryPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     title: string | null
     description: string | null
     noindex: boolean
+    image: string | null
+    canonicalUrl: string | null
+    nofollow: boolean
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["seoEntry"]>
@@ -873,6 +954,9 @@ export interface SeoEntryFieldRefs {
   readonly title: Prisma.FieldRef<"SeoEntry", 'String'>
   readonly description: Prisma.FieldRef<"SeoEntry", 'String'>
   readonly noindex: Prisma.FieldRef<"SeoEntry", 'Boolean'>
+  readonly image: Prisma.FieldRef<"SeoEntry", 'String'>
+  readonly canonicalUrl: Prisma.FieldRef<"SeoEntry", 'String'>
+  readonly nofollow: Prisma.FieldRef<"SeoEntry", 'Boolean'>
   readonly createdAt: Prisma.FieldRef<"SeoEntry", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"SeoEntry", 'DateTime'>
 }

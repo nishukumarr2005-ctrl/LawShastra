@@ -1,238 +1,150 @@
 import { prisma } from '../config/database.js'
 
 const slugify = (value = '') =>
-  value
+  String(value)
     .toLowerCase()
     .trim()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '') || 'category'
 
-// In-memory registry for categories when database server is unavailable during testing
-let mockCategories = [
-  {
-    id: 1,
-    name: 'Civil Law',
-    slug: 'civil-law',
-    description: 'Private rights, civil disputes, property, contracts and remedies.',
-    icon: '🏛',
-    image: null,
-    parentId: null,
-    displayOrder: 1,
-    status: 'Live',
-    showDesktop: true,
-    showMobile: true,
-    seoTitle: 'Civil Law Bare Acts and Judgments',
-    seoDescription: 'Civil procedure, contract act, property act and remedies.',
-    count: 6,
-  },
-  {
-    id: 2,
-    name: 'Criminal Law',
-    slug: 'criminal-law',
-    description: 'Offences, criminal procedure, evidence and the justice system.',
-    icon: '🛡',
-    image: null,
-    parentId: null,
-    displayOrder: 2,
-    status: 'Live',
-    showDesktop: true,
-    showMobile: true,
-    seoTitle: 'Criminal Law Bare Acts IPC BNS CrPC',
-    seoDescription: 'Offences and penal procedures in India.',
-    count: 6,
-  },
-  {
-    id: 3,
-    name: 'Banking Law',
-    slug: 'banking-law',
-    description: 'Banking regulation, recovery, secured assets and financial institutions.',
-    icon: '🏦',
-    image: null,
-    parentId: null,
-    displayOrder: 3,
-    status: 'Live',
-    showDesktop: true,
-    showMobile: true,
-    seoTitle: 'Banking and Financial Laws in India',
-    seoDescription: 'RBI Act, SARFAESI Act, and Insolvency Code.',
-    count: 6,
-  },
-  {
-    id: 4,
-    name: 'Other Laws',
-    slug: 'other-laws',
-    description: 'Special statutes and important legislation across legal practice areas.',
-    icon: '📑',
-    image: null,
-    parentId: null,
-    displayOrder: 4,
-    status: 'Live',
-    showDesktop: true,
-    showMobile: true,
-    seoTitle: 'Special Legislation and Corporate Laws',
-    seoDescription: 'Companies Act, Arbitration, IT Act and Environment laws.',
-    count: 6,
-  },
-]
+const toBool = (value, fallback = false) => {
+  if (value === undefined || value === null) return fallback
+  if (typeof value === 'boolean') return value
+  if (typeof value === 'number') return value !== 0
+  const v = String(value).toLowerCase().trim()
+  if (['true', '1', 'yes'].includes(v)) return true
+  if (['false', '0', 'no'].includes(v)) return false
+  return fallback
+}
+const toInt = (value, fallback = 0) => {
+  const n = Number(value)
+  return Number.isFinite(n) ? Math.trunc(n) : fallback
+}
+const asText = (value, fallback = '') => (value === undefined || value === null ? fallback : String(value))
+
+const normalizeStatus = (status) => (String(status || '').toLowerCase() === 'draft' ? 'Draft' : 'Live')
+const toDbStatus = (status) => (normalizeStatus(status) === 'Draft' ? 'DRAFT' : 'LIVE')
+
+function serializeCategory(category) {
+  return {
+    ...category,
+    count: category._count?.laws ?? category.count ?? 0,
+    status: normalizeStatus(category.status),
+    icon: category.icon ?? null,
+    image: category.image ?? null,
+    accentColor: category.accentColor ?? null,
+    displayOrder: toInt(category.displayOrder, 0),
+    featured: toBool(category.featured, false),
+    showOnWebsite: toBool(category.showOnWebsite, true),
+    seoTitle: category.seoTitle ?? null,
+    seoDescription: category.seoDescription ?? null,
+    parentId: category.parentId ?? null,
+  }
+}
 
 export const getAllCategories = async () => {
-  try {
-    const categories = await prisma.category.findMany({
-      orderBy: { id: 'asc' },
-      include: {
-        _count: {
-          select: { laws: true },
-        },
-      },
-    })
-
-    return categories.map((category) => ({
-      ...category,
-      count: category._count.laws,
-      status: category.status === 'LIVE' ? 'Live' : 'Draft',
-    }))
-  } catch (err) {
-    return mockCategories
-  }
+  const categories = await prisma.category.findMany({
+    orderBy: [{ displayOrder: 'asc' }, { name: 'asc' }, { id: 'asc' }],
+    include: { _count: { select: { laws: true } } },
+  })
+  return categories.map(serializeCategory)
 }
 
 export const getCategoryById = async (id) => {
-  try {
-    const category = await prisma.category.findUnique({
-      where: { id: Number(id) },
-      include: {
-        _count: { select: { laws: true } },
-        laws: {
-          include: {
-            category: true,
-            subcategories: true,
-            chapters: true,
-          },
-        },
+  const category = await prisma.category.findUnique({
+    where: { id: Number(id) },
+    include: {
+      _count: { select: { laws: true } },
+      laws: {
+        include: { category: true, subcategories: true, chapters: true },
       },
-    })
-
-    if (!category) return null
-
-    return {
-      ...category,
-      count: category._count.laws,
-      status: category.status === 'LIVE' ? 'Live' : 'Draft',
-    }
-  } catch (err) {
-    return mockCategories.find((c) => c.id === Number(id)) || null
-  }
+    },
+  })
+  return category ? serializeCategory(category) : null
 }
 
 export const createCategory = async (payload = {}) => {
-  const name = (payload.name || 'New Category').trim()
+  const name = asText(payload.name, 'New Category').trim() || 'New Category'
   const slug = slugify(payload.slug || name)
-
-  try {
-    const category = await prisma.category.create({
-      data: {
-        name,
-        slug,
-        description: payload.description || `${name} legal resource library`,
-        status: payload.status === 'Draft' ? 'DRAFT' : 'LIVE',
-      },
-    })
-
-    return {
-      ...category,
-      count: 0,
-      icon: payload.icon || '⚖',
-      displayOrder: payload.displayOrder || 1,
-      showDesktop: payload.showDesktop ?? true,
-      showMobile: payload.showMobile ?? true,
-      seoTitle: payload.seoTitle || name,
-      seoDescription: payload.seoDescription || payload.description,
-      status: category.status === 'LIVE' ? 'Live' : 'Draft',
-    }
-  } catch (err) {
-    const newCat = {
-      id: mockCategories.length + 1,
+  const category = await prisma.category.create({
+    data: {
       name,
       slug,
-      description: payload.description || `${name} legal resource library`,
-      icon: payload.icon || '⚖',
-      image: payload.image || null,
-      parentId: payload.parentId || null,
-      displayOrder: payload.displayOrder || mockCategories.length + 1,
-      status: payload.status || 'Live',
-      showDesktop: payload.showDesktop ?? true,
-      showMobile: payload.showMobile ?? true,
-      seoTitle: payload.seoTitle || name,
-      seoDescription: payload.seoDescription || payload.description,
-      count: 0,
-    }
-    mockCategories.push(newCat)
-    return newCat
-  }
+      description: asText(payload.description, `${name} legal resource library`),
+      status: toDbStatus(payload.status),
+      icon: asText(payload.icon, '') || null,
+      image: asText(payload.image, '') || null,
+      accentColor: asText(payload.accentColor, '') || null,
+      displayOrder: toInt(payload.displayOrder, 0),
+      featured: toBool(payload.featured, false),
+      showOnWebsite: toBool(payload.showOnWebsite, true),
+      seoTitle: asText(payload.seoTitle, '') || null,
+      seoDescription: asText(payload.seoDescription, '') || null,
+      parentId: payload.parentId === null || payload.parentId === undefined || payload.parentId === '' ? null : toInt(payload.parentId, 0),
+    },
+    include: { _count: { select: { laws: true } } },
+  })
+  return serializeCategory(category)
 }
 
 export const updateCategory = async (id, payload = {}) => {
-  try {
-    const existing = await prisma.category.findUnique({ where: { id: Number(id) } })
-    if (!existing) throw new Error('Category not found')
+  const existing = await prisma.category.findUnique({ where: { id: Number(id) } })
+  if (!existing) return null
 
-    const category = await prisma.category.update({
-      where: { id: Number(id) },
-      data: {
-        name: payload.name || existing.name,
-        slug: payload.slug ? slugify(payload.slug) : existing.slug,
-        description: payload.description || existing.description,
-        status: payload.status === 'Draft' ? 'DRAFT' : 'LIVE',
-      },
-    })
+  const data = {}
+  if (payload.name !== undefined) data.name = asText(payload.name).trim() || existing.name
+  if (payload.slug !== undefined || payload.name !== undefined) data.slug = slugify(payload.slug || payload.name || existing.slug)
+  if (payload.description !== undefined) data.description = asText(payload.description)
+  if (payload.status !== undefined) data.status = toDbStatus(payload.status)
+  if (payload.icon !== undefined) data.icon = asText(payload.icon, '') || null
+  if (payload.image !== undefined) data.image = asText(payload.image, '') || null
+  if (payload.accentColor !== undefined) data.accentColor = asText(payload.accentColor, '') || null
+  if (payload.displayOrder !== undefined) data.displayOrder = toInt(payload.displayOrder, 0)
+  if (payload.featured !== undefined) data.featured = toBool(payload.featured)
+  if (payload.showOnWebsite !== undefined) data.showOnWebsite = toBool(payload.showOnWebsite)
+  if (payload.seoTitle !== undefined) data.seoTitle = asText(payload.seoTitle, '') || null
+  if (payload.seoDescription !== undefined) data.seoDescription = asText(payload.seoDescription, '') || null
+  if (payload.parentId !== undefined) data.parentId = payload.parentId === null || payload.parentId === '' ? null : toInt(payload.parentId, 0)
 
-    return {
-      ...category,
-      count: await prisma.law.count({ where: { categoryId: category.id } }),
-      status: category.status === 'LIVE' ? 'Live' : 'Draft',
-    }
-  } catch (err) {
-    const index = mockCategories.findIndex((c) => c.id === Number(id))
-    if (index === -1) throw new Error('Category not found')
-    mockCategories[index] = { ...mockCategories[index], ...payload }
-    return mockCategories[index]
-  }
+  const category = await prisma.category.update({
+    where: { id: Number(id) },
+    data,
+    include: { _count: { select: { laws: true } } },
+  })
+  return serializeCategory(category)
 }
 
 export const deleteCategory = async (id) => {
   const catId = Number(id)
-
-  try {
-    // Check if category has laws or published content
-    const lawCount = await prisma.law.count({ where: { categoryId: catId } })
-    if (lawCount > 0) {
-      throw new Error('Cannot delete category containing published content. Reassign content or archive category instead.')
-    }
-    await prisma.category.delete({ where: { id: catId } })
-    return true
-  } catch (err) {
-    if (err.message.includes('Cannot delete category')) {
-      throw err
-    }
-    const target = mockCategories.find((c) => c.id === catId)
-    if (target && target.count > 0) {
-      throw new Error('Cannot delete category containing published content. Reassign content or archive category instead.')
-    }
-    mockCategories = mockCategories.filter((c) => c.id !== catId)
-    return true
+  const lawCount = await prisma.law.count({ where: { categoryId: catId } })
+  if (lawCount > 0) {
+    throw new Error('Cannot delete category containing published content. Reassign content or archive category instead.')
   }
+  const existing = await prisma.category.findUnique({ where: { id: catId } })
+  if (!existing) return false
+  await prisma.category.delete({ where: { id: catId } })
+  return true
 }
 
 export const getPublicCategories = async () => {
   const all = await getAllCategories()
   return all
-    .filter((cat) => cat.status === 'Live' || cat.status === 'LIVE')
+    .filter((cat) => cat.status === 'Live' && cat.showOnWebsite !== false)
+    .sort((a, b) => (toInt(a.displayOrder, 0) - toInt(b.displayOrder, 0)) || a.name.localeCompare(b.name))
     .map((cat) => ({
       id: cat.id,
       name: cat.name,
       slug: cat.slug,
-      description: cat.description,
+      description: cat.description || '',
       icon: cat.icon || '⚖',
+      image: cat.image || null,
+      accentColor: cat.accentColor || null,
+      displayOrder: toInt(cat.displayOrder, 0),
+      featured: !!cat.featured,
+      showOnWebsite: cat.showOnWebsite !== false,
+      seoTitle: cat.seoTitle || null,
+      seoDescription: cat.seoDescription || null,
       count: cat.count || 0,
+      status: 'Live',
     }))
 }

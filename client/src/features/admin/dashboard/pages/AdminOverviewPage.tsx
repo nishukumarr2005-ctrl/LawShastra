@@ -138,7 +138,7 @@ export const AdminOverviewPage: React.FC = () => {
               <QuickAction to="/admin/laws" label="Legal Resources" description="Manage bare acts and statutes" icon={BookOpen} />
               <QuickAction to="/admin/media" label="Media Library" description="Upload images and documents" icon={ImageIcon} />
               <QuickAction to="/admin/seo" label="SEO Management" description="Configure metadata and indexing" icon={TrendingUp} />
-              <QuickAction to="/categories" label="View Website" description="Open public LexQuora website" icon={Eye} external />
+              <QuickAction to="/bare-acts" label="View Website" description="Open public LexQuora website" icon={Eye} external />
             </CardContent>
           </Card>
         </section>

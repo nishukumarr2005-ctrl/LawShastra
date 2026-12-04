@@ -1,42 +1,55 @@
-import { Code2, GitPullRequest, Award, Users, ShieldCheck } from 'lucide-react'
+import { BookOpenCheck, Scale, ShieldCheck, Users, Gavel, Library } from 'lucide-react'
 import { Container } from '@/components/ui/Container'
 import { SectionHeading } from '@/components/ui/SectionHeading'
+import { sectionArray, sectionDescription, sectionText, sectionTitle, type SectionContent } from '@/utils/homeContent'
 
-export function WhyChooseUs() {
-  const pillars = [
-    {
-      icon: Code2,
-      accent: 'yellow',
-      title: 'Production-Grade Capstones',
-      description:
-        'Build real GitHub repositories and design systems. No toy hello-world apps. Every lesson culminates in a portfolio piece you can ship to production.',
-      highlight: 'Real codebases & deployments',
-    },
-    {
-      icon: GitPullRequest,
-      accent: 'orange',
-      title: '1-on-1 Code & Design Reviews',
-      description:
-        'Submit your pull requests and Figma boards for line-by-line feedback from staff engineers and design directors who know what industry bars demand.',
-      highlight: 'Actionable mentorship',
-    },
-    {
-      icon: Award,
-      accent: 'purple',
-      title: 'Recognized Career Credentials',
-      description:
-        'Earn cryptographically verifiable course completion credentials. Highlight your achievements directly on LinkedIn, resume, and portfolio.',
-      highlight: 'Verified digital certificates',
-    },
-    {
-      icon: Users,
-      accent: 'slate',
-      title: 'Lifetime Global Community',
-      description:
-        'Join an active peer network of over 120,000 developers and creators. Participate in weekly office hours, hackathons, and job referral channels.',
-      highlight: 'Alumni career network',
-    },
-  ]
+type Props = {
+  content?: SectionContent | null
+}
+
+const DEFAULT_PILLARS = [
+  {
+    icon: 'Scale',
+    accent: 'yellow',
+    title: 'Primary law, cleanly organised',
+    description: 'Bare acts and rules arranged chapter by chapter so you can move from section to section without losing context.',
+    highlight: 'Chapter-wise structure',
+  },
+  {
+    icon: 'BookOpenCheck',
+    accent: 'orange',
+    title: 'Explanations that stay practical',
+    description: 'Concise summaries and study notes turn dense statutory language into something you can revise and apply.',
+    highlight: 'Plain-language notes',
+  },
+  {
+    icon: 'Library',
+    accent: 'purple',
+    title: 'A library built for research',
+    description: 'Cross-reference categories, subcategories and source links without leaving the reading experience.',
+    highlight: 'Connected resources',
+  },
+  {
+    icon: 'Users',
+    accent: 'slate',
+    title: 'Made for every legal learner',
+    description: 'Useful for students, researchers and practitioners who need reliable material without the noise.',
+    highlight: 'Learners and practitioners',
+  },
+]
+
+const icons = { Scale, BookOpenCheck, Library, Users, ShieldCheck, Gavel }
+
+export function WhyChooseUs({ content }: Props) {
+  const eyebrow = sectionText(content, 'eyebrow', 'The LexQuora Standard')
+  const title = sectionTitle(content, 'Built for deep understanding, not just surface reading')
+  const highlightWord = sectionText(content, 'highlightWord', 'understanding')
+  const description = sectionDescription(
+    content,
+    'Dense legal material becomes manageable when it is structured, cross-linked and written for the way you actually study.'
+  )
+  const footerLabel = sectionText(content, 'footerLabel', 'Verified standard')
+  const pillars = sectionArray(content, 'pillars', sectionArray(content, 'items', DEFAULT_PILLARS))
 
   const accentStyles = {
     yellow: {
@@ -66,47 +79,40 @@ export function WhyChooseUs() {
       <Container>
         <SectionHeading
           align="center"
-          eyebrow="The LexQuora Standard"
+          eyebrow={eyebrow}
           eyebrowColor="purple"
-          title="Designed for Deep Understanding, Not Just Video Watching"
-          highlightWord="Understanding"
-          description="Traditional online tutorials leave you stranded when real engineering bugs arise. Our methodology bridges theory into deep muscle memory through rigorous deliberate practice."
+          title={title}
+          highlightWord={highlightWord}
+          description={description}
         />
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8">
-          {pillars.map((pillar) => {
-            const currentAccent = accentStyles[pillar.accent as keyof typeof accentStyles]
-            const Icon = pillar.icon
+          {pillars.map((pillar, index) => {
+            const currentAccent = accentStyles[(pillar.accent || 'yellow') as keyof typeof accentStyles] || accentStyles.yellow
+            const Icon = icons[(pillar.icon || 'Scale') as keyof typeof icons] || Scale
             return (
               <div
-                key={pillar.title}
+                key={`${pillar.title}-${index}`}
                 className={`bg-[#FFFDF8] border border-[#EFEBE1] rounded-3xl p-6 transition-all duration-200 hover:shadow-md flex flex-col justify-between ${currentAccent.card}`}
               >
                 <div>
-                  <div
-                    className={`w-12 h-12 rounded-2xl border flex items-center justify-center mb-5 ${currentAccent.iconWrap}`}
-                  >
+                  <div className={`w-12 h-12 rounded-2xl border flex items-center justify-center mb-5 ${currentAccent.iconWrap}`}>
                     <Icon className="w-6 h-6" />
                   </div>
 
-                  <span
-                    className={`inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full mb-3 ${currentAccent.badge}`}
-                  >
-                    {pillar.highlight}
-                  </span>
+                  {pillar.highlight && (
+                    <span className={`inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full mb-3 ${currentAccent.badge}`}>
+                      {pillar.highlight}
+                    </span>
+                  )}
 
-                  <h3 className="text-lg font-bold text-[#25232B] mb-2 leading-snug">
-                    {pillar.title}
-                  </h3>
-
-                  <p className="text-xs sm:text-sm text-[#77747F] leading-relaxed">
-                    {pillar.description}
-                  </p>
+                  <h3 className="text-lg font-bold text-[#25232B] mb-2 leading-snug">{pillar.title}</h3>
+                  <p className="text-xs sm:text-sm text-[#77747F] leading-relaxed">{pillar.description}</p>
                 </div>
 
                 <div className="mt-6 pt-4 border-t border-[#F5F2EA] flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
                   <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                  <span>Verified Standard</span>
+                  <span>{footerLabel}</span>
                 </div>
               </div>
             )

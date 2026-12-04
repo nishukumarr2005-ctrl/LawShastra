@@ -32,14 +32,23 @@ model RefreshToken {
 }
 
 model Category {
-  id          Int      @id @default(autoincrement())
-  name        String   @unique
-  slug        String   @unique
-  description String?
-  status      String   @default("LIVE")
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  laws        Law[]
+  id            Int      @id @default(autoincrement())
+  name          String   @unique
+  slug          String   @unique
+  description   String?
+  status        String   @default("LIVE")
+  icon          String?
+  image         String?
+  accentColor   String?
+  displayOrder  Int      @default(0)
+  featured      Boolean  @default(false)
+  showOnWebsite Boolean  @default(true)
+  seoTitle      String?
+  seoDescription String?
+  parentId      Int?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  laws          Law[]
 }
 
 model Law {
@@ -175,19 +184,25 @@ model HomepageBlock {
   type      String
   enabled   Boolean  @default(true)
   order     Int      @default(0)
+  content   String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
 
 model Banner {
-  id        Int      @id @default(autoincrement())
-  title     String
-  location  String
-  status    String   @default("Active")
-  link      String?
-  image     String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id           Int       @id @default(autoincrement())
+  title        String
+  location     String
+  status       String    @default("Active")
+  link         String?
+  image        String?
+  content      String?
+  order        Int       @default(0)
+  startAt      DateTime?
+  endAt        DateTime?
+  deviceTarget String    @default("All")
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
 }
 
 model MenuItem {
@@ -214,13 +229,16 @@ model VisibilityRule {
 }
 
 model SeoEntry {
-  id          Int      @id @default(autoincrement())
-  path        String   @unique
-  title       String?
-  description String?
-  noindex     Boolean  @default(false)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  id           Int      @id @default(autoincrement())
+  path         String   @unique
+  title        String?
+  description  String?
+  noindex      Boolean  @default(false)
+  image        String?
+  canonicalUrl String?
+  nofollow     Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 }
 
 model AdminRole {
@@ -243,15 +261,22 @@ model FeatureFlag {
 }
 
 model SiteSetting {
-  id              Int      @id @default(1)
-  siteName        String   @default("LexQuora")
-  tagline         String?
-  supportEmail    String?
-  contactPhone    String?
-  maintenanceMode Boolean  @default(false)
-  defaultTheme    String   @default("Light")
-  footerConfig    String?
-  updatedAt       DateTime @updatedAt
+  id                 Int      @id @default(1)
+  siteName           String   @default("LexQuora")
+  tagline            String?
+  supportEmail       String?
+  contactPhone       String?
+  maintenanceMode    Boolean  @default(false)
+  defaultTheme       String   @default("Light")
+  footerConfig       String?
+  logoUrl            String?
+  faviconUrl         String?
+  address            String?
+  analyticsId        String?
+  maintenanceMessage String?
+  defaultCtaLabel    String?
+  defaultCtaPath     String?
+  updatedAt          DateTime @updatedAt
 }
 
 model AdminActivityLog {

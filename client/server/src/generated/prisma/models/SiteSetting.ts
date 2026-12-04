@@ -43,6 +43,13 @@ export type SiteSettingMinAggregateOutputType = {
   maintenanceMode: boolean | null
   defaultTheme: string | null
   footerConfig: string | null
+  logoUrl: string | null
+  faviconUrl: string | null
+  address: string | null
+  analyticsId: string | null
+  maintenanceMessage: string | null
+  defaultCtaLabel: string | null
+  defaultCtaPath: string | null
   updatedAt: Date | null
 }
 
@@ -55,6 +62,13 @@ export type SiteSettingMaxAggregateOutputType = {
   maintenanceMode: boolean | null
   defaultTheme: string | null
   footerConfig: string | null
+  logoUrl: string | null
+  faviconUrl: string | null
+  address: string | null
+  analyticsId: string | null
+  maintenanceMessage: string | null
+  defaultCtaLabel: string | null
+  defaultCtaPath: string | null
   updatedAt: Date | null
 }
 
@@ -67,6 +81,13 @@ export type SiteSettingCountAggregateOutputType = {
   maintenanceMode: number
   defaultTheme: number
   footerConfig: number
+  logoUrl: number
+  faviconUrl: number
+  address: number
+  analyticsId: number
+  maintenanceMessage: number
+  defaultCtaLabel: number
+  defaultCtaPath: number
   updatedAt: number
   _all: number
 }
@@ -89,6 +110,13 @@ export type SiteSettingMinAggregateInputType = {
   maintenanceMode?: true
   defaultTheme?: true
   footerConfig?: true
+  logoUrl?: true
+  faviconUrl?: true
+  address?: true
+  analyticsId?: true
+  maintenanceMessage?: true
+  defaultCtaLabel?: true
+  defaultCtaPath?: true
   updatedAt?: true
 }
 
@@ -101,6 +129,13 @@ export type SiteSettingMaxAggregateInputType = {
   maintenanceMode?: true
   defaultTheme?: true
   footerConfig?: true
+  logoUrl?: true
+  faviconUrl?: true
+  address?: true
+  analyticsId?: true
+  maintenanceMessage?: true
+  defaultCtaLabel?: true
+  defaultCtaPath?: true
   updatedAt?: true
 }
 
@@ -113,6 +148,13 @@ export type SiteSettingCountAggregateInputType = {
   maintenanceMode?: true
   defaultTheme?: true
   footerConfig?: true
+  logoUrl?: true
+  faviconUrl?: true
+  address?: true
+  analyticsId?: true
+  maintenanceMessage?: true
+  defaultCtaLabel?: true
+  defaultCtaPath?: true
   updatedAt?: true
   _all?: true
 }
@@ -212,6 +254,13 @@ export type SiteSettingGroupByOutputType = {
   maintenanceMode: boolean
   defaultTheme: string
   footerConfig: string | null
+  logoUrl: string | null
+  faviconUrl: string | null
+  address: string | null
+  analyticsId: string | null
+  maintenanceMessage: string | null
+  defaultCtaLabel: string | null
+  defaultCtaPath: string | null
   updatedAt: Date
   _count: SiteSettingCountAggregateOutputType | null
   _avg: SiteSettingAvgAggregateOutputType | null
@@ -247,6 +296,13 @@ export type SiteSettingWhereInput = {
   maintenanceMode?: Prisma.BoolFilter<"SiteSetting"> | boolean
   defaultTheme?: Prisma.StringFilter<"SiteSetting"> | string
   footerConfig?: Prisma.StringNullableFilter<"SiteSetting"> | string | null
+  logoUrl?: Prisma.StringNullableFilter<"SiteSetting"> | string | null
+  faviconUrl?: Prisma.StringNullableFilter<"SiteSetting"> | string | null
+  address?: Prisma.StringNullableFilter<"SiteSetting"> | string | null
+  analyticsId?: Prisma.StringNullableFilter<"SiteSetting"> | string | null
+  maintenanceMessage?: Prisma.StringNullableFilter<"SiteSetting"> | string | null
+  defaultCtaLabel?: Prisma.StringNullableFilter<"SiteSetting"> | string | null
+  defaultCtaPath?: Prisma.StringNullableFilter<"SiteSetting"> | string | null
   updatedAt?: Prisma.DateTimeFilter<"SiteSetting"> | Date | string
 }
 
@@ -259,6 +315,13 @@ export type SiteSettingOrderByWithRelationInput = {
   maintenanceMode?: Prisma.SortOrder
   defaultTheme?: Prisma.SortOrder
   footerConfig?: Prisma.SortOrderInput | Prisma.SortOrder
+  logoUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  faviconUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  address?: Prisma.SortOrderInput | Prisma.SortOrder
+  analyticsId?: Prisma.SortOrderInput | Prisma.SortOrder
+  maintenanceMessage?: Prisma.SortOrderInput | Prisma.SortOrder
+  defaultCtaLabel?: Prisma.SortOrderInput | Prisma.SortOrder
+  defaultCtaPath?: Prisma.SortOrderInput | Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -274,6 +337,13 @@ export type SiteSettingWhereUniqueInput = Prisma.AtLeast<{
   maintenanceMode?: Prisma.BoolFilter<"SiteSetting"> | boolean
   defaultTheme?: Prisma.StringFilter<"SiteSetting"> | string
   footerConfig?: Prisma.StringNullableFilter<"SiteSetting"> | string | null
+  logoUrl?: Prisma.StringNullableFilter<"SiteSetting"> | string | null
+  faviconUrl?: Prisma.StringNullableFilter<"SiteSetting"> | string | null
+  address?: Prisma.StringNullableFilter<"SiteSetting"> | string | null
+  analyticsId?: Prisma.StringNullableFilter<"SiteSetting"> | string | null
+  maintenanceMessage?: Prisma.StringNullableFilter<"SiteSetting"> | string | null
+  defaultCtaLabel?: Prisma.StringNullableFilter<"SiteSetting"> | string | null
+  defaultCtaPath?: Prisma.StringNullableFilter<"SiteSetting"> | string | null
   updatedAt?: Prisma.DateTimeFilter<"SiteSetting"> | Date | string
 }, "id">
 
@@ -286,6 +356,13 @@ export type SiteSettingOrderByWithAggregationInput = {
   maintenanceMode?: Prisma.SortOrder
   defaultTheme?: Prisma.SortOrder
   footerConfig?: Prisma.SortOrderInput | Prisma.SortOrder
+  logoUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  faviconUrl?: Prisma.SortOrderInput | Prisma.SortOrder
+  address?: Prisma.SortOrderInput | Prisma.SortOrder
+  analyticsId?: Prisma.SortOrderInput | Prisma.SortOrder
+  maintenanceMessage?: Prisma.SortOrderInput | Prisma.SortOrder
+  defaultCtaLabel?: Prisma.SortOrderInput | Prisma.SortOrder
+  defaultCtaPath?: Prisma.SortOrderInput | Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.SiteSettingCountOrderByAggregateInput
   _avg?: Prisma.SiteSettingAvgOrderByAggregateInput
@@ -306,6 +383,13 @@ export type SiteSettingScalarWhereWithAggregatesInput = {
   maintenanceMode?: Prisma.BoolWithAggregatesFilter<"SiteSetting"> | boolean
   defaultTheme?: Prisma.StringWithAggregatesFilter<"SiteSetting"> | string
   footerConfig?: Prisma.StringNullableWithAggregatesFilter<"SiteSetting"> | string | null
+  logoUrl?: Prisma.StringNullableWithAggregatesFilter<"SiteSetting"> | string | null
+  faviconUrl?: Prisma.StringNullableWithAggregatesFilter<"SiteSetting"> | string | null
+  address?: Prisma.StringNullableWithAggregatesFilter<"SiteSetting"> | string | null
+  analyticsId?: Prisma.StringNullableWithAggregatesFilter<"SiteSetting"> | string | null
+  maintenanceMessage?: Prisma.StringNullableWithAggregatesFilter<"SiteSetting"> | string | null
+  defaultCtaLabel?: Prisma.StringNullableWithAggregatesFilter<"SiteSetting"> | string | null
+  defaultCtaPath?: Prisma.StringNullableWithAggregatesFilter<"SiteSetting"> | string | null
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"SiteSetting"> | Date | string
 }
 
@@ -318,6 +402,13 @@ export type SiteSettingCreateInput = {
   maintenanceMode?: boolean
   defaultTheme?: string
   footerConfig?: string | null
+  logoUrl?: string | null
+  faviconUrl?: string | null
+  address?: string | null
+  analyticsId?: string | null
+  maintenanceMessage?: string | null
+  defaultCtaLabel?: string | null
+  defaultCtaPath?: string | null
   updatedAt?: Date | string
 }
 
@@ -330,6 +421,13 @@ export type SiteSettingUncheckedCreateInput = {
   maintenanceMode?: boolean
   defaultTheme?: string
   footerConfig?: string | null
+  logoUrl?: string | null
+  faviconUrl?: string | null
+  address?: string | null
+  analyticsId?: string | null
+  maintenanceMessage?: string | null
+  defaultCtaLabel?: string | null
+  defaultCtaPath?: string | null
   updatedAt?: Date | string
 }
 
@@ -342,6 +440,13 @@ export type SiteSettingUpdateInput = {
   maintenanceMode?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultTheme?: Prisma.StringFieldUpdateOperationsInput | string
   footerConfig?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  faviconUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  analyticsId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  maintenanceMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultCtaLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultCtaPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -354,6 +459,13 @@ export type SiteSettingUncheckedUpdateInput = {
   maintenanceMode?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultTheme?: Prisma.StringFieldUpdateOperationsInput | string
   footerConfig?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  faviconUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  analyticsId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  maintenanceMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultCtaLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultCtaPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -366,6 +478,13 @@ export type SiteSettingCreateManyInput = {
   maintenanceMode?: boolean
   defaultTheme?: string
   footerConfig?: string | null
+  logoUrl?: string | null
+  faviconUrl?: string | null
+  address?: string | null
+  analyticsId?: string | null
+  maintenanceMessage?: string | null
+  defaultCtaLabel?: string | null
+  defaultCtaPath?: string | null
   updatedAt?: Date | string
 }
 
@@ -378,6 +497,13 @@ export type SiteSettingUpdateManyMutationInput = {
   maintenanceMode?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultTheme?: Prisma.StringFieldUpdateOperationsInput | string
   footerConfig?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  faviconUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  analyticsId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  maintenanceMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultCtaLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultCtaPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -390,6 +516,13 @@ export type SiteSettingUncheckedUpdateManyInput = {
   maintenanceMode?: Prisma.BoolFieldUpdateOperationsInput | boolean
   defaultTheme?: Prisma.StringFieldUpdateOperationsInput | string
   footerConfig?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  logoUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  faviconUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  analyticsId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  maintenanceMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultCtaLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  defaultCtaPath?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -402,6 +535,13 @@ export type SiteSettingCountOrderByAggregateInput = {
   maintenanceMode?: Prisma.SortOrder
   defaultTheme?: Prisma.SortOrder
   footerConfig?: Prisma.SortOrder
+  logoUrl?: Prisma.SortOrder
+  faviconUrl?: Prisma.SortOrder
+  address?: Prisma.SortOrder
+  analyticsId?: Prisma.SortOrder
+  maintenanceMessage?: Prisma.SortOrder
+  defaultCtaLabel?: Prisma.SortOrder
+  defaultCtaPath?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -418,6 +558,13 @@ export type SiteSettingMaxOrderByAggregateInput = {
   maintenanceMode?: Prisma.SortOrder
   defaultTheme?: Prisma.SortOrder
   footerConfig?: Prisma.SortOrder
+  logoUrl?: Prisma.SortOrder
+  faviconUrl?: Prisma.SortOrder
+  address?: Prisma.SortOrder
+  analyticsId?: Prisma.SortOrder
+  maintenanceMessage?: Prisma.SortOrder
+  defaultCtaLabel?: Prisma.SortOrder
+  defaultCtaPath?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -430,6 +577,13 @@ export type SiteSettingMinOrderByAggregateInput = {
   maintenanceMode?: Prisma.SortOrder
   defaultTheme?: Prisma.SortOrder
   footerConfig?: Prisma.SortOrder
+  logoUrl?: Prisma.SortOrder
+  faviconUrl?: Prisma.SortOrder
+  address?: Prisma.SortOrder
+  analyticsId?: Prisma.SortOrder
+  maintenanceMessage?: Prisma.SortOrder
+  defaultCtaLabel?: Prisma.SortOrder
+  defaultCtaPath?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -448,6 +602,13 @@ export type SiteSettingSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   maintenanceMode?: boolean
   defaultTheme?: boolean
   footerConfig?: boolean
+  logoUrl?: boolean
+  faviconUrl?: boolean
+  address?: boolean
+  analyticsId?: boolean
+  maintenanceMessage?: boolean
+  defaultCtaLabel?: boolean
+  defaultCtaPath?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["siteSetting"]>
 
@@ -460,6 +621,13 @@ export type SiteSettingSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   maintenanceMode?: boolean
   defaultTheme?: boolean
   footerConfig?: boolean
+  logoUrl?: boolean
+  faviconUrl?: boolean
+  address?: boolean
+  analyticsId?: boolean
+  maintenanceMessage?: boolean
+  defaultCtaLabel?: boolean
+  defaultCtaPath?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["siteSetting"]>
 
@@ -472,6 +640,13 @@ export type SiteSettingSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   maintenanceMode?: boolean
   defaultTheme?: boolean
   footerConfig?: boolean
+  logoUrl?: boolean
+  faviconUrl?: boolean
+  address?: boolean
+  analyticsId?: boolean
+  maintenanceMessage?: boolean
+  defaultCtaLabel?: boolean
+  defaultCtaPath?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["siteSetting"]>
 
@@ -484,10 +659,17 @@ export type SiteSettingSelectScalar = {
   maintenanceMode?: boolean
   defaultTheme?: boolean
   footerConfig?: boolean
+  logoUrl?: boolean
+  faviconUrl?: boolean
+  address?: boolean
+  analyticsId?: boolean
+  maintenanceMessage?: boolean
+  defaultCtaLabel?: boolean
+  defaultCtaPath?: boolean
   updatedAt?: boolean
 }
 
-export type SiteSettingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "siteName" | "tagline" | "supportEmail" | "contactPhone" | "maintenanceMode" | "defaultTheme" | "footerConfig" | "updatedAt", ExtArgs["result"]["siteSetting"]>
+export type SiteSettingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "siteName" | "tagline" | "supportEmail" | "contactPhone" | "maintenanceMode" | "defaultTheme" | "footerConfig" | "logoUrl" | "faviconUrl" | "address" | "analyticsId" | "maintenanceMessage" | "defaultCtaLabel" | "defaultCtaPath" | "updatedAt", ExtArgs["result"]["siteSetting"]>
 
 export type $SiteSettingPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "SiteSetting"
@@ -501,6 +683,13 @@ export type $SiteSettingPayload<ExtArgs extends runtime.Types.Extensions.Interna
     maintenanceMode: boolean
     defaultTheme: string
     footerConfig: string | null
+    logoUrl: string | null
+    faviconUrl: string | null
+    address: string | null
+    analyticsId: string | null
+    maintenanceMessage: string | null
+    defaultCtaLabel: string | null
+    defaultCtaPath: string | null
     updatedAt: Date
   }, ExtArgs["result"]["siteSetting"]>
   composites: {}
@@ -933,6 +1122,13 @@ export interface SiteSettingFieldRefs {
   readonly maintenanceMode: Prisma.FieldRef<"SiteSetting", 'Boolean'>
   readonly defaultTheme: Prisma.FieldRef<"SiteSetting", 'String'>
   readonly footerConfig: Prisma.FieldRef<"SiteSetting", 'String'>
+  readonly logoUrl: Prisma.FieldRef<"SiteSetting", 'String'>
+  readonly faviconUrl: Prisma.FieldRef<"SiteSetting", 'String'>
+  readonly address: Prisma.FieldRef<"SiteSetting", 'String'>
+  readonly analyticsId: Prisma.FieldRef<"SiteSetting", 'String'>
+  readonly maintenanceMessage: Prisma.FieldRef<"SiteSetting", 'String'>
+  readonly defaultCtaLabel: Prisma.FieldRef<"SiteSetting", 'String'>
+  readonly defaultCtaPath: Prisma.FieldRef<"SiteSetting", 'String'>
   readonly updatedAt: Prisma.FieldRef<"SiteSetting", 'DateTime'>
 }
     

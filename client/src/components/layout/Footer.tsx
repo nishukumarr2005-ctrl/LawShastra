@@ -150,7 +150,7 @@ export function Footer() {
   }
 
   return (
-    <footer className="bg-white border-t border-[#EFEBE1] pt-16 pb-12 text-[#25232B]">
+    <footer className="no-print bg-white border-t border-[#EFEBE1] pt-16 pb-12 text-[#25232B]">
       <Container>
         {footer.newsletterEnabled && (
           <div className="bg-[#FFF9E5] border border-[#FFE885] rounded-3xl p-8 lg:p-10 mb-16 flex flex-col lg:flex-row lg:items-center justify-between gap-8">

@@ -150,7 +150,7 @@
       "title": "New BNS Explainers",
       "location": "Homepage Top",
       "status": "Active",
-      "link": "/categories/criminal-law",
+      "link": "/bare-acts/criminal-law",
       "image": ""
     },
     {
@@ -174,7 +174,7 @@
     {
       "id": 902,
       "label": "Categories",
-      "path": "/categories",
+      "path": "/bare-acts",
       "location": "Header",
       "visible": true,
       "order": 2
@@ -232,8 +232,8 @@
     },
     {
       "id": 1102,
-      "path": "/categories",
-      "title": "Law Categories | LexQuora",
+      "path": "/bare-acts",
+      "title": "Bare Acts | LexQuora",
       "description": "Explore organized legal categories and subcategories.",
       "noindex": false
     }

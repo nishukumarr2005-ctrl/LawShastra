@@ -36,6 +36,13 @@ export const DEFAULT_SITE_SETTINGS = {
   contactPhone: '+91-00000-00000',
   maintenanceMode: false,
   defaultTheme: 'Light',
+  logoUrl: '',
+  faviconUrl: '',
+  address: '',
+  analyticsId: '',
+  maintenanceMessage: '',
+  defaultCtaLabel: 'Explore Categories',
+  defaultCtaPath: '/bare-acts',
 }
 
 const SITE_FIELDS = [
@@ -45,6 +52,13 @@ const SITE_FIELDS = [
   'contactPhone',
   'maintenanceMode',
   'defaultTheme',
+  'logoUrl',
+  'faviconUrl',
+  'address',
+  'analyticsId',
+  'maintenanceMessage',
+  'defaultCtaLabel',
+  'defaultCtaPath',
 ]
 
 const cleanText = (value, fallback = '') =>
@@ -86,6 +100,13 @@ function toPublicSettings(row) {
     contactPhone: cleanText(row.contactPhone, DEFAULT_SITE_SETTINGS.contactPhone),
     maintenanceMode: !!row.maintenanceMode,
     defaultTheme: row.defaultTheme || DEFAULT_SITE_SETTINGS.defaultTheme,
+    logoUrl: cleanText(row.logoUrl, DEFAULT_SITE_SETTINGS.logoUrl),
+    faviconUrl: cleanText(row.faviconUrl, DEFAULT_SITE_SETTINGS.faviconUrl),
+    address: cleanText(row.address, DEFAULT_SITE_SETTINGS.address),
+    analyticsId: cleanText(row.analyticsId, DEFAULT_SITE_SETTINGS.analyticsId),
+    maintenanceMessage: cleanText(row.maintenanceMessage, DEFAULT_SITE_SETTINGS.maintenanceMessage),
+    defaultCtaLabel: cleanText(row.defaultCtaLabel, DEFAULT_SITE_SETTINGS.defaultCtaLabel),
+    defaultCtaPath: cleanText(row.defaultCtaPath, DEFAULT_SITE_SETTINGS.defaultCtaPath),
     footer: normalizeFooterConfig(row.footerConfig),
   }
 }

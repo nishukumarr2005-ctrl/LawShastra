@@ -42,6 +42,7 @@ export type HomepageBlockMinAggregateOutputType = {
   type: string | null
   enabled: boolean | null
   order: number | null
+  content: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -52,6 +53,7 @@ export type HomepageBlockMaxAggregateOutputType = {
   type: string | null
   enabled: boolean | null
   order: number | null
+  content: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -62,6 +64,7 @@ export type HomepageBlockCountAggregateOutputType = {
   type: number
   enabled: number
   order: number
+  content: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -84,6 +87,7 @@ export type HomepageBlockMinAggregateInputType = {
   type?: true
   enabled?: true
   order?: true
+  content?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -94,6 +98,7 @@ export type HomepageBlockMaxAggregateInputType = {
   type?: true
   enabled?: true
   order?: true
+  content?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -104,6 +109,7 @@ export type HomepageBlockCountAggregateInputType = {
   type?: true
   enabled?: true
   order?: true
+  content?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -201,6 +207,7 @@ export type HomepageBlockGroupByOutputType = {
   type: string
   enabled: boolean
   order: number
+  content: string | null
   createdAt: Date
   updatedAt: Date
   _count: HomepageBlockCountAggregateOutputType | null
@@ -234,6 +241,7 @@ export type HomepageBlockWhereInput = {
   type?: Prisma.StringFilter<"HomepageBlock"> | string
   enabled?: Prisma.BoolFilter<"HomepageBlock"> | boolean
   order?: Prisma.IntFilter<"HomepageBlock"> | number
+  content?: Prisma.StringNullableFilter<"HomepageBlock"> | string | null
   createdAt?: Prisma.DateTimeFilter<"HomepageBlock"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"HomepageBlock"> | Date | string
 }
@@ -244,6 +252,7 @@ export type HomepageBlockOrderByWithRelationInput = {
   type?: Prisma.SortOrder
   enabled?: Prisma.SortOrder
   order?: Prisma.SortOrder
+  content?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -257,6 +266,7 @@ export type HomepageBlockWhereUniqueInput = Prisma.AtLeast<{
   type?: Prisma.StringFilter<"HomepageBlock"> | string
   enabled?: Prisma.BoolFilter<"HomepageBlock"> | boolean
   order?: Prisma.IntFilter<"HomepageBlock"> | number
+  content?: Prisma.StringNullableFilter<"HomepageBlock"> | string | null
   createdAt?: Prisma.DateTimeFilter<"HomepageBlock"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"HomepageBlock"> | Date | string
 }, "id">
@@ -267,6 +277,7 @@ export type HomepageBlockOrderByWithAggregationInput = {
   type?: Prisma.SortOrder
   enabled?: Prisma.SortOrder
   order?: Prisma.SortOrder
+  content?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.HomepageBlockCountOrderByAggregateInput
@@ -285,6 +296,7 @@ export type HomepageBlockScalarWhereWithAggregatesInput = {
   type?: Prisma.StringWithAggregatesFilter<"HomepageBlock"> | string
   enabled?: Prisma.BoolWithAggregatesFilter<"HomepageBlock"> | boolean
   order?: Prisma.IntWithAggregatesFilter<"HomepageBlock"> | number
+  content?: Prisma.StringNullableWithAggregatesFilter<"HomepageBlock"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"HomepageBlock"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"HomepageBlock"> | Date | string
 }
@@ -294,6 +306,7 @@ export type HomepageBlockCreateInput = {
   type: string
   enabled?: boolean
   order?: number
+  content?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -304,6 +317,7 @@ export type HomepageBlockUncheckedCreateInput = {
   type: string
   enabled?: boolean
   order?: number
+  content?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -313,6 +327,7 @@ export type HomepageBlockUpdateInput = {
   type?: Prisma.StringFieldUpdateOperationsInput | string
   enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   order?: Prisma.IntFieldUpdateOperationsInput | number
+  content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -323,6 +338,7 @@ export type HomepageBlockUncheckedUpdateInput = {
   type?: Prisma.StringFieldUpdateOperationsInput | string
   enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   order?: Prisma.IntFieldUpdateOperationsInput | number
+  content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -333,6 +349,7 @@ export type HomepageBlockCreateManyInput = {
   type: string
   enabled?: boolean
   order?: number
+  content?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -342,6 +359,7 @@ export type HomepageBlockUpdateManyMutationInput = {
   type?: Prisma.StringFieldUpdateOperationsInput | string
   enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   order?: Prisma.IntFieldUpdateOperationsInput | number
+  content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -352,6 +370,7 @@ export type HomepageBlockUncheckedUpdateManyInput = {
   type?: Prisma.StringFieldUpdateOperationsInput | string
   enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
   order?: Prisma.IntFieldUpdateOperationsInput | number
+  content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -362,6 +381,7 @@ export type HomepageBlockCountOrderByAggregateInput = {
   type?: Prisma.SortOrder
   enabled?: Prisma.SortOrder
   order?: Prisma.SortOrder
+  content?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -377,6 +397,7 @@ export type HomepageBlockMaxOrderByAggregateInput = {
   type?: Prisma.SortOrder
   enabled?: Prisma.SortOrder
   order?: Prisma.SortOrder
+  content?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -387,6 +408,7 @@ export type HomepageBlockMinOrderByAggregateInput = {
   type?: Prisma.SortOrder
   enabled?: Prisma.SortOrder
   order?: Prisma.SortOrder
+  content?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -404,6 +426,7 @@ export type HomepageBlockSelect<ExtArgs extends runtime.Types.Extensions.Interna
   type?: boolean
   enabled?: boolean
   order?: boolean
+  content?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["homepageBlock"]>
@@ -414,6 +437,7 @@ export type HomepageBlockSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   type?: boolean
   enabled?: boolean
   order?: boolean
+  content?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["homepageBlock"]>
@@ -424,6 +448,7 @@ export type HomepageBlockSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   type?: boolean
   enabled?: boolean
   order?: boolean
+  content?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["homepageBlock"]>
@@ -434,11 +459,12 @@ export type HomepageBlockSelectScalar = {
   type?: boolean
   enabled?: boolean
   order?: boolean
+  content?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type HomepageBlockOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "type" | "enabled" | "order" | "createdAt" | "updatedAt", ExtArgs["result"]["homepageBlock"]>
+export type HomepageBlockOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "type" | "enabled" | "order" | "content" | "createdAt" | "updatedAt", ExtArgs["result"]["homepageBlock"]>
 
 export type $HomepageBlockPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "HomepageBlock"
@@ -449,6 +475,7 @@ export type $HomepageBlockPayload<ExtArgs extends runtime.Types.Extensions.Inter
     type: string
     enabled: boolean
     order: number
+    content: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["homepageBlock"]>
@@ -879,6 +906,7 @@ export interface HomepageBlockFieldRefs {
   readonly type: Prisma.FieldRef<"HomepageBlock", 'String'>
   readonly enabled: Prisma.FieldRef<"HomepageBlock", 'Boolean'>
   readonly order: Prisma.FieldRef<"HomepageBlock", 'Int'>
+  readonly content: Prisma.FieldRef<"HomepageBlock", 'String'>
   readonly createdAt: Prisma.FieldRef<"HomepageBlock", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"HomepageBlock", 'DateTime'>
 }

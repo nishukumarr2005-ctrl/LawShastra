@@ -124,6 +124,15 @@ export const CategoryScalarFieldEnum = {
   slug: 'slug',
   description: 'description',
   status: 'status',
+  icon: 'icon',
+  image: 'image',
+  accentColor: 'accentColor',
+  displayOrder: 'displayOrder',
+  featured: 'featured',
+  showOnWebsite: 'showOnWebsite',
+  seoTitle: 'seoTitle',
+  seoDescription: 'seoDescription',
+  parentId: 'parentId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -289,6 +298,7 @@ export const HomepageBlockScalarFieldEnum = {
   type: 'type',
   enabled: 'enabled',
   order: 'order',
+  content: 'content',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -303,6 +313,11 @@ export const BannerScalarFieldEnum = {
   status: 'status',
   link: 'link',
   image: 'image',
+  content: 'content',
+  order: 'order',
+  startAt: 'startAt',
+  endAt: 'endAt',
+  deviceTarget: 'deviceTarget',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -345,6 +360,9 @@ export const SeoEntryScalarFieldEnum = {
   title: 'title',
   description: 'description',
   noindex: 'noindex',
+  image: 'image',
+  canonicalUrl: 'canonicalUrl',
+  nofollow: 'nofollow',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -386,6 +404,13 @@ export const SiteSettingScalarFieldEnum = {
   maintenanceMode: 'maintenanceMode',
   defaultTheme: 'defaultTheme',
   footerConfig: 'footerConfig',
+  logoUrl: 'logoUrl',
+  faviconUrl: 'faviconUrl',
+  address: 'address',
+  analyticsId: 'analyticsId',
+  maintenanceMessage: 'maintenanceMessage',
+  defaultCtaLabel: 'defaultCtaLabel',
+  defaultCtaPath: 'defaultCtaPath',
   updatedAt: 'updatedAt'
 } as const
 

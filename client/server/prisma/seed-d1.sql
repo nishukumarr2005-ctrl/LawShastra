@@ -51,14 +51,17 @@ INSERT OR IGNORE INTO "User" ("id","name","email","passwordHash","role","isActiv
 -- Starter navigation + footer links (editable in Admin -> Menus)
 INSERT OR IGNORE INTO "MenuItem" ("id","label","path","location","section","visible","order","createdAt","updatedAt") VALUES
 (1,'Home','/','Header','General',1,1,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP),
-(2,'Explore Laws','/categories','Header','General',1,2,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP),
-(3,'Courses','/courses','Header','General',1,3,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP),
-(4,'About','/#why-us','Header','General',1,4,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP),
-(5,'Civil Law','/categories?category=civil-law','Footer','Explore Topics',1,1,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP),
-(6,'Criminal Law','/categories?category=criminal-law','Footer','Explore Topics',1,2,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP),
-(7,'Commercial Law','/categories?category=commercial-law','Footer','Explore Topics',1,3,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP),
-(8,'Banking Law','/categories?category=banking-law','Footer','Explore Topics',1,4,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP),
-(9,'All Courses','/courses','Footer','Platform',1,5,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP),
-(10,'Browse Categories','/categories','Footer','Platform',1,6,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP),
-(11,'About Us','/#why-us','Footer','Resources',1,7,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP),
-(12,'Contact Support','mailto:support@lexquora.in','Footer','Resources',1,8,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP);
+(2,'Categories','/bare-acts','Header','General',1,2,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP),
+(3,'Articles','/articles','Header','General',1,3,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP),
+(4,'About','/about','Header','General',1,4,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP),
+(5,'Civil Law','/bare-acts?category=civil-law','Footer','Explore Topics',1,1,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP),
+(6,'Criminal Law','/bare-acts?category=criminal-law','Footer','Explore Topics',1,2,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP),
+(7,'Commercial Law','/bare-acts?category=commercial-law','Footer','Explore Topics',1,3,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP),
+(8,'Banking Law','/bare-acts?category=banking-law','Footer','Explore Topics',1,4,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP),
+(9,'All Resources','/bare-acts','Footer','Platform',1,5,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP),
+(10,'Legal Insights','/articles','Footer','Platform',1,6,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP),
+(11,'Browse Categories','/bare-acts','Footer','Platform',1,7,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP),
+(12,'About Us','/about','Footer','Resources',1,8,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP),
+(13,'Contact Support','/contact','Footer','Resources',1,9,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP),
+(14,'Privacy Policy','/privacy-policy','Footer','Resources',1,10,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP),
+(15,'Terms of Use','/terms-of-use','Footer','Resources',1,11,CURRENT_TIMESTAMP,CURRENT_TIMESTAMP);

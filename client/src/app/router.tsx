@@ -1,10 +1,11 @@
-import { createBrowserRouter } from 'react-router-dom'
+import { Navigate, createBrowserRouter, useLocation } from 'react-router-dom'
 import { MainLayout } from '@/components/layout/MainLayout'
 import { HomePage } from '@/features/home/pages/HomePage'
-import { CoursesPage } from '@/features/courses/pages/CoursesPage'
-import { CourseDetailsPage } from '@/features/courses/pages/CourseDetailsPage'
 import { CategoriesPage } from '@/features/categories/pages/CategoriesPage'
 import { LawDetailPage } from '@/features/categories/pages/LawDetailPage'
+import { PageViewPage } from '@/features/content/pages/PageViewPage'
+import { ArticlesListPage } from '@/features/content/pages/ArticlesListPage'
+import { ArticleDetailPage } from '@/features/content/pages/ArticleDetailPage'
 import { NotFoundPage } from '@/components/common/NotFoundPage'
 import { AdminLoginPage } from '@/features/admin/pages/AdminLoginPage'
 import { ProtectedRoute } from '@/components/common/ProtectedRoute'
@@ -30,6 +31,13 @@ import { WebsiteSettingsPage } from '@/features/admin/system/pages/WebsiteSettin
 import { ActivityLogsPage } from '@/features/admin/system/pages/ActivityLogsPage'
 import { NotificationsPage } from '@/features/admin/system/pages/NotificationsPage'
 import { BackupMaintenancePage } from '@/features/admin/system/pages/BackupMaintenancePage'
+
+/** Redirect legacy paths while keeping query strings and nested segments intact. */
+function LegacyRedirect({ prefix, to }: { prefix: string; to: string }) {
+  const location = useLocation()
+  const suffix = location.pathname.startsWith(prefix) ? location.pathname.slice(prefix.length) : ''
+  return <Navigate to={{ pathname: `${to}${suffix}`, search: location.search, hash: location.hash }} replace />
+}
 
 export const router = createBrowserRouter([
   {
@@ -85,19 +93,67 @@ export const router = createBrowserRouter([
       },
       {
         path: 'courses',
-        element: <CoursesPage />,
+        element: <Navigate to="/bare-acts" replace />,
       },
       {
         path: 'courses/:courseId',
-        element: <CourseDetailsPage />,
+        element: <Navigate to="/bare-acts" replace />,
       },
       {
-        path: 'categories',
+        path: 'categories/*',
+        element: <LegacyRedirect prefix="/categories" to="/bare-acts" />,
+      },
+      {
+        path: 'bare-acts',
         element: <CategoriesPage />,
       },
       {
-        path: 'categories/:lawSlug',
+        path: 'bare-acts/:lawSlug',
         element: <LawDetailPage />,
+      },
+      {
+        path: 'articles',
+        element: <ArticlesListPage />,
+      },
+      {
+        path: 'articles/:slug',
+        element: <ArticleDetailPage />,
+      },
+      {
+        path: 'insights',
+        element: <Navigate to="/articles" replace />,
+      },
+      {
+        path: 'pages/:slug',
+        element: <PageViewPage />,
+      },
+      {
+        path: 'about',
+        element: <PageViewPage slug="about" />,
+      },
+      {
+        path: 'contact',
+        element: <PageViewPage slug="contact" />,
+      },
+      {
+        path: 'privacy-policy',
+        element: <PageViewPage slug="privacy-policy" />,
+      },
+      {
+        path: 'terms',
+        element: <PageViewPage slug="terms-of-use" />,
+      },
+      {
+        path: 'terms-of-use',
+        element: <PageViewPage slug="terms-of-use" />,
+      },
+      {
+        path: 'disclaimer',
+        element: <PageViewPage slug="disclaimer" />,
+      },
+      {
+        path: 'faq',
+        element: <PageViewPage slug="faq" />,
       },
       {
         path: '*',

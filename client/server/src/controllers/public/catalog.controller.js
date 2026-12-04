@@ -1,4 +1,4 @@
-import { sendSuccess } from '../../utils/response.js'
+import { sendSuccess, sendError } from '../../utils/response.js'
 import { getAllCategories } from '../../services/category.service.js'
 import { getAllLaws } from '../../services/law.service.js'
 import { listMenus } from '../../services/menu.service.js'
@@ -12,26 +12,38 @@ const toSlug = (v = '') =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
 
+const isPublished = (v) => String(v || '').toLowerCase() === 'published'
+
 export const getPublicCatalog = async (req, res, next) => {
   try {
-    const [categoriesRaw, lawsRaw] = await Promise.all([getAllCategories(), getAllLaws()])
-    const cmsData = cms.getAll()
+    const [categoriesRaw, lawsRaw, subcategoriesRaw] = await Promise.all([
+      getAllCategories(),
+      getAllLaws(),
+      cms.list('subcategories').catch(() => []),
+    ])
 
     const categories = (categoriesRaw || [])
-      .filter((c) => c.status === 'Live' || c.status === 'LIVE')
+      .filter((c) => (c.status === 'Live' || c.status === 'LIVE') && c.showOnWebsite !== false)
+      .sort((a, b) => (Number(a.displayOrder) || 0) - (Number(b.displayOrder) || 0) || String(a.name).localeCompare(String(b.name)))
       .map((c) => ({
         id: c.id,
         name: c.name,
         slug: c.slug || toSlug(c.name),
         description: c.description || '',
-        icon: c.icon || '??',
+        icon: c.icon || '⚖',
+        image: c.image || null,
+        accentColor: c.accentColor || null,
+        displayOrder: Number(c.displayOrder) || 0,
+        featured: !!c.featured,
+        showOnWebsite: c.showOnWebsite !== false,
+        seoTitle: c.seoTitle || null,
+        seoDescription: c.seoDescription || null,
         count: c.count ?? c._count?.laws ?? 0,
         status: 'Live',
       }))
-      .sort((a, b) => a.name.localeCompare(b.name))
 
-    const subcategories = (cmsData.subcategories || [])
-      .filter((s) => String(s.status || '').toLowerCase() === 'published')
+    const subcategories = (subcategoriesRaw || [])
+      .filter((s) => isPublished(s.status))
       .map((s) => ({
         id: s.id,
         name: s.name,
@@ -41,7 +53,7 @@ export const getPublicCatalog = async (req, res, next) => {
       }))
 
     const laws = (lawsRaw || [])
-      .filter((l) => (l.status || '').toLowerCase() === 'published')
+      .filter((l) => isPublished(l.status))
       .map((l) => ({
         id: l.id,
         title: l.title,
@@ -61,26 +73,72 @@ export const getPublicCatalog = async (req, res, next) => {
 
 export const getPublicCms = async (req, res, next) => {
   try {
-    const data = cms.getAll()
-    const [menus, settings] = await Promise.all([
+    const [cmsData, menus, settings] = await Promise.all([
+      cms.getPublicCmsData(),
       listMenus({ onlyVisible: true }).catch(() => []),
       getSiteSettings(),
     ])
-    const isPublished = (v) => String(v || '').toLowerCase() === 'published'
-    const isActive = (v) => String(v || '').toLowerCase() === 'active'
 
     const publicData = {
-      settings,
+      settings: {
+        siteName: settings.siteName,
+        tagline: settings.tagline,
+        supportEmail: settings.supportEmail,
+        contactPhone: settings.contactPhone,
+        maintenanceMode: settings.maintenanceMode,
+        defaultTheme: settings.defaultTheme,
+        footer: settings.footer,
+        logoUrl: settings.logoUrl,
+        faviconUrl: settings.faviconUrl,
+        address: settings.address,
+        analyticsId: settings.analyticsId,
+        maintenanceMessage: settings.maintenanceMessage,
+        defaultCtaLabel: settings.defaultCtaLabel,
+        defaultCtaPath: settings.defaultCtaPath,
+      },
       footer: settings.footer,
-      homepageBlocks: (data.homepageBlocks || []).filter((b) => b.enabled !== false).sort((a, b) => (a.order ?? 0) - (b.order ?? 0)),
-      banners: (data.banners || []).filter((b) => isActive(b.status) || isPublished(b.status)),
+      homepageBlocks: cmsData.homepageBlocks,
+      banners: cmsData.banners,
       menus,
-      pages: (data.pages || []).filter((p) => isPublished(p.status)),
-      articles: (data.articles || []).filter((a) => isPublished(a.status)),
-      seoEntries: data.seoEntries || [],
+      pages: cmsData.pages,
+      articles: cmsData.articles,
+      seoEntries: cmsData.seoEntries,
     }
 
     return sendSuccess(res, 'Public CMS fetched', publicData)
+  } catch (error) {
+    return next(error)
+  }
+}
+
+export const getPublicPageBySlug = async (req, res, next) => {
+  try {
+    const pages = await cms.list('pages')
+    const page = pages.find((p) => p.slug === req.params.slug && isPublished(p.status))
+    if (!page) return sendError(res, 'Page not found', [], 404)
+    return sendSuccess(res, 'Public page fetched', { id: page.id, title: page.title, slug: page.slug, status: page.status, template: page.template, content: page.content, updatedAt: page.updatedAt })
+  } catch (error) {
+    return next(error)
+  }
+}
+
+export const getPublicArticles = async (req, res, next) => {
+  try {
+    const articles = await cms.list('articles')
+    const data = articles.filter((a) => isPublished(a.status)).map(({ id, title, slug, categoryId, excerpt, content, status, author, tags, updatedAt }) => ({ id, title, slug, categoryId, excerpt, content, status, author, tags, updatedAt }))
+    return sendSuccess(res, 'Public articles fetched', data)
+  } catch (error) {
+    return next(error)
+  }
+}
+
+export const getPublicArticleBySlug = async (req, res, next) => {
+  try {
+    const articles = await cms.list('articles')
+    const article = articles.find((a) => a.slug === req.params.slug && isPublished(a.status))
+    if (!article) return sendError(res, 'Article not found', [], 404)
+    const { id, title, slug, categoryId, excerpt, content, status, author, tags, updatedAt } = article
+    return sendSuccess(res, 'Public article fetched', { id, title, slug, categoryId, excerpt, content, status, author, tags, updatedAt })
   } catch (error) {
     return next(error)
   }

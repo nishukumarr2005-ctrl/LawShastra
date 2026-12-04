@@ -19,6 +19,12 @@ export interface AdminCategory {
   status: CategoryStatus
   featured: boolean
   showOnWebsite: boolean
+  icon?: string
+  image?: string | null
+  accentColor?: string | null
+  displayOrder?: number
+  seoTitle?: string | null
+  seoDescription?: string | null
 }
 
 export interface AdminSubcategory {
@@ -97,6 +103,7 @@ export interface HomepageBlock {
   type: string
   enabled: boolean
   order: number
+  content?: Record<string, unknown> | string | null
 }
 
 export interface BannerItem {
@@ -106,6 +113,11 @@ export interface BannerItem {
   status: 'Active' | 'Scheduled' | 'Hidden'
   link: string
   image?: string
+  content?: Record<string, unknown> | string | null
+  order?: number
+  startAt?: string | null
+  endAt?: string | null
+  deviceTarget?: string
 }
 
 export interface MenuItem {
@@ -133,6 +145,9 @@ export interface SeoEntry {
   title: string
   description: string
   noindex: boolean
+  image?: string | null
+  canonicalUrl?: string | null
+  nofollow?: boolean
 }
 
 export interface AdminUser {
@@ -167,6 +182,13 @@ export interface WebsiteSettings {
   maintenanceMode: boolean
   defaultTheme: string
   footer: FooterConfig
+  logoUrl?: string
+  faviconUrl?: string
+  address?: string
+  analyticsId?: string
+  maintenanceMessage?: string
+  defaultCtaLabel?: string
+  defaultCtaPath?: string
 }
 
 export interface ActivityLog {
@@ -236,6 +258,26 @@ const uid = () => Date.now() + Math.floor(Math.random() * 1000)
 const now = () => new Date().toISOString()
 const slugify = (value: string) => value.toLowerCase().trim().replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-')
 
+const parseMaybeJson = (value: unknown): Record<string, unknown> | null => {
+  if (!value) return null
+  if (typeof value === 'object') return value as Record<string, unknown>
+  if (typeof value === 'string') {
+    try {
+      const parsed = JSON.parse(value)
+      return parsed && typeof parsed === 'object' ? (parsed as Record<string, unknown>) : null
+    } catch {
+      return null
+    }
+  }
+  return null
+}
+
+const serializeMaybeJson = (value: unknown): string | null => {
+  if (value === undefined || value === null || value === '') return null
+  if (typeof value === 'string') return value.trim() ? value : null
+  return JSON.stringify(value)
+}
+
 const seedState = (): AdminState => ({
   hydrated: false,
   hydrating: false,
@@ -261,6 +303,13 @@ const seedState = (): AdminState => ({
     contactPhone: '+91-00000-00000',
     maintenanceMode: false,
     defaultTheme: 'Light',
+    logoUrl: '',
+    faviconUrl: '',
+    address: '',
+    analyticsId: '',
+    maintenanceMessage: 'We are making a few updates and will be back shortly.',
+    defaultCtaLabel: 'Browse legal resources',
+    defaultCtaPath: '/bare-acts',
     footer: { ...DEFAULT_FOOTER_CONFIG, socialLinks: [...DEFAULT_FOOTER_CONFIG.socialLinks] },
   },
   activityLogs: [],
@@ -330,6 +379,12 @@ const mapCategory = (c: any): AdminCategory => ({
   status: (c.status === 'Draft' || c.status === 'DRAFT' ? 'Draft' : 'Live') as CategoryStatus,
   featured: !!(c.isFeatured ?? c.featured),
   showOnWebsite: c.showOnWebsite !== false,
+  icon: c.icon || '',
+  image: c.image ?? null,
+  accentColor: c.accentColor ?? null,
+  displayOrder: c.displayOrder ?? 0,
+  seoTitle: c.seoTitle ?? null,
+  seoDescription: c.seoDescription ?? null,
 })
 
 const mapLaw = (l: any): AdminLegalResource => ({
@@ -383,8 +438,8 @@ async function hydrateFromApi() {
           if (Array.isArray(bootstrap.pages)) next.pages = bootstrap.pages
           if (Array.isArray(bootstrap.media)) next.media = bootstrap.media
           if (Array.isArray(bootstrap.tags)) next.tags = bootstrap.tags
-          if (Array.isArray(bootstrap.homepageBlocks)) next.homepageBlocks = bootstrap.homepageBlocks
-          if (Array.isArray(bootstrap.banners)) next.banners = bootstrap.banners
+          if (Array.isArray(bootstrap.homepageBlocks)) next.homepageBlocks = bootstrap.homepageBlocks.map((b: any) => ({ ...b, content: parseMaybeJson(b.content) }))
+          if (Array.isArray(bootstrap.banners)) next.banners = bootstrap.banners.map((b: any) => ({ ...b, content: parseMaybeJson(b.content) }))
           if (Array.isArray(bootstrap.menus)) next.menus = bootstrap.menus
           if (Array.isArray(bootstrap.visibilityRules)) next.visibilityRules = bootstrap.visibilityRules
           if (Array.isArray(bootstrap.seoEntries)) next.seoEntries = bootstrap.seoEntries
@@ -433,7 +488,22 @@ export const adminActions = {
 
   // Categories
   async saveCategory(input: Partial<AdminCategory> & { id?: number }) {
-    const payload = { name: input.name || 'Untitled Category', slug: input.slug || slugify(input.name || ''), description: input.description, status: input.status === 'Draft' ? 'Draft' : 'Live', count: input.count ?? 0 }
+    const payload = {
+      name: input.name || 'Untitled Category',
+      slug: input.slug || slugify(input.name || ''),
+      description: input.description || '',
+      status: input.status === 'Draft' ? 'Draft' : 'Live',
+      count: input.count ?? 0,
+      parentId: input.parentId ? Number(input.parentId) : null,
+      icon: input.icon || '',
+      image: input.image || null,
+      accentColor: input.accentColor || null,
+      displayOrder: Number(input.displayOrder ?? 0),
+      featured: !!input.featured,
+      showOnWebsite: input.showOnWebsite !== false,
+      seoTitle: input.seoTitle || null,
+      seoDescription: input.seoDescription || null,
+    }
     try {
       if (input.id) {
         const saved = await api.updateAdminCategory(input.id, payload)
@@ -447,9 +517,11 @@ export const adminActions = {
     } catch {
       setState((p) => {
         if (input.id) return { ...p, categories: p.categories.map((c) => (c.id === input.id ? { ...c, ...payload, id: input.id } as AdminCategory : c)) }
-        return { ...p, categories: [{ id: uid(), name: payload.name, slug: payload.slug, description: input.description || '', parentId: input.parentId ?? null, count: payload.count, status: payload.status as CategoryStatus, featured: !!input.featured, showOnWebsite: input.showOnWebsite !== false }, ...p.categories] }
+        return { ...p, categories: [{ id: uid(), ...payload } as AdminCategory, ...p.categories] }
       })
       log(input.id ? 'Updated category (local)' : 'Created category (local)', payload.name, 'warning')
+    } finally {
+      invalidatePublicCms()
     }
   },
   async removeCategory(id: number) {
@@ -500,12 +572,15 @@ export const adminActions = {
       const item = { id: input.id || uid(), ...payload, updatedAt: now() } as AdminArticle
       setState((p) => ({ ...p, articles: input.id ? p.articles.map((a) => (a.id === input.id ? item : a)) : [item, ...p.articles] }))
       log('Saved article (local)', payload.title, 'warning')
+    } finally {
+      invalidatePublicCms()
     }
   },
   async removeArticle(id: number) {
     try { await api.deleteArticle(id) } catch {}
     setState((p) => ({ ...p, articles: p.articles.filter((a) => a.id !== id) }))
     log('Deleted article', `#${id}`, 'warning')
+    invalidatePublicCms()
   },
 
   // Legal resources
@@ -545,12 +620,15 @@ export const adminActions = {
       } as AdminLegalResource
       setState((p) => ({ ...p, legalResources: input.id ? p.legalResources.map((r) => (r.id === input.id ? item : r)) : [item, ...p.legalResources] }))
       log('Saved resource (local)', payload.title, 'warning')
+    } finally {
+      invalidatePublicCms()
     }
   },
   async removeLegalResource(id: number) {
     try { await api.deleteLegalResource(id) } catch {}
     setState((p) => ({ ...p, legalResources: p.legalResources.filter((r) => r.id !== id) }))
     log('Deleted legal resource', `#${id}`, 'warning')
+    invalidatePublicCms()
   },
 
   // Pages
@@ -569,12 +647,15 @@ export const adminActions = {
       const item = { id: input.id || uid(), ...payload, updatedAt: now() } as AdminPage
       setState((p) => ({ ...p, pages: input.id ? p.pages.map((pg) => (pg.id === input.id ? item : pg)) : [item, ...p.pages] }))
       log('Saved page (local)', payload.title, 'warning')
+    } finally {
+      invalidatePublicCms()
     }
   },
   async removePage(id: number) {
     try { await api.deletePage(id) } catch {}
     setState((p) => ({ ...p, pages: p.pages.filter((pg) => pg.id !== id) }))
     log('Deleted page', `#${id}`, 'warning')
+    invalidatePublicCms()
   },
 
   // Media
@@ -621,47 +702,70 @@ export const adminActions = {
 
   // Homepage
   async saveHomepageBlock(input: Partial<HomepageBlock> & { id?: number }) {
-    const payload = { title: input.title || 'Block', type: input.type || 'Custom', enabled: input.enabled ?? true, order: Number(input.order) || 1 }
+    const payload = {
+      title: input.title || 'Block',
+      type: input.type || 'Custom',
+      enabled: input.enabled ?? true,
+      order: Number(input.order) || 1,
+      content: serializeMaybeJson(input.content),
+    }
     try {
       if (input.id) {
         const saved = await api.updateHomepageBlock(input.id, payload)
-        setState((p) => ({ ...p, homepageBlocks: p.homepageBlocks.map((b) => (b.id === input.id ? saved : b)) }))
+        setState((p) => ({ ...p, homepageBlocks: p.homepageBlocks.map((b) => (b.id === input.id ? { ...saved, content: parseMaybeJson(saved?.content ?? payload.content) } : b)) }))
       } else {
         const created = await api.createHomepageBlock(payload)
-        setState((p) => ({ ...p, homepageBlocks: [...p.homepageBlocks, created] }))
+        setState((p) => ({ ...p, homepageBlocks: [...p.homepageBlocks, { ...created, content: parseMaybeJson(created?.content ?? payload.content) }] }))
       }
       log('Saved homepage block', payload.title, 'success')
     } catch {
-      setState((p) => ({ ...p, homepageBlocks: input.id ? p.homepageBlocks.map((b) => (b.id === input.id ? ({ ...b, ...payload } as HomepageBlock) : b)) : [...p.homepageBlocks, { id: uid(), ...payload }] }))
+      setState((p) => ({ ...p, homepageBlocks: input.id ? p.homepageBlocks.map((b) => (b.id === input.id ? ({ ...b, ...payload, content: parseMaybeJson(payload.content) } as HomepageBlock) : b)) : [...p.homepageBlocks, { id: uid(), ...payload, content: parseMaybeJson(payload.content) } as HomepageBlock] }))
       log('Saved homepage block (local)', payload.title, 'warning')
+    } finally {
+      invalidatePublicCms()
     }
   },
   async removeHomepageBlock(id: number) {
     try { await api.deleteHomepageBlock(id) } catch {}
     setState((p) => ({ ...p, homepageBlocks: p.homepageBlocks.filter((b) => b.id !== id) }))
+    invalidatePublicCms()
   },
 
   // Banners
   async saveBanner(input: Partial<BannerItem> & { id?: number }) {
-    const payload = { title: input.title || 'Banner', location: input.location || 'Homepage', status: input.status || 'Active', link: input.link || '/', image: input.image || '' }
+    const payload = {
+      title: input.title || 'Banner',
+      location: input.location || 'Homepage',
+      status: input.status || 'Active',
+      link: input.link || '/',
+      image: input.image || '',
+      content: serializeMaybeJson(input.content),
+      order: Number(input.order ?? 0),
+      startAt: input.startAt || null,
+      endAt: input.endAt || null,
+      deviceTarget: input.deviceTarget || 'All',
+    }
     try {
       if (input.id) {
         const saved = await api.updateBanner(input.id, payload)
-        setState((p) => ({ ...p, banners: p.banners.map((b) => (b.id === input.id ? saved : b)) }))
+        setState((p) => ({ ...p, banners: p.banners.map((b) => (b.id === input.id ? { ...saved, content: parseMaybeJson(saved?.content ?? payload.content) } : b)) }))
       } else {
         const created = await api.createBanner(payload)
-        setState((p) => ({ ...p, banners: [created, ...p.banners] }))
+        setState((p) => ({ ...p, banners: [{ ...created, content: parseMaybeJson(created?.content ?? payload.content) }, ...p.banners] }))
       }
       log('Saved banner', payload.title, 'success')
     } catch {
-      const item = { id: input.id || uid(), ...payload } as BannerItem
+      const item = { id: input.id || uid(), ...payload, content: parseMaybeJson(payload.content) } as BannerItem
       setState((p) => ({ ...p, banners: input.id ? p.banners.map((b) => (b.id === input.id ? item : b)) : [item, ...p.banners] }))
       log('Saved banner (local)', payload.title, 'warning')
+    } finally {
+      invalidatePublicCms()
     }
   },
   async removeBanner(id: number) {
     try { await api.deleteBanner(id) } catch {}
     setState((p) => ({ ...p, banners: p.banners.filter((b) => b.id !== id) }))
+    invalidatePublicCms()
   },
 
   // Menus
@@ -715,7 +819,15 @@ export const adminActions = {
 
   // SEO
   async saveSeo(input: Partial<SeoEntry> & { id?: number }) {
-    const payload = { path: input.path || '/', title: input.title || '', description: input.description || '', noindex: input.noindex ?? false }
+    const payload = {
+      path: input.path || '/',
+      title: input.title || '',
+      description: input.description || '',
+      noindex: input.noindex ?? false,
+      image: input.image || null,
+      canonicalUrl: input.canonicalUrl || null,
+      nofollow: input.nofollow ?? false,
+    }
     try {
       if (input.id) {
         const saved = await api.updateSeo(input.id, payload)
@@ -729,11 +841,14 @@ export const adminActions = {
       const item = { id: input.id || uid(), ...payload } as SeoEntry
       setState((p) => ({ ...p, seoEntries: input.id ? p.seoEntries.map((s) => (s.id === input.id ? item : s)) : [item, ...p.seoEntries] }))
       log('Saved SEO (local)', payload.path, 'warning')
+    } finally {
+      invalidatePublicCms()
     }
   },
   async removeSeo(id: number) {
     try { await api.deleteSeo(id) } catch {}
     setState((p) => ({ ...p, seoEntries: p.seoEntries.filter((s) => s.id !== id) }))
+    invalidatePublicCms()
   },
 
   // Users

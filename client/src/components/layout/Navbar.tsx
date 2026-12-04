@@ -10,7 +10,10 @@ import { getPublicCms, type PublicMenu } from '@/services/lawService'
 type NavLinkItem = { label: string; href: string }
 
 const DEFAULT_NAV_LINKS: NavLinkItem[] = [
- 
+  { label: 'Home', href: '/' },
+  { label: 'Categories', href: '/bare-acts' },
+  { label: 'Articles', href: '/articles' },
+  { label: 'About', href: '/about' },
 ]
 
 const toNavLink = (m: PublicMenu): NavLinkItem => ({ label: m.label, href: m.path || '/' })
@@ -96,6 +99,9 @@ export function Navbar() {
   const [navLinks, setNavLinks] = useState<NavLinkItem[]>(DEFAULT_NAV_LINKS)
   const [siteName, setSiteName] = useState('LexQuora')
   const [tagline, setTagline] = useState('Structured legal knowledge for India')
+  const [logoUrl, setLogoUrl] = useState('')
+  const [ctaLabel, setCtaLabel] = useState('Explore laws')
+  const [ctaPath, setCtaPath] = useState('/bare-acts')
   const brand = splitSiteName(siteName)
 
   // Track scroll position to add clean border elevation
@@ -125,6 +131,9 @@ export function Navbar() {
         if (alive) {
           if (cms?.settings?.siteName) setSiteName(cms.settings.siteName)
           if (cms?.settings?.tagline) setTagline(cms.settings.tagline)
+          if (cms?.settings?.logoUrl) setLogoUrl(cms.settings.logoUrl)
+          if (cms?.settings?.defaultCtaLabel) setCtaLabel(cms.settings.defaultCtaLabel)
+          if (cms?.settings?.defaultCtaPath) setCtaPath(cms.settings.defaultCtaPath)
         }
       } catch {
         // keep defaults on failure
@@ -138,7 +147,7 @@ export function Navbar() {
   return (
     <header
       className={cn(
-        'sticky top-0 z-50 w-full transition-all duration-200',
+        'no-print sticky top-0 z-50 w-full transition-all duration-200',
         isScrolled
           ? 'bg-[#FFFDF8]/95 backdrop-blur-md border-b border-[#EFEBE1] py-3.5 shadow-xs'
           : 'bg-[#FFFDF8] border-b border-[#F5F2EA] py-5'
@@ -148,9 +157,13 @@ export function Navbar() {
         <div className="flex items-center justify-between gap-6">
           {/* Brand Logo */}
           <Link to="/" className="flex items-center gap-2.5 group">
-            <div className="w-10 h-10 rounded-2xl bg-[#FFD84D] flex items-center justify-center text-[#25232B] shadow-xs group-hover:rotate-6 transition-transform">
-              <Scale className="w-5 h-5" />
-            </div>
+            {logoUrl ? (
+              <img src={logoUrl} alt={siteName} className="h-10 w-auto max-w-[180px] object-contain" />
+            ) : (
+              <div className="w-10 h-10 rounded-2xl bg-[#FFD84D] flex items-center justify-center text-[#25232B] shadow-xs group-hover:rotate-6 transition-transform">
+                <Scale className="w-5 h-5" />
+              </div>
+            )}
             <div className="flex flex-col">
               <span className="text-xl font-extrabold tracking-tight text-[#25232B]">
                 {brand.lead}
@@ -172,11 +185,11 @@ export function Navbar() {
           {/* Desktop Right Actions: Search Button & Auth CTAs */}
           <div className="hidden lg:flex items-center gap-3">
             <Link
-              to="/courses"
+              to="/bare-acts"
               className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-[#77747F] hover:text-[#25232B] bg-white border border-[#EFEBE1] hover:border-[#D5D0C5] rounded-xl transition-all shadow-2xs"
             >
               <Search className="w-3.5 h-3.5 text-[#A19DA8]" />
-              <span>Search 1,200+ courses...</span>
+              <span>Search legal resources...</span>
               <kbd className="text-[10px] bg-[#F4F1EA] text-[#77747F] px-1.5 py-0.5 rounded border border-[#E2DDD3]">
                 /
               </kbd>
@@ -192,19 +205,19 @@ export function Navbar() {
               size="sm"
               rightIcon={<ArrowRight className="w-3.5 h-3.5" />}
               onClick={() => {
-                window.location.href = '/categories'
+                window.location.href = ctaPath
               }}
             >
-              Explore laws
+              {ctaLabel}
             </Button>
           </div>
 
           {/* Mobile Menu Hamburger Button */}
           <div className="flex items-center gap-2 md:hidden">
             <Link
-              to="/courses"
+              to="/bare-acts"
               className="p-2 text-[#25232B] bg-white border border-[#EFEBE1] rounded-xl hover:bg-[#F8F5EE]"
-              aria-label="Search courses"
+              aria-label="Search legal resources"
             >
               <Search className="w-4 h-4" />
             </Link>
@@ -243,10 +256,10 @@ export function Navbar() {
                 className="w-full"
                 rightIcon={<ArrowRight className="w-4 h-4" />}
                 onClick={() => {
-                  window.location.href = '/categories'
+                  window.location.href = ctaPath
                 }}
               >
-                Explore laws
+                {ctaLabel}
               </Button>
             </div>
           </div>

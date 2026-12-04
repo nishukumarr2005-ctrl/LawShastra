@@ -1,7 +1,7 @@
 import { apiRequest } from './apiClient'
-import type { PublicCms, PublicMenu } from '@/types/site'
+import type { PublicArticle, PublicCms, PublicMenu, PublicPage } from '@/types/site'
 
-export type { PublicCms, PublicMenu }
+export type { PublicArticle, PublicCms, PublicMenu, PublicPage }
 
 export type LawChapterItem = { id?: number; title: string; content: string }
 
@@ -30,6 +30,16 @@ export type CategoryApiItem = {
   slug: string
   count: number
   status: 'Live' | 'Draft'
+  description?: string
+  icon?: string
+  image?: string | null
+  accentColor?: string | null
+  displayOrder?: number
+  featured?: boolean
+  showOnWebsite?: boolean
+  seoTitle?: string | null
+  seoDescription?: string | null
+  parentId?: number | null
 }
 
 export type CourseApiItem = {
@@ -68,7 +78,7 @@ export type PublicSubcategory = {
 }
 
 export type PublicCatalog = {
-  categories: Array<CategoryApiItem & { description?: string; icon?: string }>
+  categories: CategoryApiItem[]
   subcategories: PublicSubcategory[]
   laws: Array<LawApiItem & { slug?: string }>
 }
@@ -89,8 +99,28 @@ export async function getCourses(): Promise<CourseApiItem[]> {
   return apiRequest<CourseApiItem[]>('/courses')
 }
 
+let publicCatalogPromise: Promise<PublicCatalog> | null = null
+
 export async function getPublicCatalog(): Promise<PublicCatalog> {
-  return apiRequest<PublicCatalog>('/public/catalog')
+  if (!publicCatalogPromise) {
+    publicCatalogPromise = apiRequest<PublicCatalog>('/public/catalog').catch((error) => {
+      publicCatalogPromise = null
+      throw error
+    })
+  }
+  return publicCatalogPromise
+}
+
+export async function getPublicPage(slug: string): Promise<PublicPage> {
+  return apiRequest<PublicPage>(`/public/pages/${encodeURIComponent(slug)}`)
+}
+
+export async function getPublicArticles(): Promise<PublicArticle[]> {
+  return apiRequest<PublicArticle[]>('/public/articles')
+}
+
+export async function getPublicArticle(slug: string): Promise<PublicArticle> {
+  return apiRequest<PublicArticle>(`/public/articles/${encodeURIComponent(slug)}`)
 }
 
 let publicCmsPromise: Promise<PublicCms> | null = null
@@ -112,6 +142,7 @@ export async function getPublicCms(): Promise<PublicCms> {
 
 export function invalidatePublicCms() {
   publicCmsPromise = null
+  publicCatalogPromise = null
 }
 
 export async function createLaw(payload: CreateLawPayload): Promise<LawApiItem> {

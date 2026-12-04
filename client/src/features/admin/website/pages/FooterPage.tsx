@@ -299,7 +299,7 @@ export const FooterPage: React.FC = () => {
               <TextInput
                 value={editing.path || ''}
                 onChange={(e) => setEditing({ ...editing, path: e.target.value })}
-                placeholder="/categories or https://..."
+                placeholder="/bare-acts or https://..."
               />
             </Field>
             <Field label="Column" hint="Links with the same column name appear together.">

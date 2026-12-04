@@ -28,10 +28,14 @@ export type AggregateCategory = {
 
 export type CategoryAvgAggregateOutputType = {
   id: number | null
+  displayOrder: number | null
+  parentId: number | null
 }
 
 export type CategorySumAggregateOutputType = {
   id: number | null
+  displayOrder: number | null
+  parentId: number | null
 }
 
 export type CategoryMinAggregateOutputType = {
@@ -40,6 +44,15 @@ export type CategoryMinAggregateOutputType = {
   slug: string | null
   description: string | null
   status: string | null
+  icon: string | null
+  image: string | null
+  accentColor: string | null
+  displayOrder: number | null
+  featured: boolean | null
+  showOnWebsite: boolean | null
+  seoTitle: string | null
+  seoDescription: string | null
+  parentId: number | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -50,6 +63,15 @@ export type CategoryMaxAggregateOutputType = {
   slug: string | null
   description: string | null
   status: string | null
+  icon: string | null
+  image: string | null
+  accentColor: string | null
+  displayOrder: number | null
+  featured: boolean | null
+  showOnWebsite: boolean | null
+  seoTitle: string | null
+  seoDescription: string | null
+  parentId: number | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -60,6 +82,15 @@ export type CategoryCountAggregateOutputType = {
   slug: number
   description: number
   status: number
+  icon: number
+  image: number
+  accentColor: number
+  displayOrder: number
+  featured: number
+  showOnWebsite: number
+  seoTitle: number
+  seoDescription: number
+  parentId: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -68,10 +99,14 @@ export type CategoryCountAggregateOutputType = {
 
 export type CategoryAvgAggregateInputType = {
   id?: true
+  displayOrder?: true
+  parentId?: true
 }
 
 export type CategorySumAggregateInputType = {
   id?: true
+  displayOrder?: true
+  parentId?: true
 }
 
 export type CategoryMinAggregateInputType = {
@@ -80,6 +115,15 @@ export type CategoryMinAggregateInputType = {
   slug?: true
   description?: true
   status?: true
+  icon?: true
+  image?: true
+  accentColor?: true
+  displayOrder?: true
+  featured?: true
+  showOnWebsite?: true
+  seoTitle?: true
+  seoDescription?: true
+  parentId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -90,6 +134,15 @@ export type CategoryMaxAggregateInputType = {
   slug?: true
   description?: true
   status?: true
+  icon?: true
+  image?: true
+  accentColor?: true
+  displayOrder?: true
+  featured?: true
+  showOnWebsite?: true
+  seoTitle?: true
+  seoDescription?: true
+  parentId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -100,6 +153,15 @@ export type CategoryCountAggregateInputType = {
   slug?: true
   description?: true
   status?: true
+  icon?: true
+  image?: true
+  accentColor?: true
+  displayOrder?: true
+  featured?: true
+  showOnWebsite?: true
+  seoTitle?: true
+  seoDescription?: true
+  parentId?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -197,6 +259,15 @@ export type CategoryGroupByOutputType = {
   slug: string
   description: string | null
   status: string
+  icon: string | null
+  image: string | null
+  accentColor: string | null
+  displayOrder: number
+  featured: boolean
+  showOnWebsite: boolean
+  seoTitle: string | null
+  seoDescription: string | null
+  parentId: number | null
   createdAt: Date
   updatedAt: Date
   _count: CategoryCountAggregateOutputType | null
@@ -230,6 +301,15 @@ export type CategoryWhereInput = {
   slug?: Prisma.StringFilter<"Category"> | string
   description?: Prisma.StringNullableFilter<"Category"> | string | null
   status?: Prisma.StringFilter<"Category"> | string
+  icon?: Prisma.StringNullableFilter<"Category"> | string | null
+  image?: Prisma.StringNullableFilter<"Category"> | string | null
+  accentColor?: Prisma.StringNullableFilter<"Category"> | string | null
+  displayOrder?: Prisma.IntFilter<"Category"> | number
+  featured?: Prisma.BoolFilter<"Category"> | boolean
+  showOnWebsite?: Prisma.BoolFilter<"Category"> | boolean
+  seoTitle?: Prisma.StringNullableFilter<"Category"> | string | null
+  seoDescription?: Prisma.StringNullableFilter<"Category"> | string | null
+  parentId?: Prisma.IntNullableFilter<"Category"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Category"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Category"> | Date | string
   laws?: Prisma.LawListRelationFilter
@@ -241,6 +321,15 @@ export type CategoryOrderByWithRelationInput = {
   slug?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
+  icon?: Prisma.SortOrderInput | Prisma.SortOrder
+  image?: Prisma.SortOrderInput | Prisma.SortOrder
+  accentColor?: Prisma.SortOrderInput | Prisma.SortOrder
+  displayOrder?: Prisma.SortOrder
+  featured?: Prisma.SortOrder
+  showOnWebsite?: Prisma.SortOrder
+  seoTitle?: Prisma.SortOrderInput | Prisma.SortOrder
+  seoDescription?: Prisma.SortOrderInput | Prisma.SortOrder
+  parentId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   laws?: Prisma.LawOrderByRelationAggregateInput
@@ -255,6 +344,15 @@ export type CategoryWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.CategoryWhereInput | Prisma.CategoryWhereInput[]
   description?: Prisma.StringNullableFilter<"Category"> | string | null
   status?: Prisma.StringFilter<"Category"> | string
+  icon?: Prisma.StringNullableFilter<"Category"> | string | null
+  image?: Prisma.StringNullableFilter<"Category"> | string | null
+  accentColor?: Prisma.StringNullableFilter<"Category"> | string | null
+  displayOrder?: Prisma.IntFilter<"Category"> | number
+  featured?: Prisma.BoolFilter<"Category"> | boolean
+  showOnWebsite?: Prisma.BoolFilter<"Category"> | boolean
+  seoTitle?: Prisma.StringNullableFilter<"Category"> | string | null
+  seoDescription?: Prisma.StringNullableFilter<"Category"> | string | null
+  parentId?: Prisma.IntNullableFilter<"Category"> | number | null
   createdAt?: Prisma.DateTimeFilter<"Category"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Category"> | Date | string
   laws?: Prisma.LawListRelationFilter
@@ -266,6 +364,15 @@ export type CategoryOrderByWithAggregationInput = {
   slug?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
+  icon?: Prisma.SortOrderInput | Prisma.SortOrder
+  image?: Prisma.SortOrderInput | Prisma.SortOrder
+  accentColor?: Prisma.SortOrderInput | Prisma.SortOrder
+  displayOrder?: Prisma.SortOrder
+  featured?: Prisma.SortOrder
+  showOnWebsite?: Prisma.SortOrder
+  seoTitle?: Prisma.SortOrderInput | Prisma.SortOrder
+  seoDescription?: Prisma.SortOrderInput | Prisma.SortOrder
+  parentId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.CategoryCountOrderByAggregateInput
@@ -284,6 +391,15 @@ export type CategoryScalarWhereWithAggregatesInput = {
   slug?: Prisma.StringWithAggregatesFilter<"Category"> | string
   description?: Prisma.StringNullableWithAggregatesFilter<"Category"> | string | null
   status?: Prisma.StringWithAggregatesFilter<"Category"> | string
+  icon?: Prisma.StringNullableWithAggregatesFilter<"Category"> | string | null
+  image?: Prisma.StringNullableWithAggregatesFilter<"Category"> | string | null
+  accentColor?: Prisma.StringNullableWithAggregatesFilter<"Category"> | string | null
+  displayOrder?: Prisma.IntWithAggregatesFilter<"Category"> | number
+  featured?: Prisma.BoolWithAggregatesFilter<"Category"> | boolean
+  showOnWebsite?: Prisma.BoolWithAggregatesFilter<"Category"> | boolean
+  seoTitle?: Prisma.StringNullableWithAggregatesFilter<"Category"> | string | null
+  seoDescription?: Prisma.StringNullableWithAggregatesFilter<"Category"> | string | null
+  parentId?: Prisma.IntNullableWithAggregatesFilter<"Category"> | number | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Category"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Category"> | Date | string
 }
@@ -293,6 +409,15 @@ export type CategoryCreateInput = {
   slug: string
   description?: string | null
   status?: string
+  icon?: string | null
+  image?: string | null
+  accentColor?: string | null
+  displayOrder?: number
+  featured?: boolean
+  showOnWebsite?: boolean
+  seoTitle?: string | null
+  seoDescription?: string | null
+  parentId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   laws?: Prisma.LawCreateNestedManyWithoutCategoryInput
@@ -304,6 +429,15 @@ export type CategoryUncheckedCreateInput = {
   slug: string
   description?: string | null
   status?: string
+  icon?: string | null
+  image?: string | null
+  accentColor?: string | null
+  displayOrder?: number
+  featured?: boolean
+  showOnWebsite?: boolean
+  seoTitle?: string | null
+  seoDescription?: string | null
+  parentId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
   laws?: Prisma.LawUncheckedCreateNestedManyWithoutCategoryInput
@@ -314,6 +448,15 @@ export type CategoryUpdateInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accentColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  featured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showOnWebsite?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  seoTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  seoDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   laws?: Prisma.LawUpdateManyWithoutCategoryNestedInput
@@ -325,6 +468,15 @@ export type CategoryUncheckedUpdateInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accentColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  featured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showOnWebsite?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  seoTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  seoDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   laws?: Prisma.LawUncheckedUpdateManyWithoutCategoryNestedInput
@@ -336,6 +488,15 @@ export type CategoryCreateManyInput = {
   slug: string
   description?: string | null
   status?: string
+  icon?: string | null
+  image?: string | null
+  accentColor?: string | null
+  displayOrder?: number
+  featured?: boolean
+  showOnWebsite?: boolean
+  seoTitle?: string | null
+  seoDescription?: string | null
+  parentId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -345,6 +506,15 @@ export type CategoryUpdateManyMutationInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accentColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  featured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showOnWebsite?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  seoTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  seoDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -355,6 +525,15 @@ export type CategoryUncheckedUpdateManyInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accentColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  featured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showOnWebsite?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  seoTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  seoDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -365,12 +544,23 @@ export type CategoryCountOrderByAggregateInput = {
   slug?: Prisma.SortOrder
   description?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  icon?: Prisma.SortOrder
+  image?: Prisma.SortOrder
+  accentColor?: Prisma.SortOrder
+  displayOrder?: Prisma.SortOrder
+  featured?: Prisma.SortOrder
+  showOnWebsite?: Prisma.SortOrder
+  seoTitle?: Prisma.SortOrder
+  seoDescription?: Prisma.SortOrder
+  parentId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type CategoryAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  displayOrder?: Prisma.SortOrder
+  parentId?: Prisma.SortOrder
 }
 
 export type CategoryMaxOrderByAggregateInput = {
@@ -379,6 +569,15 @@ export type CategoryMaxOrderByAggregateInput = {
   slug?: Prisma.SortOrder
   description?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  icon?: Prisma.SortOrder
+  image?: Prisma.SortOrder
+  accentColor?: Prisma.SortOrder
+  displayOrder?: Prisma.SortOrder
+  featured?: Prisma.SortOrder
+  showOnWebsite?: Prisma.SortOrder
+  seoTitle?: Prisma.SortOrder
+  seoDescription?: Prisma.SortOrder
+  parentId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -389,12 +588,23 @@ export type CategoryMinOrderByAggregateInput = {
   slug?: Prisma.SortOrder
   description?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  icon?: Prisma.SortOrder
+  image?: Prisma.SortOrder
+  accentColor?: Prisma.SortOrder
+  displayOrder?: Prisma.SortOrder
+  featured?: Prisma.SortOrder
+  showOnWebsite?: Prisma.SortOrder
+  seoTitle?: Prisma.SortOrder
+  seoDescription?: Prisma.SortOrder
+  parentId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type CategorySumOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  displayOrder?: Prisma.SortOrder
+  parentId?: Prisma.SortOrder
 }
 
 export type CategoryScalarRelationFilter = {
@@ -404,6 +614,14 @@ export type CategoryScalarRelationFilter = {
 
 export type NullableStringFieldUpdateOperationsInput = {
   set?: string | null
+}
+
+export type NullableIntFieldUpdateOperationsInput = {
+  set?: number | null
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
 }
 
 export type CategoryCreateNestedOneWithoutLawsInput = {
@@ -425,6 +643,15 @@ export type CategoryCreateWithoutLawsInput = {
   slug: string
   description?: string | null
   status?: string
+  icon?: string | null
+  image?: string | null
+  accentColor?: string | null
+  displayOrder?: number
+  featured?: boolean
+  showOnWebsite?: boolean
+  seoTitle?: string | null
+  seoDescription?: string | null
+  parentId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -435,6 +662,15 @@ export type CategoryUncheckedCreateWithoutLawsInput = {
   slug: string
   description?: string | null
   status?: string
+  icon?: string | null
+  image?: string | null
+  accentColor?: string | null
+  displayOrder?: number
+  featured?: boolean
+  showOnWebsite?: boolean
+  seoTitle?: string | null
+  seoDescription?: string | null
+  parentId?: number | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -460,6 +696,15 @@ export type CategoryUpdateWithoutLawsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accentColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  featured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showOnWebsite?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  seoTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  seoDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -470,6 +715,15 @@ export type CategoryUncheckedUpdateWithoutLawsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
+  icon?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  accentColor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  displayOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  featured?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  showOnWebsite?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  seoTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  seoDescription?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -511,6 +765,15 @@ export type CategorySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   slug?: boolean
   description?: boolean
   status?: boolean
+  icon?: boolean
+  image?: boolean
+  accentColor?: boolean
+  displayOrder?: boolean
+  featured?: boolean
+  showOnWebsite?: boolean
+  seoTitle?: boolean
+  seoDescription?: boolean
+  parentId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   laws?: boolean | Prisma.Category$lawsArgs<ExtArgs>
@@ -523,6 +786,15 @@ export type CategorySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   slug?: boolean
   description?: boolean
   status?: boolean
+  icon?: boolean
+  image?: boolean
+  accentColor?: boolean
+  displayOrder?: boolean
+  featured?: boolean
+  showOnWebsite?: boolean
+  seoTitle?: boolean
+  seoDescription?: boolean
+  parentId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["category"]>
@@ -533,6 +805,15 @@ export type CategorySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   slug?: boolean
   description?: boolean
   status?: boolean
+  icon?: boolean
+  image?: boolean
+  accentColor?: boolean
+  displayOrder?: boolean
+  featured?: boolean
+  showOnWebsite?: boolean
+  seoTitle?: boolean
+  seoDescription?: boolean
+  parentId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["category"]>
@@ -543,11 +824,20 @@ export type CategorySelectScalar = {
   slug?: boolean
   description?: boolean
   status?: boolean
+  icon?: boolean
+  image?: boolean
+  accentColor?: boolean
+  displayOrder?: boolean
+  featured?: boolean
+  showOnWebsite?: boolean
+  seoTitle?: boolean
+  seoDescription?: boolean
+  parentId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type CategoryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "slug" | "description" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["category"]>
+export type CategoryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "slug" | "description" | "status" | "icon" | "image" | "accentColor" | "displayOrder" | "featured" | "showOnWebsite" | "seoTitle" | "seoDescription" | "parentId" | "createdAt" | "updatedAt", ExtArgs["result"]["category"]>
 export type CategoryInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   laws?: boolean | Prisma.Category$lawsArgs<ExtArgs>
   _count?: boolean | Prisma.CategoryCountOutputTypeDefaultArgs<ExtArgs>
@@ -566,6 +856,15 @@ export type $CategoryPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     slug: string
     description: string | null
     status: string
+    icon: string | null
+    image: string | null
+    accentColor: string | null
+    displayOrder: number
+    featured: boolean
+    showOnWebsite: boolean
+    seoTitle: string | null
+    seoDescription: string | null
+    parentId: number | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["category"]>
@@ -997,6 +1296,15 @@ export interface CategoryFieldRefs {
   readonly slug: Prisma.FieldRef<"Category", 'String'>
   readonly description: Prisma.FieldRef<"Category", 'String'>
   readonly status: Prisma.FieldRef<"Category", 'String'>
+  readonly icon: Prisma.FieldRef<"Category", 'String'>
+  readonly image: Prisma.FieldRef<"Category", 'String'>
+  readonly accentColor: Prisma.FieldRef<"Category", 'String'>
+  readonly displayOrder: Prisma.FieldRef<"Category", 'Int'>
+  readonly featured: Prisma.FieldRef<"Category", 'Boolean'>
+  readonly showOnWebsite: Prisma.FieldRef<"Category", 'Boolean'>
+  readonly seoTitle: Prisma.FieldRef<"Category", 'String'>
+  readonly seoDescription: Prisma.FieldRef<"Category", 'String'>
+  readonly parentId: Prisma.FieldRef<"Category", 'Int'>
   readonly createdAt: Prisma.FieldRef<"Category", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Category", 'DateTime'>
 }

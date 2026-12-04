@@ -28,10 +28,12 @@ export type AggregateBanner = {
 
 export type BannerAvgAggregateOutputType = {
   id: number | null
+  order: number | null
 }
 
 export type BannerSumAggregateOutputType = {
   id: number | null
+  order: number | null
 }
 
 export type BannerMinAggregateOutputType = {
@@ -41,6 +43,11 @@ export type BannerMinAggregateOutputType = {
   status: string | null
   link: string | null
   image: string | null
+  content: string | null
+  order: number | null
+  startAt: Date | null
+  endAt: Date | null
+  deviceTarget: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -52,6 +59,11 @@ export type BannerMaxAggregateOutputType = {
   status: string | null
   link: string | null
   image: string | null
+  content: string | null
+  order: number | null
+  startAt: Date | null
+  endAt: Date | null
+  deviceTarget: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -63,6 +75,11 @@ export type BannerCountAggregateOutputType = {
   status: number
   link: number
   image: number
+  content: number
+  order: number
+  startAt: number
+  endAt: number
+  deviceTarget: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -71,10 +88,12 @@ export type BannerCountAggregateOutputType = {
 
 export type BannerAvgAggregateInputType = {
   id?: true
+  order?: true
 }
 
 export type BannerSumAggregateInputType = {
   id?: true
+  order?: true
 }
 
 export type BannerMinAggregateInputType = {
@@ -84,6 +103,11 @@ export type BannerMinAggregateInputType = {
   status?: true
   link?: true
   image?: true
+  content?: true
+  order?: true
+  startAt?: true
+  endAt?: true
+  deviceTarget?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -95,6 +119,11 @@ export type BannerMaxAggregateInputType = {
   status?: true
   link?: true
   image?: true
+  content?: true
+  order?: true
+  startAt?: true
+  endAt?: true
+  deviceTarget?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -106,6 +135,11 @@ export type BannerCountAggregateInputType = {
   status?: true
   link?: true
   image?: true
+  content?: true
+  order?: true
+  startAt?: true
+  endAt?: true
+  deviceTarget?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -204,6 +238,11 @@ export type BannerGroupByOutputType = {
   status: string
   link: string | null
   image: string | null
+  content: string | null
+  order: number
+  startAt: Date | null
+  endAt: Date | null
+  deviceTarget: string
   createdAt: Date
   updatedAt: Date
   _count: BannerCountAggregateOutputType | null
@@ -238,6 +277,11 @@ export type BannerWhereInput = {
   status?: Prisma.StringFilter<"Banner"> | string
   link?: Prisma.StringNullableFilter<"Banner"> | string | null
   image?: Prisma.StringNullableFilter<"Banner"> | string | null
+  content?: Prisma.StringNullableFilter<"Banner"> | string | null
+  order?: Prisma.IntFilter<"Banner"> | number
+  startAt?: Prisma.DateTimeNullableFilter<"Banner"> | Date | string | null
+  endAt?: Prisma.DateTimeNullableFilter<"Banner"> | Date | string | null
+  deviceTarget?: Prisma.StringFilter<"Banner"> | string
   createdAt?: Prisma.DateTimeFilter<"Banner"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Banner"> | Date | string
 }
@@ -249,6 +293,11 @@ export type BannerOrderByWithRelationInput = {
   status?: Prisma.SortOrder
   link?: Prisma.SortOrderInput | Prisma.SortOrder
   image?: Prisma.SortOrderInput | Prisma.SortOrder
+  content?: Prisma.SortOrderInput | Prisma.SortOrder
+  order?: Prisma.SortOrder
+  startAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  endAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  deviceTarget?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -263,6 +312,11 @@ export type BannerWhereUniqueInput = Prisma.AtLeast<{
   status?: Prisma.StringFilter<"Banner"> | string
   link?: Prisma.StringNullableFilter<"Banner"> | string | null
   image?: Prisma.StringNullableFilter<"Banner"> | string | null
+  content?: Prisma.StringNullableFilter<"Banner"> | string | null
+  order?: Prisma.IntFilter<"Banner"> | number
+  startAt?: Prisma.DateTimeNullableFilter<"Banner"> | Date | string | null
+  endAt?: Prisma.DateTimeNullableFilter<"Banner"> | Date | string | null
+  deviceTarget?: Prisma.StringFilter<"Banner"> | string
   createdAt?: Prisma.DateTimeFilter<"Banner"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Banner"> | Date | string
 }, "id">
@@ -274,6 +328,11 @@ export type BannerOrderByWithAggregationInput = {
   status?: Prisma.SortOrder
   link?: Prisma.SortOrderInput | Prisma.SortOrder
   image?: Prisma.SortOrderInput | Prisma.SortOrder
+  content?: Prisma.SortOrderInput | Prisma.SortOrder
+  order?: Prisma.SortOrder
+  startAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  endAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  deviceTarget?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.BannerCountOrderByAggregateInput
@@ -293,6 +352,11 @@ export type BannerScalarWhereWithAggregatesInput = {
   status?: Prisma.StringWithAggregatesFilter<"Banner"> | string
   link?: Prisma.StringNullableWithAggregatesFilter<"Banner"> | string | null
   image?: Prisma.StringNullableWithAggregatesFilter<"Banner"> | string | null
+  content?: Prisma.StringNullableWithAggregatesFilter<"Banner"> | string | null
+  order?: Prisma.IntWithAggregatesFilter<"Banner"> | number
+  startAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Banner"> | Date | string | null
+  endAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Banner"> | Date | string | null
+  deviceTarget?: Prisma.StringWithAggregatesFilter<"Banner"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Banner"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Banner"> | Date | string
 }
@@ -303,6 +367,11 @@ export type BannerCreateInput = {
   status?: string
   link?: string | null
   image?: string | null
+  content?: string | null
+  order?: number
+  startAt?: Date | string | null
+  endAt?: Date | string | null
+  deviceTarget?: string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -314,6 +383,11 @@ export type BannerUncheckedCreateInput = {
   status?: string
   link?: string | null
   image?: string | null
+  content?: string | null
+  order?: number
+  startAt?: Date | string | null
+  endAt?: Date | string | null
+  deviceTarget?: string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -324,6 +398,11 @@ export type BannerUpdateInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   link?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  order?: Prisma.IntFieldUpdateOperationsInput | number
+  startAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  endAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deviceTarget?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -335,6 +414,11 @@ export type BannerUncheckedUpdateInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   link?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  order?: Prisma.IntFieldUpdateOperationsInput | number
+  startAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  endAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deviceTarget?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -346,6 +430,11 @@ export type BannerCreateManyInput = {
   status?: string
   link?: string | null
   image?: string | null
+  content?: string | null
+  order?: number
+  startAt?: Date | string | null
+  endAt?: Date | string | null
+  deviceTarget?: string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -356,6 +445,11 @@ export type BannerUpdateManyMutationInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   link?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  order?: Prisma.IntFieldUpdateOperationsInput | number
+  startAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  endAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deviceTarget?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -367,6 +461,11 @@ export type BannerUncheckedUpdateManyInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   link?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   image?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  content?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  order?: Prisma.IntFieldUpdateOperationsInput | number
+  startAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  endAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  deviceTarget?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -378,12 +477,18 @@ export type BannerCountOrderByAggregateInput = {
   status?: Prisma.SortOrder
   link?: Prisma.SortOrder
   image?: Prisma.SortOrder
+  content?: Prisma.SortOrder
+  order?: Prisma.SortOrder
+  startAt?: Prisma.SortOrder
+  endAt?: Prisma.SortOrder
+  deviceTarget?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type BannerAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  order?: Prisma.SortOrder
 }
 
 export type BannerMaxOrderByAggregateInput = {
@@ -393,6 +498,11 @@ export type BannerMaxOrderByAggregateInput = {
   status?: Prisma.SortOrder
   link?: Prisma.SortOrder
   image?: Prisma.SortOrder
+  content?: Prisma.SortOrder
+  order?: Prisma.SortOrder
+  startAt?: Prisma.SortOrder
+  endAt?: Prisma.SortOrder
+  deviceTarget?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -404,12 +514,22 @@ export type BannerMinOrderByAggregateInput = {
   status?: Prisma.SortOrder
   link?: Prisma.SortOrder
   image?: Prisma.SortOrder
+  content?: Prisma.SortOrder
+  order?: Prisma.SortOrder
+  startAt?: Prisma.SortOrder
+  endAt?: Prisma.SortOrder
+  deviceTarget?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type BannerSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  order?: Prisma.SortOrder
+}
+
+export type NullableDateTimeFieldUpdateOperationsInput = {
+  set?: Date | string | null
 }
 
 
@@ -421,6 +541,11 @@ export type BannerSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   status?: boolean
   link?: boolean
   image?: boolean
+  content?: boolean
+  order?: boolean
+  startAt?: boolean
+  endAt?: boolean
+  deviceTarget?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["banner"]>
@@ -432,6 +557,11 @@ export type BannerSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   status?: boolean
   link?: boolean
   image?: boolean
+  content?: boolean
+  order?: boolean
+  startAt?: boolean
+  endAt?: boolean
+  deviceTarget?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["banner"]>
@@ -443,6 +573,11 @@ export type BannerSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   status?: boolean
   link?: boolean
   image?: boolean
+  content?: boolean
+  order?: boolean
+  startAt?: boolean
+  endAt?: boolean
+  deviceTarget?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["banner"]>
@@ -454,11 +589,16 @@ export type BannerSelectScalar = {
   status?: boolean
   link?: boolean
   image?: boolean
+  content?: boolean
+  order?: boolean
+  startAt?: boolean
+  endAt?: boolean
+  deviceTarget?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type BannerOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "location" | "status" | "link" | "image" | "createdAt" | "updatedAt", ExtArgs["result"]["banner"]>
+export type BannerOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "location" | "status" | "link" | "image" | "content" | "order" | "startAt" | "endAt" | "deviceTarget" | "createdAt" | "updatedAt", ExtArgs["result"]["banner"]>
 
 export type $BannerPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Banner"
@@ -470,6 +610,11 @@ export type $BannerPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     status: string
     link: string | null
     image: string | null
+    content: string | null
+    order: number
+    startAt: Date | null
+    endAt: Date | null
+    deviceTarget: string
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["banner"]>
@@ -901,6 +1046,11 @@ export interface BannerFieldRefs {
   readonly status: Prisma.FieldRef<"Banner", 'String'>
   readonly link: Prisma.FieldRef<"Banner", 'String'>
   readonly image: Prisma.FieldRef<"Banner", 'String'>
+  readonly content: Prisma.FieldRef<"Banner", 'String'>
+  readonly order: Prisma.FieldRef<"Banner", 'Int'>
+  readonly startAt: Prisma.FieldRef<"Banner", 'DateTime'>
+  readonly endAt: Prisma.FieldRef<"Banner", 'DateTime'>
+  readonly deviceTarget: Prisma.FieldRef<"Banner", 'String'>
   readonly createdAt: Prisma.FieldRef<"Banner", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Banner", 'DateTime'>
 }

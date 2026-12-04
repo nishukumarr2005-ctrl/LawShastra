@@ -28,24 +28,27 @@ export const DEFAULT_FOOTER_COLUMNS: Array<{
   {
     title: 'Explore Topics',
     links: [
-      { label: 'Civil Law', path: '/categories?category=civil-law' },
-      { label: 'Criminal Law', path: '/categories?category=criminal-law' },
-      { label: 'Commercial Law', path: '/categories?category=commercial-law' },
-      { label: 'Banking Law', path: '/categories?category=banking-law' },
+      { label: 'Civil Law', path: '/bare-acts?category=civil-law' },
+      { label: 'Criminal Law', path: '/bare-acts?category=criminal-law' },
+      { label: 'Commercial Law', path: '/bare-acts?category=commercial-law' },
+      { label: 'Banking Law', path: '/bare-acts?category=banking-law' },
     ],
   },
   {
     title: 'Platform',
     links: [
-      { label: 'All Courses', path: '/courses' },
-      { label: 'Browse Categories', path: '/categories' },
+      { label: 'All Resources', path: '/bare-acts' },
+      { label: 'Legal Insights', path: '/articles' },
+      { label: 'Browse Categories', path: '/bare-acts' },
     ],
   },
   {
     title: 'Resources',
     links: [
-      { label: 'About Us', path: '/#why-us' },
-      { label: 'Contact Support', path: 'mailto:support@lexquora.in' },
+      { label: 'About Us', path: '/about' },
+      { label: 'Contact Support', path: '/contact' },
+      { label: 'Privacy Policy', path: '/privacy-policy' },
+      { label: 'Terms of Use', path: '/terms-of-use' },
     ],
   },
 ]

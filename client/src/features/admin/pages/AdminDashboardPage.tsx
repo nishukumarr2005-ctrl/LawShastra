@@ -463,7 +463,7 @@ export function AdminDashboardPage() {
       return
     }
 
-    navigate(`/categories/${slug}`)
+    navigate(`/bare-acts/${slug}`)
   }
 
   const handleSaveLaw = async () => {
