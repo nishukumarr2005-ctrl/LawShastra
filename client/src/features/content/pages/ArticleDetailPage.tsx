@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { ArrowLeft, CalendarDays, UserRound } from 'lucide-react'
+import { ArrowLeft, CalendarDays, Eye, UserRound } from 'lucide-react'
 import { Container } from '@/components/ui/Container'
-import { getPublicArticle, type PublicArticle } from '@/services/lawService'
+import { getPublicArticle, recordArticleView, type PublicArticle } from '@/services/lawService'
 
 export function ArticleDetailPage() {
   const { slug } = useParams<{ slug: string }>()
@@ -33,6 +33,20 @@ export function ArticleDetailPage() {
       alive = false
     }
   }, [slug])
+
+  // Count the visit once per browser per day and reflect the fresh total.
+  useEffect(() => {
+    if (!article) return
+    let alive = true
+    void recordArticleView(article.slug).then((views) => {
+      if (alive && typeof views === 'number') {
+        setArticle((prev) => (prev ? { ...prev, views } : prev))
+      }
+    })
+    return () => {
+      alive = false
+    }
+  }, [article?.id, article?.slug])
 
   if (loading) {
     return (
@@ -85,6 +99,10 @@ export function ArticleDetailPage() {
                   {new Date(article.updatedAt).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}
                 </span>
               )}
+              <span className="flex items-center gap-1.5">
+                <Eye className="h-3.5 w-3.5" />
+                {Number(article.views || 0).toLocaleString()} views
+              </span>
             </div>
 
             <div className="mt-8 rounded-[28px] border border-[#EEDFCB] bg-white p-6 shadow-[0_16px_35px_rgba(88,62,24,0.06)] sm:p-10 lg:p-12">

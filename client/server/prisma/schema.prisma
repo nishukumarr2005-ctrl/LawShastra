@@ -66,6 +66,7 @@ model Law {
   status               String        @default("DRAFT")
   pdfUrl               String?
   pdfExtractedText     String?
+  views                Int           @default(0)
   createdAt            DateTime      @default(now())
   updatedAt            DateTime      @updatedAt
   subcategories        Subcategory[]
@@ -144,6 +145,7 @@ model Article {
   status     String   @default("Draft")
   author     String?
   tags       String   @default("[]")
+  views      Int      @default(0)
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 }

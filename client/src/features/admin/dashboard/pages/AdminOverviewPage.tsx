@@ -81,12 +81,34 @@ export const AdminOverviewPage: React.FC = () => {
 
   const published = legalResources.filter((r) => r.status === 'Published').length
   const unread = notifications.filter((n) => !n.read).length
+  const bareActViews = legalResources.reduce((total, resource) => total + (Number(resource.views) || 0), 0)
+  const articleViews = articles.reduce((total, article) => total + (Number(article.views) || 0), 0)
+
+  const topViewed = [
+    ...legalResources.map((resource) => ({
+      key: `law-${resource.id}`,
+      title: resource.title,
+      kind: 'Bare act' as const,
+      views: Number(resource.views) || 0,
+    })),
+    ...articles.map((article) => ({
+      key: `article-${article.id}`,
+      title: article.title,
+      kind: 'Article' as const,
+      views: Number(article.views) || 0,
+    })),
+  ]
+    .filter((item) => item.views > 0)
+    .sort((a, b) => b.views - a.views)
+    .slice(0, 5)
 
   const cards = [
     { label: 'Total Categories', value: categories.length, icon: FolderOpen, color: 'bg-blue-500', note: 'Active taxonomy' },
     { label: 'Total Bare Acts', value: legalResources.length, icon: BookOpen, color: 'bg-violet-500', note: 'Legal resources' },
     { label: 'Published Statutes', value: published, icon: FileText, color: 'bg-emerald-500', note: 'Live resources' },
     { label: 'Admin Users', value: users.length, icon: Users, color: 'bg-amber-500', note: 'Team members' },
+    { label: 'Bare Act Views', value: bareActViews.toLocaleString(), icon: Eye, color: 'bg-sky-500', note: 'All-time reads' },
+    { label: 'Article Views', value: articleViews.toLocaleString(), icon: TrendingUp, color: 'bg-rose-500', note: 'All-time reads' },
   ]
 
   return (
@@ -119,14 +141,14 @@ export const AdminOverviewPage: React.FC = () => {
         </div>
       )}
 
-      <section aria-label="Metrics">
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <section aria-label="Metrics" data-tour="admin-metrics">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {cards.map((c) => <MetricCard key={c.label} {...c} />)}
         </div>
       </section>
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <section aria-label="Quick actions" className="lg:col-span-1">
+        <section aria-label="Quick actions" data-tour="admin-quick-actions" className="lg:col-span-1">
           <Card>
             <CardHeader>
               <CardTitle>Quick Actions</CardTitle>
@@ -173,7 +195,7 @@ export const AdminOverviewPage: React.FC = () => {
             </CardContent>
           </Card>
 
-          <Card className="mt-6">
+          <Card className="mt-6" data-tour="admin-snapshot">
             <CardHeader>
               <CardTitle>Content Snapshot</CardTitle>
               <CardDescription>Current publishing state</CardDescription>
@@ -184,6 +206,39 @@ export const AdminOverviewPage: React.FC = () => {
                 <div className="rounded-lg border border-slate-200 p-3 dark:border-slate-800"><p className="text-slate-500">Published Resources</p><p className="text-xl font-bold">{published}</p></div>
                 <div className="rounded-lg border border-slate-200 p-3 dark:border-slate-800"><p className="text-slate-500">Live Categories</p><p className="text-xl font-bold">{categories.filter((c) => c.status === 'Live').length}</p></div>
               </div>
+            </CardContent>
+          </Card>
+
+          <Card className="mt-6">
+            <CardHeader>
+              <CardTitle>Most Viewed</CardTitle>
+              <CardDescription>Top bare acts and articles by total reads</CardDescription>
+            </CardHeader>
+            <CardContent>
+              {topViewed.length === 0 ? (
+                <div className="flex flex-col items-center justify-center py-8 text-center">
+                  <Eye className="h-9 w-9 text-slate-200 dark:text-slate-700 mb-2" />
+                  <p className="text-sm font-medium text-slate-500">No views recorded yet</p>
+                  <p className="text-xs text-slate-400 mt-1">Counts appear here as visitors read your content.</p>
+                </div>
+              ) : (
+                <ol className="space-y-2">
+                  {topViewed.map((item, index) => (
+                    <li key={item.key} className="flex items-center gap-3 rounded-lg border border-slate-100 px-3 py-2 dark:border-slate-800">
+                      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-amber-50 text-[11px] font-black text-amber-600 dark:bg-amber-900/30 dark:text-amber-400">
+                        {index + 1}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-semibold text-slate-800 dark:text-slate-200">{item.title}</p>
+                        <p className="text-[11px] text-slate-400">{item.kind}</p>
+                      </div>
+                      <span className="shrink-0 text-sm font-bold tabular-nums text-slate-700 dark:text-slate-300">
+                        {item.views.toLocaleString()}
+                      </span>
+                    </li>
+                  ))}
+                </ol>
+              )}
             </CardContent>
           </Card>
         </section>

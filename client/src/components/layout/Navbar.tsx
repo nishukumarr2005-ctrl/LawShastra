@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { Scale, Search, Menu, X, ArrowRight } from 'lucide-react'
+import { Scale, Search, Menu, X, ArrowRight, PlayCircle } from 'lucide-react'
 import { Container } from '@/components/ui/Container'
 import { Button } from '@/components/ui/Button'
 import { cn } from '@/utils/cn'
 import { splitSiteName } from '@/utils/siteBrand'
 import { getPublicCms, type PublicMenu } from '@/services/lawService'
+import { startSiteTour } from '@/features/tour/tour'
+import { HelpMenu } from './HelpMenu'
 
 type NavLinkItem = { label: string; href: string }
 
@@ -186,6 +188,7 @@ export function Navbar() {
           <div className="hidden lg:flex items-center gap-3">
             <Link
               to="/bare-acts"
+              data-tour="nav-search"
               className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-[#77747F] hover:text-[#25232B] bg-white border border-[#EFEBE1] hover:border-[#D5D0C5] rounded-xl transition-all shadow-2xs"
             >
               <Search className="w-3.5 h-3.5 text-[#A19DA8]" />
@@ -194,6 +197,8 @@ export function Navbar() {
                 /
               </kbd>
             </Link>
+
+            <HelpMenu />
 
             <Link to="/admin/login">
               <Button variant="ghost" size="sm" type="button">
@@ -221,6 +226,7 @@ export function Navbar() {
             >
               <Search className="w-4 h-4" />
             </Link>
+            <HelpMenu variant="icon" />
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -244,6 +250,16 @@ export function Navbar() {
                 onNavigate={() => setMobileMenuOpen(false)}
               />
             ))}
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false)
+                window.setTimeout(() => startSiteTour(), 120)
+              }}
+              className="flex w-full items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-[#5C5963] transition-colors hover:bg-[#F8F5EE] hover:text-[#25232B]"
+            >
+              <PlayCircle className="h-4 w-4" /> Take the tour
+            </button>
             <div className="pt-3 border-t border-[#EFEBE1] flex flex-col gap-2">
               <Link to="/admin/login">
                 <Button variant="outline" size="md" className="w-full" type="button">

@@ -1,6 +1,6 @@
 import { sendSuccess, sendError } from '../../utils/response.js'
 import { getAllCategories } from '../../services/category.service.js'
-import { getAllLaws } from '../../services/law.service.js'
+import { getAllLaws, incrementLawViews } from '../../services/law.service.js'
 import { listMenus } from '../../services/menu.service.js'
 import { cms } from '../../services/admin/cms.service.js'
 import { getSiteSettings } from '../../services/site.service.js'
@@ -63,6 +63,7 @@ export const getPublicCatalog = async (req, res, next) => {
         jurisdiction: l.jurisdiction || 'India',
         summary: l.summary || '',
         status: l.status,
+        views: Number(l.views) || 0,
       }))
 
     return sendSuccess(res, 'Public catalog fetched', { categories, subcategories, laws })
@@ -125,7 +126,7 @@ export const getPublicPageBySlug = async (req, res, next) => {
 export const getPublicArticles = async (req, res, next) => {
   try {
     const articles = await cms.list('articles')
-    const data = articles.filter((a) => isPublished(a.status)).map(({ id, title, slug, categoryId, excerpt, content, status, author, tags, updatedAt }) => ({ id, title, slug, categoryId, excerpt, content, status, author, tags, updatedAt }))
+    const data = articles.filter((a) => isPublished(a.status)).map(({ id, title, slug, categoryId, excerpt, content, status, author, tags, views, updatedAt }) => ({ id, title, slug, categoryId, excerpt, content, status, author, tags, views: Number(views) || 0, updatedAt }))
     return sendSuccess(res, 'Public articles fetched', data)
   } catch (error) {
     return next(error)
@@ -137,8 +138,33 @@ export const getPublicArticleBySlug = async (req, res, next) => {
     const articles = await cms.list('articles')
     const article = articles.find((a) => a.slug === req.params.slug && isPublished(a.status))
     if (!article) return sendError(res, 'Article not found', [], 404)
-    const { id, title, slug, categoryId, excerpt, content, status, author, tags, updatedAt } = article
-    return sendSuccess(res, 'Public article fetched', { id, title, slug, categoryId, excerpt, content, status, author, tags, updatedAt })
+    const { id, title, slug, categoryId, excerpt, content, status, author, tags, views, updatedAt } = article
+    return sendSuccess(res, 'Public article fetched', { id, title, slug, categoryId, excerpt, content, status, author, tags, views: Number(views) || 0, updatedAt })
+  } catch (error) {
+    return next(error)
+  }
+}
+
+/**
+ * Record a page view for a bare act. The client guards against repeat views in
+ * the same browser session/day, so this endpoint simply increments the counter.
+ */
+export const recordLawView = async (req, res, next) => {
+  try {
+    const views = await incrementLawViews(req.params.slug)
+    if (views === null) return sendError(res, 'Law not found', [], 404)
+    return sendSuccess(res, 'Law view recorded', { views })
+  } catch (error) {
+    return next(error)
+  }
+}
+
+/** Record a page view for a published article. */
+export const recordArticleView = async (req, res, next) => {
+  try {
+    const views = await cms.incrementArticleViews(req.params.slug)
+    if (views === null) return sendError(res, 'Article not found', [], 404)
+    return sendSuccess(res, 'Article view recorded', { views })
   } catch (error) {
     return next(error)
   }

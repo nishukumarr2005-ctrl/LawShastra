@@ -551,6 +551,22 @@ export async function toggleFlag(id) {
 const isPublished = (v) => String(v || '').toLowerCase() === 'published'
 const isBannerActive = (v) => ['active', 'published'].includes(String(v || '').toLowerCase())
 
+/**
+ * Record one view for a published article and return the new total.
+ * Returns null when the article does not exist or is not published.
+ */
+export async function incrementArticleViews(slug) {
+  await ensureSeed('articles')
+  const article = await prisma.article.findUnique({ where: { slug } })
+  if (!article || !isPublished(article.status)) return null
+
+  const updated = await prisma.article.update({
+    where: { id: article.id },
+    data: { views: { increment: 1 } },
+  })
+  return updated.views
+}
+
 export function isBannerVisible(banner, at = new Date()) {
   if (!isBannerActive(banner?.status)) return false
   const start = toDate(banner.startAt)
@@ -573,7 +589,7 @@ export async function getPublicCmsData() {
     homepageBlocks: homepageBlocks.filter((b) => b.enabled !== false).sort((a, b) => (toInt(a.order, 0) - toInt(b.order, 0)) || (a.id - b.id)),
     banners: banners.filter((b) => isBannerVisible(b)).sort((a, b) => (toInt(a.order, 0) - toInt(b.order, 0)) || (b.id - a.id)),
     pages: pages.filter((p) => isPublished(p.status)).map(({ id, title, slug, status, template, content, updatedAt }) => ({ id, title, slug, status, template, content, updatedAt })),
-    articles: articles.filter((a) => isPublished(a.status)).map(({ id, title, slug, categoryId, excerpt, content, status, author, tags, updatedAt }) => ({ id, title, slug, categoryId, excerpt, content, status, author, tags: Array.isArray(tags) ? tags : parseJson(tags, []), updatedAt })),
+    articles: articles.filter((a) => isPublished(a.status)).map(({ id, title, slug, categoryId, excerpt, content, status, author, tags, views, updatedAt }) => ({ id, title, slug, categoryId, excerpt, content, status, author, tags: Array.isArray(tags) ? tags : parseJson(tags, []), views: Number(views) || 0, updatedAt })),
     seoEntries: seoEntries.map(({ id, path, title, description, noindex, image, canonicalUrl, nofollow }) => ({ id, path, title, description, noindex, image, canonicalUrl, nofollow })),
   }
 }
@@ -596,4 +612,5 @@ export const cms = {
   toggleFlag,
   getPublicCmsData,
   isBannerVisible,
+  incrementArticleViews,
 }

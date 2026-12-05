@@ -6,6 +6,7 @@ import { AdminBreadcrumb } from './AdminBreadcrumb'
 import { ToastProvider } from '@/components/ui/Toast'
 import { cn } from '@/utils/cn'
 import { adminActions } from '@/features/admin/shared/adminStore'
+import { SiteTour } from '@/features/tour/SiteTour'
 
 export interface AdminLayoutProps {
   children?: React.ReactNode
@@ -22,6 +23,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children, className })
 
   return (
     <ToastProvider>
+      <SiteTour />
       <div className="flex min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased">
         {/* Desktop Sidebar */}
         <div className="hidden md:flex">

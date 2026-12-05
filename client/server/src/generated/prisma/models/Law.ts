@@ -29,11 +29,13 @@ export type AggregateLaw = {
 export type LawAvgAggregateOutputType = {
   id: number | null
   categoryId: number | null
+  views: number | null
 }
 
 export type LawSumAggregateOutputType = {
   id: number | null
   categoryId: number | null
+  views: number | null
 }
 
 export type LawMinAggregateOutputType = {
@@ -50,6 +52,7 @@ export type LawMinAggregateOutputType = {
   status: string | null
   pdfUrl: string | null
   pdfExtractedText: string | null
+  views: number | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -68,6 +71,7 @@ export type LawMaxAggregateOutputType = {
   status: string | null
   pdfUrl: string | null
   pdfExtractedText: string | null
+  views: number | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -86,6 +90,7 @@ export type LawCountAggregateOutputType = {
   status: number
   pdfUrl: number
   pdfExtractedText: number
+  views: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -95,11 +100,13 @@ export type LawCountAggregateOutputType = {
 export type LawAvgAggregateInputType = {
   id?: true
   categoryId?: true
+  views?: true
 }
 
 export type LawSumAggregateInputType = {
   id?: true
   categoryId?: true
+  views?: true
 }
 
 export type LawMinAggregateInputType = {
@@ -116,6 +123,7 @@ export type LawMinAggregateInputType = {
   status?: true
   pdfUrl?: true
   pdfExtractedText?: true
+  views?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -134,6 +142,7 @@ export type LawMaxAggregateInputType = {
   status?: true
   pdfUrl?: true
   pdfExtractedText?: true
+  views?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -152,6 +161,7 @@ export type LawCountAggregateInputType = {
   status?: true
   pdfUrl?: true
   pdfExtractedText?: true
+  views?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -257,6 +267,7 @@ export type LawGroupByOutputType = {
   status: string
   pdfUrl: string | null
   pdfExtractedText: string | null
+  views: number
   createdAt: Date
   updatedAt: Date
   _count: LawCountAggregateOutputType | null
@@ -298,6 +309,7 @@ export type LawWhereInput = {
   status?: Prisma.StringFilter<"Law"> | string
   pdfUrl?: Prisma.StringNullableFilter<"Law"> | string | null
   pdfExtractedText?: Prisma.StringNullableFilter<"Law"> | string | null
+  views?: Prisma.IntFilter<"Law"> | number
   createdAt?: Prisma.DateTimeFilter<"Law"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Law"> | Date | string
   category?: Prisma.XOR<Prisma.CategoryScalarRelationFilter, Prisma.CategoryWhereInput>
@@ -319,6 +331,7 @@ export type LawOrderByWithRelationInput = {
   status?: Prisma.SortOrder
   pdfUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   pdfExtractedText?: Prisma.SortOrderInput | Prisma.SortOrder
+  views?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   category?: Prisma.CategoryOrderByWithRelationInput
@@ -343,6 +356,7 @@ export type LawWhereUniqueInput = Prisma.AtLeast<{
   status?: Prisma.StringFilter<"Law"> | string
   pdfUrl?: Prisma.StringNullableFilter<"Law"> | string | null
   pdfExtractedText?: Prisma.StringNullableFilter<"Law"> | string | null
+  views?: Prisma.IntFilter<"Law"> | number
   createdAt?: Prisma.DateTimeFilter<"Law"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Law"> | Date | string
   category?: Prisma.XOR<Prisma.CategoryScalarRelationFilter, Prisma.CategoryWhereInput>
@@ -364,6 +378,7 @@ export type LawOrderByWithAggregationInput = {
   status?: Prisma.SortOrder
   pdfUrl?: Prisma.SortOrderInput | Prisma.SortOrder
   pdfExtractedText?: Prisma.SortOrderInput | Prisma.SortOrder
+  views?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.LawCountOrderByAggregateInput
@@ -390,6 +405,7 @@ export type LawScalarWhereWithAggregatesInput = {
   status?: Prisma.StringWithAggregatesFilter<"Law"> | string
   pdfUrl?: Prisma.StringNullableWithAggregatesFilter<"Law"> | string | null
   pdfExtractedText?: Prisma.StringNullableWithAggregatesFilter<"Law"> | string | null
+  views?: Prisma.IntWithAggregatesFilter<"Law"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Law"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Law"> | Date | string
 }
@@ -406,6 +422,7 @@ export type LawCreateInput = {
   status?: string
   pdfUrl?: string | null
   pdfExtractedText?: string | null
+  views?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   category: Prisma.CategoryCreateNestedOneWithoutLawsInput
@@ -427,6 +444,7 @@ export type LawUncheckedCreateInput = {
   status?: string
   pdfUrl?: string | null
   pdfExtractedText?: string | null
+  views?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   subcategories?: Prisma.SubcategoryUncheckedCreateNestedManyWithoutLawInput
@@ -445,6 +463,7 @@ export type LawUpdateInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   pdfUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pdfExtractedText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  views?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   category?: Prisma.CategoryUpdateOneRequiredWithoutLawsNestedInput
@@ -466,6 +485,7 @@ export type LawUncheckedUpdateInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   pdfUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pdfExtractedText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  views?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subcategories?: Prisma.SubcategoryUncheckedUpdateManyWithoutLawNestedInput
@@ -486,6 +506,7 @@ export type LawCreateManyInput = {
   status?: string
   pdfUrl?: string | null
   pdfExtractedText?: string | null
+  views?: number
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -502,6 +523,7 @@ export type LawUpdateManyMutationInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   pdfUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pdfExtractedText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  views?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -520,6 +542,7 @@ export type LawUncheckedUpdateManyInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   pdfUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pdfExtractedText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  views?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -548,6 +571,7 @@ export type LawCountOrderByAggregateInput = {
   status?: Prisma.SortOrder
   pdfUrl?: Prisma.SortOrder
   pdfExtractedText?: Prisma.SortOrder
+  views?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -555,6 +579,7 @@ export type LawCountOrderByAggregateInput = {
 export type LawAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
+  views?: Prisma.SortOrder
 }
 
 export type LawMaxOrderByAggregateInput = {
@@ -571,6 +596,7 @@ export type LawMaxOrderByAggregateInput = {
   status?: Prisma.SortOrder
   pdfUrl?: Prisma.SortOrder
   pdfExtractedText?: Prisma.SortOrder
+  views?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -589,6 +615,7 @@ export type LawMinOrderByAggregateInput = {
   status?: Prisma.SortOrder
   pdfUrl?: Prisma.SortOrder
   pdfExtractedText?: Prisma.SortOrder
+  views?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -596,6 +623,7 @@ export type LawMinOrderByAggregateInput = {
 export type LawSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
+  views?: Prisma.SortOrder
 }
 
 export type LawScalarRelationFilter = {
@@ -685,6 +713,7 @@ export type LawCreateWithoutCategoryInput = {
   status?: string
   pdfUrl?: string | null
   pdfExtractedText?: string | null
+  views?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   subcategories?: Prisma.SubcategoryCreateNestedManyWithoutLawInput
@@ -704,6 +733,7 @@ export type LawUncheckedCreateWithoutCategoryInput = {
   status?: string
   pdfUrl?: string | null
   pdfExtractedText?: string | null
+  views?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   subcategories?: Prisma.SubcategoryUncheckedCreateNestedManyWithoutLawInput
@@ -752,6 +782,7 @@ export type LawScalarWhereInput = {
   status?: Prisma.StringFilter<"Law"> | string
   pdfUrl?: Prisma.StringNullableFilter<"Law"> | string | null
   pdfExtractedText?: Prisma.StringNullableFilter<"Law"> | string | null
+  views?: Prisma.IntFilter<"Law"> | number
   createdAt?: Prisma.DateTimeFilter<"Law"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Law"> | Date | string
 }
@@ -768,6 +799,7 @@ export type LawCreateWithoutSubcategoriesInput = {
   status?: string
   pdfUrl?: string | null
   pdfExtractedText?: string | null
+  views?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   category: Prisma.CategoryCreateNestedOneWithoutLawsInput
@@ -788,6 +820,7 @@ export type LawUncheckedCreateWithoutSubcategoriesInput = {
   status?: string
   pdfUrl?: string | null
   pdfExtractedText?: string | null
+  views?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   chapters?: Prisma.ChapterUncheckedCreateNestedManyWithoutLawInput
@@ -821,6 +854,7 @@ export type LawUpdateWithoutSubcategoriesInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   pdfUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pdfExtractedText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  views?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   category?: Prisma.CategoryUpdateOneRequiredWithoutLawsNestedInput
@@ -841,6 +875,7 @@ export type LawUncheckedUpdateWithoutSubcategoriesInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   pdfUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pdfExtractedText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  views?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   chapters?: Prisma.ChapterUncheckedUpdateManyWithoutLawNestedInput
@@ -858,6 +893,7 @@ export type LawCreateWithoutChaptersInput = {
   status?: string
   pdfUrl?: string | null
   pdfExtractedText?: string | null
+  views?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   category: Prisma.CategoryCreateNestedOneWithoutLawsInput
@@ -878,6 +914,7 @@ export type LawUncheckedCreateWithoutChaptersInput = {
   status?: string
   pdfUrl?: string | null
   pdfExtractedText?: string | null
+  views?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   subcategories?: Prisma.SubcategoryUncheckedCreateNestedManyWithoutLawInput
@@ -911,6 +948,7 @@ export type LawUpdateWithoutChaptersInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   pdfUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pdfExtractedText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  views?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   category?: Prisma.CategoryUpdateOneRequiredWithoutLawsNestedInput
@@ -931,6 +969,7 @@ export type LawUncheckedUpdateWithoutChaptersInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   pdfUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pdfExtractedText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  views?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subcategories?: Prisma.SubcategoryUncheckedUpdateManyWithoutLawNestedInput
@@ -949,6 +988,7 @@ export type LawCreateManyCategoryInput = {
   status?: string
   pdfUrl?: string | null
   pdfExtractedText?: string | null
+  views?: number
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -965,6 +1005,7 @@ export type LawUpdateWithoutCategoryInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   pdfUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pdfExtractedText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  views?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subcategories?: Prisma.SubcategoryUpdateManyWithoutLawNestedInput
@@ -984,6 +1025,7 @@ export type LawUncheckedUpdateWithoutCategoryInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   pdfUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pdfExtractedText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  views?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subcategories?: Prisma.SubcategoryUncheckedUpdateManyWithoutLawNestedInput
@@ -1003,6 +1045,7 @@ export type LawUncheckedUpdateManyWithoutCategoryInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   pdfUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pdfExtractedText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  views?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1061,6 +1104,7 @@ export type LawSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = ru
   status?: boolean
   pdfUrl?: boolean
   pdfExtractedText?: boolean
+  views?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
@@ -1083,6 +1127,7 @@ export type LawSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extension
   status?: boolean
   pdfUrl?: boolean
   pdfExtractedText?: boolean
+  views?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
@@ -1102,6 +1147,7 @@ export type LawSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extension
   status?: boolean
   pdfUrl?: boolean
   pdfExtractedText?: boolean
+  views?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
@@ -1121,11 +1167,12 @@ export type LawSelectScalar = {
   status?: boolean
   pdfUrl?: boolean
   pdfExtractedText?: boolean
+  views?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type LawOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "shortTitle" | "subcategoryShortName" | "slug" | "categoryId" | "jurisdiction" | "summary" | "sourceUrl" | "sourceLabel" | "status" | "pdfUrl" | "pdfExtractedText" | "createdAt" | "updatedAt", ExtArgs["result"]["law"]>
+export type LawOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "shortTitle" | "subcategoryShortName" | "slug" | "categoryId" | "jurisdiction" | "summary" | "sourceUrl" | "sourceLabel" | "status" | "pdfUrl" | "pdfExtractedText" | "views" | "createdAt" | "updatedAt", ExtArgs["result"]["law"]>
 export type LawInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
   subcategories?: boolean | Prisma.Law$subcategoriesArgs<ExtArgs>
@@ -1160,6 +1207,7 @@ export type $LawPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
     status: string
     pdfUrl: string | null
     pdfExtractedText: string | null
+    views: number
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["law"]>
@@ -1601,6 +1649,7 @@ export interface LawFieldRefs {
   readonly status: Prisma.FieldRef<"Law", 'String'>
   readonly pdfUrl: Prisma.FieldRef<"Law", 'String'>
   readonly pdfExtractedText: Prisma.FieldRef<"Law", 'String'>
+  readonly views: Prisma.FieldRef<"Law", 'Int'>
   readonly createdAt: Prisma.FieldRef<"Law", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Law", 'DateTime'>
 }

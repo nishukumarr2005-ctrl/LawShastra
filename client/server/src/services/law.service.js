@@ -64,6 +64,22 @@ export const getAllLaws = async () => {
   return laws.map(normalizeLaw)
 }
 
+/**
+ * Record one view for a published bare act and return the new total.
+ * Returns null when the act does not exist or is not published.
+ */
+export const incrementLawViews = async (slug) => {
+  const existing = await prisma.law.findUnique({ where: { slug } })
+  if (!existing) return null
+  if (String(existing.status || '').toLowerCase() !== 'published') return null
+
+  const updated = await prisma.law.update({
+    where: { id: existing.id },
+    data: { views: { increment: 1 } },
+  })
+  return updated.views
+}
+
 export const getLawById = async (id) => {
   const law = await prisma.law.findUnique({
     where: { id: Number(id) },

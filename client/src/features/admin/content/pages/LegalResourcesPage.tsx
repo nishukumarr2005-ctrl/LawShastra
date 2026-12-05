@@ -52,10 +52,10 @@ export const LegalResourcesPage: React.FC = () => {
   const [expanded, setExpanded] = useState<Record<number, boolean>>({ 0: true })
 
   const [pdfBusy, setPdfBusy] = useState(false)
-  const [pdfProgress, setPdfProgress] = useState<{ page: number; total: number } | null>(null)
+  const [pdfProgress, setPdfProgress] = useState<{ file: number; files: number; page: number; total: number } | null>(null)
   const [pdfNotice, setPdfNotice] = useState<PdfNotice | null>(null)
   const [pdfResult, setPdfResult] = useState<PdfExtractionResult | null>(null)
-  const [pdfFileName, setPdfFileName] = useState('')
+  const [pdfFileNames, setPdfFileNames] = useState<string[]>([])
   const pdfInputRef = useRef<HTMLInputElement>(null)
 
   const filtered = useMemo(
@@ -68,7 +68,7 @@ export const LegalResourcesPage: React.FC = () => {
     setPdfProgress(null)
     setPdfNotice(null)
     setPdfResult(null)
-    setPdfFileName('')
+    setPdfFileNames([])
   }
 
   const openCreate = () => { resetPdfState(); setEditing(empty()); setExpanded({ 0: true }); setOpen(true) }
@@ -123,64 +123,124 @@ export const LegalResourcesPage: React.FC = () => {
     }
   }
 
-  const handlePdfFile = async (file: File) => {
-    if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') {
-      setPdfNotice({ tone: 'error', text: 'That file is not a PDF. Please choose a .pdf file.' })
-      return
+  const handlePdfFiles = async (selected: File[]) => {
+    if (!selected.length) return
+
+    const rejected: string[] = []
+    const accepted: File[] = []
+    for (const file of selected) {
+      if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') {
+        rejected.push(`${file.name}: not a PDF`)
+      } else if (file.size > 40 * 1024 * 1024) {
+        rejected.push(`${file.name}: larger than 40 MB`)
+      } else {
+        accepted.push(file)
+      }
     }
-    if (file.size > 40 * 1024 * 1024) {
-      setPdfNotice({ tone: 'error', text: 'This PDF is larger than 40 MB. Try a smaller file.' })
+
+    if (!accepted.length) {
+      setPdfNotice({
+        tone: 'error',
+        text: `No usable PDFs were selected. ${rejected.join('; ')}`,
+      })
       return
     }
 
     setPdfBusy(true)
-    setPdfFileName(file.name)
+    setPdfFileNames(accepted.map((file) => file.name))
     setPdfResult(null)
     setPdfNotice(null)
-    setPdfProgress({ page: 0, total: 0 })
+    setPdfProgress({ file: 1, files: accepted.length, page: 0, total: 0 })
 
-    try {
-      const result = await extractPdf(file, (progress) => setPdfProgress(progress))
-      setPdfResult(result)
+    const succeeded: PdfExtractionResult[] = []
+    const failures: string[] = [...rejected]
+    let emptyTextCount = 0
 
-      if (!result.text.trim()) {
-        setPdfNotice({
-          tone: 'warning',
-          text: 'No selectable text was found in this PDF. It is probably a scanned document — upload a text-based PDF or paste the content manually.',
-        })
-        return
-      }
+    for (let index = 0; index < accepted.length; index += 1) {
+      const file = accepted[index]
+      setPdfProgress({ file: index + 1, files: accepted.length, page: 0, total: 0 })
 
-      const fileTitle = file.name.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim()
-      const detectedTitle = result.title && !/\.(html?|docx?|pdf)$/i.test(result.title) ? result.title : ''
-      const filledChapters = result.chapters.filter((c) => c.content.trim())
-
-      setEditing((prev) => {
-        if (!prev) return prev
-        return {
-          ...prev,
-          title: (prev.title || '').trim() ? prev.title : detectedTitle || fileTitle,
-          pdfExtractedText: result.text,
-          chapters: filledChapters.length
-            ? filledChapters.map((c) => ({ title: c.title, content: c.content }))
-            : prev.chapters,
+      try {
+        const result = await extractPdf(file, (progress) =>
+          setPdfProgress({ file: index + 1, files: accepted.length, page: progress.page, total: progress.total }),
+        )
+        if (!result.text.trim()) {
+          emptyTextCount += 1
+          continue
         }
-      })
-      setExpanded({ 0: true })
+        succeeded.push(result)
+      } catch (error) {
+        failures.push(`${file.name}: ${error instanceof Error ? error.message : 'could not be read'}`)
+      }
+    }
 
-      setPdfNotice({
-        tone: 'success',
-        text: `Imported ${result.pageCount} page${result.pageCount === 1 ? '' : 's'} into ${filledChapters.length} chapter${filledChapters.length === 1 ? '' : 's'}. Review the formatted content below, then save.`,
-      })
-    } catch (error) {
-      setPdfNotice({
-        tone: 'error',
-        text: error instanceof Error ? `PDF import failed: ${error.message}` : 'PDF import failed. Please try another file.',
-      })
-    } finally {
+    if (!succeeded.length) {
       setPdfBusy(false)
       setPdfProgress(null)
+      setPdfNotice({
+        tone: 'error',
+        text: emptyTextCount
+          ? 'No selectable text was found in the selected PDFs. They are probably scanned documents — upload text-based PDFs or paste the content manually.'
+          : `PDF import failed. ${failures.join('; ')}`,
+      })
+      return
     }
+
+    const combinedChapters = succeeded.flatMap((result) =>
+      result.chapters.filter((chapter) => chapter.content.trim()).map((chapter) => ({ ...chapter })),
+    )
+    const combinedText = succeeded
+      .map((result) => result.text.trim())
+      .filter(Boolean)
+      .join('\n\n')
+    const combined: PdfExtractionResult = {
+      title: succeeded.find((result) => result.title)?.title || '',
+      pageCount: succeeded.reduce((total, result) => total + result.pageCount, 0),
+      text: combinedText,
+      chapters: combinedChapters,
+      stats: succeeded.reduce(
+        (total, result) => ({
+          characters: total.characters + result.stats.characters,
+          headings: total.headings + result.stats.headings,
+          paragraphs: total.paragraphs + result.stats.paragraphs,
+          lists: total.lists + result.stats.lists,
+        }),
+        { characters: 0, headings: 0, paragraphs: 0, lists: 0 },
+      ),
+    }
+    setPdfResult(combined)
+
+    const firstFileTitle = accepted[0].name.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim()
+    const detectedTitle = combined.title && !/\.(html?|docx?|pdf)$/i.test(combined.title) ? combined.title : ''
+
+    setEditing((prev) => {
+      if (!prev) return prev
+      return {
+        ...prev,
+        title: (prev.title || '').trim() ? prev.title : detectedTitle || firstFileTitle,
+        pdfExtractedText: combinedText,
+        chapters: combinedChapters.length
+          ? combinedChapters.map((chapter) => ({ title: chapter.title, content: chapter.content }))
+          : prev.chapters,
+      }
+    })
+    setExpanded({ 0: true })
+    setPdfBusy(false)
+    setPdfProgress(null)
+
+    const pdfCount = succeeded.length
+    const chapterCount = combinedChapters.length
+    const parts = [
+      `${pdfCount} PDF${pdfCount === 1 ? '' : 's'} imported (${combined.pageCount} page${combined.pageCount === 1 ? '' : 's'}) into ${chapterCount} chapter${chapterCount === 1 ? '' : 's'}.`,
+    ]
+    if (emptyTextCount) parts.push(`${emptyTextCount} had no selectable text.`)
+    if (failures.length) parts.push(`Skipped: ${failures.join('; ')}.`)
+    parts.push('Review the formatted content below, then save.')
+
+    setPdfNotice({
+      tone: failures.length || emptyTextCount ? 'warning' : 'success',
+      text: parts.join(' '),
+    })
   }
 
   const save = async () => {
@@ -196,6 +256,9 @@ export const LegalResourcesPage: React.FC = () => {
     </div>,
     r.category,
     r.status === 'Published' ? <Pill tone="green">Published</Pill> : r.status === 'Review' ? <Pill tone="amber">Review</Pill> : <Pill>Draft</Pill>,
+    <span key="v" className="font-semibold tabular-nums text-slate-700 dark:text-slate-300">
+      {(Number(r.views) || 0).toLocaleString()}
+    </span>,
     <div key="a" className="flex gap-1">
       <ActionButton onClick={() => openEdit(r)}>Edit</ActionButton>
       <ActionButton tone="danger" onClick={() => { void adminActions.removeLegalResource(r.id) }}>Delete</ActionButton>
@@ -211,7 +274,7 @@ export const LegalResourcesPage: React.FC = () => {
     >
       <SectionCard title="Resources Library" description={`${filtered.length} resources`}>
         <Toolbar left={<TextInput placeholder="Search resources..." value={q} onChange={(e) => setQ(e.target.value)} className="max-w-sm" />} />
-        <div className="mt-4"><SimpleTable headers={['Title', 'Category', 'Status', 'Actions']} rows={rows} /></div>
+        <div className="mt-4"><SimpleTable headers={['Title', 'Category', 'Status', 'Views', 'Actions']} rows={rows} /></div>
       </SectionCard>
 
       <Dialog
@@ -231,7 +294,7 @@ export const LegalResourcesPage: React.FC = () => {
                     Import from PDF
                   </div>
                   <p className="mt-1 text-xs leading-5 text-slate-500">
-                    Upload a bare act PDF. LexQuora reads the document, detects headings and chapters, and fills the chapter editors below with formatted content (headings, bold/italic, alignment, lists and paragraph spacing). Importing replaces the current chapters; nothing is saved until you press Save.
+                    Upload one or more bare act PDFs. LexQuora reads each document, detects headings and chapters, and combines them in selection order into the chapter editors below with formatted content (headings, bold/italic, alignment, lists and paragraph spacing). Importing replaces the current chapters; nothing is saved until you press Save.
                   </p>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
@@ -239,16 +302,17 @@ export const LegalResourcesPage: React.FC = () => {
                     ref={pdfInputRef}
                     type="file"
                     accept="application/pdf,.pdf"
+                    multiple
                     className="hidden"
                     onChange={(e) => {
-                      const file = e.target.files?.[0]
+                      const files = Array.from(e.target.files || [])
                       e.target.value = ''
-                      if (file) void handlePdfFile(file)
+                      if (files.length) void handlePdfFiles(files)
                     }}
                   />
                   <Button variant="ghost" onClick={() => pdfInputRef.current?.click()} disabled={pdfBusy}>
                     {pdfBusy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <FileUp className="mr-2 h-4 w-4" />}
-                    {pdfBusy ? 'Reading PDF…' : 'Upload PDF'}
+                    {pdfBusy ? 'Reading PDFs…' : 'Upload PDFs'}
                   </Button>
                 </div>
               </div>
@@ -266,7 +330,10 @@ export const LegalResourcesPage: React.FC = () => {
                     )}
                   </div>
                   <div className="mt-1 text-[11px] text-slate-500">
-                    {pdfProgress && pdfProgress.total > 0 ? `Reading page ${pdfProgress.page} of ${pdfProgress.total}…` : 'Opening PDF…'}
+                    {pdfProgress && pdfProgress.files > 1 ? `File ${pdfProgress.file} of ${pdfProgress.files} — ` : ''}
+                    {pdfProgress && pdfProgress.total > 0
+                      ? `reading page ${pdfProgress.page} of ${pdfProgress.total}…`
+                      : 'opening PDF…'}
                   </div>
                 </div>
               )}
@@ -280,7 +347,14 @@ export const LegalResourcesPage: React.FC = () => {
 
               {pdfResult && !pdfBusy && (
                 <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500">
-                  <span className="font-semibold text-slate-700">{pdfFileName}</span>
+                  <span className="font-semibold text-slate-700">
+                    {pdfFileNames.length > 1
+                      ? `${pdfFileNames[0]} +${pdfFileNames.length - 1} more`
+                      : pdfFileNames[0]}
+                  </span>
+                  {pdfFileNames.length > 1 && (
+                    <span>{pdfFileNames.length} PDFs</span>
+                  )}
                   <span>{pdfResult.pageCount} pages</span>
                   <span>{pdfResult.stats.headings} headings</span>
                   <span>{pdfResult.stats.paragraphs} paragraphs</span>

@@ -90,6 +90,7 @@ export type PublicArticle = {
   status: string
   author?: string | null
   tags: string[]
+  views?: number
   updatedAt?: string
 }
 

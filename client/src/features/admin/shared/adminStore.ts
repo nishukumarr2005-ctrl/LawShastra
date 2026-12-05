@@ -45,6 +45,7 @@ export interface AdminArticle {
   status: ContentStatus
   author: string
   tags: string[]
+  views?: number
   updatedAt: string
 }
 
@@ -69,6 +70,7 @@ export interface AdminLegalResource {
   pdfExtractedText?: string
   subcategories: string[]
   chapters: AdminLawChapter[]
+  views?: number
 }
 
 export interface AdminPage {
@@ -404,6 +406,7 @@ const mapLaw = (l: any): AdminLegalResource => ({
   chapters: Array.isArray(l.chapters)
     ? l.chapters.map((c: any) => ({ id: c.id, title: c.title || '', content: c.content || '' }))
     : [],
+  views: Number(l.views) || 0,
 })
 
 const mapUser = (u: any): AdminUser => ({

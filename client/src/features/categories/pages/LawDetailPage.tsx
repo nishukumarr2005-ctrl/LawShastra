@@ -1,5 +1,5 @@
 ﻿import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import {
   ArrowLeft,
   ArrowRight,
@@ -10,10 +10,14 @@ import {
   Clock,
   Copy,
   ExternalLink,
+  Eye,
   Landmark,
   Layers,
+  Link2,
   ListTree,
+  PlayCircle,
   Printer,
+  RefreshCw,
   Scale,
   Search,
   ShieldCheck,
@@ -21,7 +25,9 @@ import {
   X,
 } from 'lucide-react'
 import { usePublicCms } from '@/hooks/usePublicCms'
-import { getLawBySlug, getLaws, type LawApiItem } from '@/services/lawService'
+import { recordRecentAct } from '@/hooks/useRecentlyViewed'
+import { startSiteTour } from '@/features/tour/tour'
+import { getLawBySlug, getLaws, recordLawView, type LawApiItem } from '@/services/lawService'
 
 type ApiChapter = { id?: number; title: string; content: string }
 
@@ -41,6 +47,28 @@ const plainText = (html: string) =>
 
 const chapterKey = (chapter: ApiChapter, index: number) => String(chapter.id ?? index)
 
+/**
+ * Resolve a `#chapter-<key>` deep link. The value may be the chapter's API id
+ * or its 1-based position, so old and manually-copied links both work.
+ */
+function resolveChapterKey(
+  hash: string,
+  entries: Array<{ key: string; index: number }>
+): string | null {
+  const raw = hash.replace(/^#/, '')
+  if (!raw) return null
+  const value = raw.replace(/^chapter[-_]?/i, '')
+  if (!value) return null
+  const byKey = entries.find((entry) => entry.key === value)
+  if (byKey) return byKey.key
+  const position = Number(value)
+  if (Number.isFinite(position)) {
+    const byIndex = entries.find((entry) => entry.index + 1 === position)
+    if (byIndex) return byIndex.key
+  }
+  return null
+}
+
 function MetaChip({ icon, children }: { icon: ReactNode; children: ReactNode }) {
   return (
     <span className="inline-flex items-center gap-1.5 rounded-full border border-[#EFE7DA] bg-white/80 px-3 py-1.5 text-[11px] font-bold text-[#5D5867]">
@@ -52,6 +80,7 @@ function MetaChip({ icon, children }: { icon: ReactNode; children: ReactNode }) 
 
 export function LawDetailPage() {
   const { lawSlug } = useParams<{ lawSlug: string }>()
+  const location = useLocation()
   const { cms } = usePublicCms()
   const brandName = cms?.settings?.siteName || 'LexQuora'
   const brandHost = typeof window !== 'undefined' ? window.location.host.replace(/^www\./i, '') : 'lexquora.in'
@@ -59,10 +88,12 @@ export function LawDetailPage() {
   const [sidebarLaws, setSidebarLaws] = useState<LawApiItem[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [reloadKey, setReloadKey] = useState(0)
   const [openChapters, setOpenChapters] = useState<Set<string>>(new Set())
   const [search, setSearch] = useState('')
   const [sidebarQuery, setSidebarQuery] = useState('')
   const [copied, setCopied] = useState(false)
+  const [copiedChapter, setCopiedChapter] = useState<string | null>(null)
   const [progress, setProgress] = useState(0)
 
   useEffect(() => {
@@ -104,7 +135,7 @@ export function LawDetailPage() {
       }
     })()
     return () => { alive = false }
-  }, [lawSlug])
+  }, [lawSlug, reloadKey])
 
   useEffect(() => {
     const onScroll = () => {
@@ -142,6 +173,42 @@ export function LawDetailPage() {
     )
   }, [chapterEntries, search])
 
+  // Remember this act for the "Recently viewed" shelf on the library page.
+  useEffect(() => {
+    if (!law) return
+    recordRecentAct({
+      slug: law.slug || String(law.id),
+      title: law.title,
+      category: law.category,
+    })
+  }, [law])
+
+  // Count the visit once per browser per day and reflect the fresh total.
+  useEffect(() => {
+    if (!law) return
+    let alive = true
+    void recordLawView(law.slug || String(law.id)).then((views) => {
+      if (alive && typeof views === 'number') {
+        setLaw((prev) => (prev ? { ...prev, views } : prev))
+      }
+    })
+    return () => {
+      alive = false
+    }
+  }, [law?.id, law?.slug])
+
+  // Open and reveal the chapter referenced by a deep link such as #chapter-2.
+  useEffect(() => {
+    if (!law) return
+    const target = resolveChapterKey(location.hash, chapterEntries)
+    if (!target) return
+    setOpenChapters((prev) => new Set(prev).add(target))
+    const timer = window.setTimeout(() => {
+      document.getElementById(`chapter-${target}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }, 220)
+    return () => window.clearTimeout(timer)
+  }, [law, chapterEntries, location.hash])
+
   const totalWords = useMemo(() => chapterEntries.reduce((n, entry) => n + entry.words, 0), [chapterEntries])
   const readMinutes = Math.max(1, Math.round(totalWords / 200))
 
@@ -153,17 +220,28 @@ export function LawDetailPage() {
 
   const allOpen = chapterEntries.length > 0 && chapterEntries.every((entry) => openChapters.has(entry.key))
 
+  const setChapterHash = (key: string) => {
+    try {
+      window.history.replaceState(null, '', `#chapter-${key}`)
+    } catch {
+      // ignore history failures
+    }
+  }
+
   const toggleChapter = (key: string) => {
+    const willOpen = !openChapters.has(key)
     setOpenChapters((prev) => {
       const next = new Set(prev)
       if (next.has(key)) next.delete(key)
       else next.add(key)
       return next
     })
+    if (willOpen) setChapterHash(key)
   }
 
   const openAndScroll = (key: string) => {
     setOpenChapters((prev) => new Set(prev).add(key))
+    setChapterHash(key)
     requestAnimationFrame(() => {
       document.getElementById(`chapter-${key}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
     })
@@ -179,6 +257,18 @@ export function LawDetailPage() {
       window.setTimeout(() => setCopied(false), 1800)
     } catch {
       setCopied(false)
+    }
+  }
+
+  const copyChapterLink = async (key: string) => {
+    const url = `${window.location.origin}${window.location.pathname}#chapter-${key}`
+    try {
+      await navigator.clipboard.writeText(url)
+      setCopiedChapter(key)
+      setChapterHash(key)
+      window.setTimeout(() => setCopiedChapter(null), 1800)
+    } catch {
+      setCopiedChapter(null)
     }
   }
 
@@ -218,9 +308,18 @@ export function LawDetailPage() {
           </div>
           <h2 className="mt-4 text-2xl font-black tracking-[-0.04em] text-[#171936]">Act not found</h2>
           <p className="mt-2 text-sm leading-6 text-[#6E6878]">{error || 'The legal topic you requested is not available in the current library.'}</p>
-          <Link to="/bare-acts" className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#171936] px-5 py-2.5 text-sm font-bold text-white transition-transform hover:-translate-y-0.5">
-            <ArrowLeft className="h-4 w-4" /> Back to Bare Acts
-          </Link>
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
+            <Link to="/bare-acts" className="inline-flex items-center gap-2 rounded-full bg-[#171936] px-5 py-2.5 text-sm font-bold text-white transition-transform hover:-translate-y-0.5">
+              <ArrowLeft className="h-4 w-4" /> Back to Bare Acts
+            </Link>
+            <button
+              type="button"
+              onClick={() => setReloadKey((key) => key + 1)}
+              className="inline-flex items-center gap-2 rounded-full border border-[#E6DCCB] bg-white px-5 py-2.5 text-sm font-bold text-[#5D5867] transition-colors hover:border-[#C9B7FA] hover:text-[#5F42D9]"
+            >
+              <RefreshCw className="h-4 w-4" /> Try again
+            </button>
+          </div>
         </div>
       </div>
     )
@@ -273,6 +372,9 @@ export function LawDetailPage() {
                 <MetaChip icon={<Landmark className="h-3.5 w-3.5 text-[#7952D9]" />}>{law.jurisdiction || 'India'}</MetaChip>
                 <MetaChip icon={<BookOpen className="h-3.5 w-3.5 text-[#C25413]" />}>{chapters.length} chapters</MetaChip>
                 <MetaChip icon={<Clock className="h-3.5 w-3.5 text-[#3E8E62]" />}>~{readMinutes} min read</MetaChip>
+                <MetaChip icon={<Eye className="h-3.5 w-3.5 text-[#7952D9]" />}>
+                  {Number(law.views || 0).toLocaleString()} views
+                </MetaChip>
                 <MetaChip icon={<ShieldCheck className={`h-3.5 w-3.5 ${isPublished ? 'text-[#3E8E62]' : 'text-[#9A7300]'}`} />}>
                   {law.status || 'Draft'}
                 </MetaChip>
@@ -292,7 +394,7 @@ export function LawDetailPage() {
               )}
             </div>
 
-            <div className="no-print flex flex-wrap gap-2 lg:max-w-[240px] lg:justify-end">
+            <div data-tour="act-actions" className="no-print flex flex-wrap gap-2 lg:max-w-[240px] lg:justify-end">
               {law.pdfUrl && (
                 <a
                   href={law.pdfUrl}
@@ -337,7 +439,7 @@ export function LawDetailPage() {
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
           <div className="min-w-0">
             {/* Chapter toolbar */}
-            <div className="no-print mb-4 rounded-[22px] border border-[#EEE6DC] bg-white p-4 shadow-[0_12px_34px_rgba(48,35,18,0.045)] md:p-5">
+            <div data-tour="act-toolbar" className="no-print mb-4 rounded-[22px] border border-[#EEE6DC] bg-white p-4 shadow-[0_12px_34px_rgba(48,35,18,0.045)] md:p-5">
               <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                 <div>
                   <h2 className="text-lg font-black tracking-[-0.03em] text-[#171936]">Chapters</h2>
@@ -411,38 +513,51 @@ export function LawDetailPage() {
                 )}
               </div>
             ) : (
-              <div className="overflow-hidden rounded-[24px] border border-[#EEE6DC] bg-white shadow-[0_12px_34px_rgba(48,35,18,0.045)]">
+              <div data-tour="act-chapters" className="overflow-hidden rounded-[24px] border border-[#EEE6DC] bg-white shadow-[0_12px_34px_rgba(48,35,18,0.045)]">
                 {filteredEntries.map(({ chapter, index, key, text }) => {
                   const isOpen = openChapters.has(key)
                   const words = text ? text.split(' ').length : 0
                   const minutes = Math.max(1, Math.round(words / 200))
+                  const prevChapter = index > 0 ? chapterEntries[index - 1] : null
+                  const nextChapter = index < chapterEntries.length - 1 ? chapterEntries[index + 1] : null
                   return (
                     <div id={`chapter-${key}`} key={key} className="scroll-mt-24 border-b border-[#EFE9E0] last:border-b-0">
-                      <button
-                        type="button"
-                        onClick={() => toggleChapter(key)}
-                        aria-expanded={isOpen}
-                        className={`flex w-full items-start gap-3 p-4 text-left transition-colors md:gap-4 md:p-5 ${isOpen ? 'bg-[#FBF8FF]' : 'hover:bg-[#FBF8F2]'}`}
-                      >
-                        <span className={`mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl text-[12px] font-black ${isOpen ? 'bg-[#7952D9] text-white' : 'bg-[#FFF3CA] text-[#9A7300]'}`}>
-                          {String(index + 1).padStart(2, '0')}
-                        </span>
-                        <span className="min-w-0 flex-1">
-                          <span className="block text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#9A8FA8]">Chapter {index + 1}</span>
-                          <span className={`mt-0.5 block text-[16px] font-black leading-[1.35] tracking-[-0.03em] text-[#171936] md:text-[18px] ${isOpen ? '' : 'line-clamp-1'}`}>
-                            {chapter.title || 'Untitled chapter'}
+                      <div className={`flex w-full items-start gap-1.5 p-4 transition-colors md:gap-2 md:p-5 ${isOpen ? 'bg-[#FBF8FF]' : 'hover:bg-[#FBF8F2]'}`}>
+                        <button
+                          type="button"
+                          onClick={() => toggleChapter(key)}
+                          aria-expanded={isOpen}
+                          className="flex min-w-0 flex-1 items-start gap-3 text-left md:gap-4"
+                        >
+                          <span className={`mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl text-[12px] font-black ${isOpen ? 'bg-[#7952D9] text-white' : 'bg-[#FFF3CA] text-[#9A7300]'}`}>
+                            {String(index + 1).padStart(2, '0')}
                           </span>
-                          {!isOpen && (
-                            <span className="mt-1 flex items-center gap-2 text-[11px] font-semibold text-[#9A8FA8]">
-                              <Clock className="h-3 w-3" /> ~{minutes} min read
-                              {text && <span className="line-clamp-1 hidden text-[#B3AABB] sm:inline">· {text.slice(0, 90)}</span>}
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#9A8FA8]">Chapter {index + 1}</span>
+                            <span className={`mt-0.5 block text-[16px] font-black leading-[1.35] tracking-[-0.03em] text-[#171936] md:text-[18px] ${isOpen ? '' : 'line-clamp-1'}`}>
+                              {chapter.title || 'Untitled chapter'}
                             </span>
-                          )}
-                        </span>
-                        <span className={`mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full border transition-all ${isOpen ? 'rotate-180 border-[#CDB9F6] bg-[#F3EEFC] text-[#5F42D9]' : 'border-[#E2D9CF] bg-white text-[#5D5867]'}`}>
-                          <ChevronDown className="h-4 w-4" />
-                        </span>
-                      </button>
+                            {!isOpen && (
+                              <span className="mt-1 flex items-center gap-2 text-[11px] font-semibold text-[#9A8FA8]">
+                                <Clock className="h-3 w-3" /> ~{minutes} min read
+                                {text && <span className="line-clamp-1 hidden text-[#B3AABB] sm:inline">· {text.slice(0, 90)}</span>}
+                              </span>
+                            )}
+                          </span>
+                          <span className={`mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full border transition-all ${isOpen ? 'rotate-180 border-[#CDB9F6] bg-[#F3EEFC] text-[#5F42D9]' : 'border-[#E2D9CF] bg-white text-[#5D5867]'}`}>
+                            <ChevronDown className="h-4 w-4" />
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => copyChapterLink(key)}
+                          className="no-print mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full border border-[#E2D9CF] bg-white text-[#8A8296] transition-colors hover:border-[#C9B7FA] hover:text-[#5F42D9]"
+                          title="Copy link to this chapter"
+                          aria-label={`Copy link to chapter ${index + 1}`}
+                        >
+                          {copiedChapter === key ? <Check className="h-3.5 w-3.5 text-[#3E8E62]" /> : <Link2 className="h-3.5 w-3.5" />}
+                        </button>
+                      </div>
 
                       {isOpen && (
                         <div className="border-t border-[#EFE9E0] bg-[#FFFCF8] px-4 py-5 md:px-7 md:py-7">
@@ -457,6 +572,47 @@ export function LawDetailPage() {
                               No content has been added for this chapter yet.
                             </div>
                           )}
+
+                          <div className="no-print mt-6 flex flex-col gap-2 border-t border-[#EFE9E0] pt-4 sm:flex-row sm:items-center sm:justify-between">
+                            {prevChapter ? (
+                              <button
+                                type="button"
+                                onClick={() => openAndScroll(prevChapter.key)}
+                                className="inline-flex min-w-0 items-center gap-2 rounded-xl border border-[#E6DCCB] bg-white px-3 py-2 text-left text-[11px] font-bold text-[#5D5867] transition-colors hover:border-[#C9B7FA] hover:text-[#5F42D9]"
+                              >
+                                <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
+                                <span className="min-w-0">
+                                  <span className="block text-[9px] font-extrabold uppercase tracking-[0.12em] text-[#A39DB2]">Previous chapter</span>
+                                  <span className="line-clamp-1">{prevChapter.chapter.title || 'Untitled chapter'}</span>
+                                </span>
+                              </button>
+                            ) : (
+                              <span className="hidden sm:block" />
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => copyChapterLink(key)}
+                              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#E6DCCB] bg-white px-3 py-2 text-[11px] font-bold text-[#5D5867] transition-colors hover:border-[#C9B7FA] hover:text-[#5F42D9]"
+                            >
+                              {copiedChapter === key ? <Check className="h-3.5 w-3.5 text-[#3E8E62]" /> : <Link2 className="h-3.5 w-3.5" />}
+                              {copiedChapter === key ? 'Link copied' : 'Copy chapter link'}
+                            </button>
+                            {nextChapter ? (
+                              <button
+                                type="button"
+                                onClick={() => openAndScroll(nextChapter.key)}
+                                className="inline-flex min-w-0 items-center justify-end gap-2 rounded-xl border border-[#E6DCCB] bg-white px-3 py-2 text-right text-[11px] font-bold text-[#5D5867] transition-colors hover:border-[#C9B7FA] hover:text-[#5F42D9]"
+                              >
+                                <span className="min-w-0">
+                                  <span className="block text-[9px] font-extrabold uppercase tracking-[0.12em] text-[#A39DB2]">Next chapter</span>
+                                  <span className="line-clamp-1">{nextChapter.chapter.title || 'Untitled chapter'}</span>
+                                </span>
+                                <ArrowRight className="h-3.5 w-3.5 shrink-0" />
+                              </button>
+                            ) : (
+                              <span className="hidden sm:block" />
+                            )}
+                          </div>
                         </div>
                       )}
                     </div>
@@ -497,7 +653,7 @@ export function LawDetailPage() {
           </div>
 
           {/* Sidebar */}
-          <aside className="space-y-4 xl:sticky xl:top-[96px] xl:h-fit">
+          <aside data-tour="act-sidebar" className="space-y-4 xl:sticky xl:top-[96px] xl:h-fit">
             <div className="rounded-[22px] border border-[#EEE6DC] bg-white p-4 shadow-[0_12px_34px_rgba(48,35,18,0.045)]">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2.5">
@@ -584,6 +740,23 @@ export function LawDetailPage() {
                 Use the search above to jump to a section, then expand a chapter to read the full text. Citations and
                 source links are listed with the act when available.
               </p>
+              <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                <button
+                  type="button"
+                  onClick={() => startSiteTour()}
+                  className="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-[#5F42D9] transition-colors hover:text-[#4325A8]"
+                >
+                  <PlayCircle className="h-3.5 w-3.5" /> Take the tour
+                </button>
+                <button
+                  type="button"
+                  onClick={copyLink}
+                  className="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-[#9A7300] transition-colors hover:text-[#7A5A00]"
+                >
+                  {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                  {copied ? 'Link copied' : 'Copy act link'}
+                </button>
+              </div>
             </div>
           </aside>
         </div>

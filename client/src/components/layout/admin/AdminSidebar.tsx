@@ -44,6 +44,7 @@ interface NavItem {
 interface NavGroup {
   group: string
   items: NavItem[]
+  tour?: string
 }
 
 export const adminNavigationGroups: NavGroup[] = [
@@ -56,6 +57,7 @@ export const adminNavigationGroups: NavGroup[] = [
   },
   {
     group: 'Content Management',
+    tour: 'admin-nav-content',
     items: [
       { label: 'Categories & Subcategories', href: '/admin/categories', icon: FolderTree },
       { label: 'Articles / Posts', href: '/admin/articles', icon: FileText, badge: 'CMS' },
@@ -67,6 +69,7 @@ export const adminNavigationGroups: NavGroup[] = [
   },
   {
     group: 'Website Management',
+    tour: 'admin-nav-website',
     items: [
       { label: 'Homepage Builder', href: '/admin/homepage-builder', icon: LayoutTemplate },
       { label: 'Banners & Sliders', href: '/admin/banners', icon: ImagePlus },
@@ -104,6 +107,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
 
   return (
     <aside
+      data-tour="admin-sidebar"
       className={cn(
         'relative flex flex-col border-r border-slate-800 bg-[#0F172A] text-slate-300 transition-all duration-300 select-none z-30',
         isCollapsed ? 'w-20' : 'w-72',
@@ -139,7 +143,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
       {/* Navigation Group List */}
       <div className="flex-1 overflow-y-auto px-3 py-4 space-y-6 scrollbar-thin scrollbar-thumb-slate-800">
         {adminNavigationGroups.map((group) => (
-          <div key={group.group} className="space-y-1">
+          <div key={group.group} data-tour={group.tour} className="space-y-1">
             {!isCollapsed ? (
               <h4 className="px-3 text-[10px] font-black uppercase tracking-widest text-slate-500">
                 {group.group}

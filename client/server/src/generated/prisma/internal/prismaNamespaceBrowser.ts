@@ -154,6 +154,7 @@ export const LawScalarFieldEnum = {
   status: 'status',
   pdfUrl: 'pdfUrl',
   pdfExtractedText: 'pdfExtractedText',
+  views: 'views',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -246,6 +247,7 @@ export const ArticleScalarFieldEnum = {
   status: 'status',
   author: 'author',
   tags: 'tags',
+  views: 'views',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

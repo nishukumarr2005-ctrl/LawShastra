@@ -6,14 +6,20 @@ import {
   BookOpen,
   ChevronDown,
   Compass,
+  History,
   Layers,
   Library,
+  PlayCircle,
+  RefreshCw,
   Search,
   Sparkles,
   Star,
+  Trash2,
   X,
 } from 'lucide-react'
 import { getPublicCatalog, type PublicCatalog } from '@/services/lawService'
+import { formatViewedAt, useRecentlyViewed } from '@/hooks/useRecentlyViewed'
+import { startSiteTour } from '@/features/tour/tour'
 
 type ActItem = { label: string; slug: string; kind: 'act' | 'subcategory' }
 
@@ -56,10 +62,12 @@ export function CategoriesPage() {
   const [catalog, setCatalog] = useState<PublicCatalog | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [reloadKey, setReloadKey] = useState(0)
   const [query, setQuery] = useState(searchParams.get('query') || '')
   const [openCard, setOpenCard] = useState<number | null>(null)
   const searchRef = useRef<HTMLInputElement | null>(null)
   const categoryParam = searchParams.get('category') || ''
+  const { items: recentActs, clear: clearRecentActs } = useRecentlyViewed()
 
   useEffect(() => {
     setQuery(searchParams.get('query') || '')
@@ -104,7 +112,7 @@ export function CategoriesPage() {
       }
     })()
     return () => { alive = false }
-  }, [])
+  }, [reloadKey])
 
   const sections: Section[] = useMemo(() => {
     const cats = catalog?.categories || []
@@ -205,7 +213,7 @@ export function CategoriesPage() {
               </p>
             </div>
 
-            <div className="w-full">
+            <div className="w-full" data-tour="catalog-search">
               <label htmlFor="bare-acts-search" className="mb-2 block text-[11px] font-extrabold uppercase tracking-[0.14em] text-[#8A8296]">
                 Search the library
               </label>
@@ -261,7 +269,7 @@ export function CategoriesPage() {
 
       <main className="mx-auto max-w-[1240px] px-4 py-8 md:px-7 lg:py-10">
         {/* Filter row */}
-        <div className="flex flex-col gap-3 border-b border-[#EFEBE1] pb-5 lg:flex-row lg:items-center lg:justify-between">
+        <div data-tour="catalog-filters" className="flex flex-col gap-3 border-b border-[#EFEBE1] pb-5 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex items-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <span className="mr-1 hidden items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#8A8296] sm:flex">
               <Compass className="h-3.5 w-3.5" /> Browse
@@ -313,8 +321,15 @@ export function CategoriesPage() {
         </div>
 
         {error && (
-          <div className="mt-5 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
-            Unable to load the live library ({error}). Showing whatever data is available.
+          <div className="mt-5 flex flex-col gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700 sm:flex-row sm:items-center sm:justify-between">
+            <span>Unable to load the live library ({error}). Showing whatever data is available.</span>
+            <button
+              type="button"
+              onClick={() => setReloadKey((key) => key + 1)}
+              className="inline-flex shrink-0 items-center gap-1.5 self-start rounded-full border border-rose-300 bg-white px-3 py-1.5 text-xs font-bold text-rose-700 transition-colors hover:bg-rose-100 sm:self-auto"
+            >
+              <RefreshCw className="h-3.5 w-3.5" /> Try again
+            </button>
           </div>
         )}
 
@@ -332,27 +347,42 @@ export function CategoriesPage() {
                 <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-[#FFF3CA] text-[#9A7300]">
                   <Search className="h-6 w-6" />
                 </div>
-                <h3 className="mt-4 text-xl font-extrabold tracking-[-0.03em] text-[#171936]">No categories match that search</h3>
+                <h3 className="mt-4 text-xl font-extrabold tracking-[-0.03em] text-[#171936]">
+                  {sections.length === 0 ? 'The library is being prepared' : 'No categories match that search'}
+                </h3>
                 <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-[#6E6878]">
-                  Try a broader term, or clear the filters to see the full library again.
+                  {sections.length === 0
+                    ? 'Published categories and bare acts will appear here automatically once they are added from the Admin Dashboard.'
+                    : 'Try a broader term, or clear the filters to see the full library again.'}
                 </p>
-                <button
-                  type="button"
-                  onClick={clearFilters}
-                  className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#171936] px-5 py-2.5 text-sm font-bold text-white transition-transform hover:-translate-y-0.5"
-                >
-                  Show all categories <ArrowRight className="h-4 w-4" />
-                </button>
+                {sections.length === 0 ? (
+                  <button
+                    type="button"
+                    onClick={() => setReloadKey((key) => key + 1)}
+                    className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#171936] px-5 py-2.5 text-sm font-bold text-white transition-transform hover:-translate-y-0.5"
+                  >
+                    <RefreshCw className="h-4 w-4" /> Check again
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={clearFilters}
+                    className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#171936] px-5 py-2.5 text-sm font-bold text-white transition-transform hover:-translate-y-0.5"
+                  >
+                    Show all categories <ArrowRight className="h-4 w-4" />
+                  </button>
+                )}
               </div>
             ) : (
               <div className="grid gap-5 md:grid-cols-2">
-                {filtered.map((section) => {
+                {filtered.map((section, index) => {
                   const isOpen = openCard === section.id
                   const firstAct = section.acts[0]
                   return (
                     <article
                       key={section.id}
                       data-category-card
+                      data-tour={index === 0 ? 'catalog-card' : undefined}
                       className={[
                         'group relative flex flex-col overflow-hidden rounded-[26px] border bg-white transition-all duration-200',
                         isOpen
@@ -476,7 +506,49 @@ export function CategoriesPage() {
 
           {/* Sidebar */}
           <aside className="space-y-5 xl:sticky xl:top-[96px] xl:h-fit">
-            <div className="rounded-[24px] border border-[#EEE4D9] bg-white p-5 shadow-[0_12px_35px_rgba(87,64,26,0.04)]">
+            {recentActs.length > 0 && (
+              <div className="rounded-[24px] border border-[#EEE4D9] bg-white p-5 shadow-[0_12px_35px_rgba(87,64,26,0.04)]">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <div className="grid h-10 w-10 place-items-center rounded-xl bg-[#F1ECFF] text-[#5F42D9]">
+                      <History className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <div className="text-sm font-extrabold text-[#171936]">Recently viewed</div>
+                      <div className="text-[11px] font-semibold text-[#8A8296]">Pick up where you left off</div>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={clearRecentActs}
+                    className="grid h-8 w-8 place-items-center rounded-full border border-[#EFEBE1] bg-white text-[#A39DB2] transition-colors hover:border-[#F0B7A0] hover:text-[#C25413]"
+                    aria-label="Clear recently viewed acts"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+                <div className="mt-4 space-y-1">
+                  {recentActs.map((item) => (
+                    <button
+                      key={item.slug}
+                      type="button"
+                      onClick={() => goLaw(item.slug)}
+                      className="flex w-full items-start gap-3 rounded-xl px-2 py-2.5 text-left transition-colors hover:bg-[#F8F4FF]"
+                    >
+                      <BookOpen className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#B8B1C2]" />
+                      <span className="min-w-0 flex-1">
+                        <span className="line-clamp-2 block text-[13px] font-semibold leading-5 text-[#2C2938]">{item.title}</span>
+                        <span className="mt-0.5 block text-[10px] font-semibold uppercase tracking-[0.08em] text-[#A39DB2]">
+                          {item.category ? `${item.category} · ` : ''}{formatViewedAt(item.viewedAt)}
+                        </span>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div data-tour="catalog-popular" className="rounded-[24px] border border-[#EEE4D9] bg-white p-5 shadow-[0_12px_35px_rgba(87,64,26,0.04)]">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <div className="grid h-10 w-10 place-items-center rounded-xl bg-[#FFF3CA] text-[#9A7300]">
@@ -520,13 +592,22 @@ export function CategoriesPage() {
               <p className="mt-2 text-xs leading-6 text-[#6E6878]">
                 Open a category, choose an act, then use the chapter list and in-page search to move through the statute.
               </p>
-              <button
-                type="button"
-                onClick={() => popularActs[0] && goLaw(popularActs[0].slug)}
-                className="mt-4 inline-flex items-center gap-1.5 text-xs font-extrabold text-[#5F42D9] transition-colors hover:text-[#4325A8]"
-              >
-                Start with a bare act <ArrowRight className="h-3.5 w-3.5" />
-              </button>
+              <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+                <button
+                  type="button"
+                  onClick={() => popularActs[0] && goLaw(popularActs[0].slug)}
+                  className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#5F42D9] transition-colors hover:text-[#4325A8]"
+                >
+                  Start with a bare act <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => startSiteTour()}
+                  className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#9A7300] transition-colors hover:text-[#7A5A00]"
+                >
+                  <PlayCircle className="h-3.5 w-3.5" /> Take the tour
+                </button>
+              </div>
             </div>
 
             <div className="rounded-[20px] border border-[#EEE4D9] bg-[#FFFDF9] p-4 text-[11px] leading-5 text-[#8A8296]">

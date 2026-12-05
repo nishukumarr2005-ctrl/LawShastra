@@ -22,6 +22,7 @@ export type LawApiItem = {
   pdfUrl: string
   pdfExtractedText: string
   slug?: string
+  views?: number
 }
 
 export type CategoryApiItem = {
@@ -143,6 +144,82 @@ export async function getPublicCms(): Promise<PublicCms> {
 export function invalidatePublicCms() {
   publicCmsPromise = null
   publicCatalogPromise = null
+}
+
+const VISITOR_KEY = 'lexquora_visitor_id'
+const VIEW_GUARD_PREFIX = 'lexquora_view_v1'
+
+function todayKey() {
+  return new Date().toISOString().slice(0, 10)
+}
+
+function getVisitorId(): string {
+  try {
+    const existing = window.localStorage.getItem(VISITOR_KEY)
+    if (existing) return existing
+    const id =
+      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+        ? crypto.randomUUID()
+        : `v-${Date.now()}-${Math.random().toString(36).slice(2)}`
+    window.localStorage.setItem(VISITOR_KEY, id)
+    return id
+  } catch {
+    return 'anon'
+  }
+}
+
+/**
+ * Reserve a per-browser, per-day slot for this item. Returns the storage key so
+ * it can be released if the request fails, or null when it was already counted.
+ */
+function claimViewSlot(kind: 'law' | 'article', slug: string): string | null {
+  const key = `${VIEW_GUARD_PREFIX}:${kind}:${slug}:${todayKey()}`
+  try {
+    if (window.localStorage.getItem(key)) return null
+    window.localStorage.setItem(key, '1')
+    return key
+  } catch {
+    // Storage unavailable (private mode): still allow the view.
+    return key
+  }
+}
+
+function releaseViewSlot(key: string) {
+  try {
+    window.localStorage.removeItem(key)
+  } catch {
+    // ignore
+  }
+}
+
+async function recordView(kind: 'law' | 'article', slug: string): Promise<number | null> {
+  const clean = String(slug || '').trim()
+  if (!clean) return null
+
+  const slot = claimViewSlot(kind, clean)
+  if (!slot) return null
+
+  try {
+    const path = kind === 'law' ? 'laws' : 'articles'
+    const result = await apiRequest<{ views: number }>(
+      `/public/${path}/${encodeURIComponent(clean)}/view`,
+      { method: 'POST', body: { visitorId: getVisitorId() } }
+    )
+    return typeof result?.views === 'number' ? result.views : null
+  } catch {
+    releaseViewSlot(slot)
+    return null
+  }
+}
+
+/** Count one view for a bare act (once per browser per day). */
+export function recordLawView(slug: string) {
+  return recordView('law', slug)
+}
+
+/** Count one view for an article (once per browser per day). */
+export function recordArticleView(slug: string) {
+  return recordView('article', slug)
 }
 
 export async function createLaw(payload: CreateLawPayload): Promise<LawApiItem> {

@@ -29,11 +29,13 @@ export type AggregateArticle = {
 export type ArticleAvgAggregateOutputType = {
   id: number | null
   categoryId: number | null
+  views: number | null
 }
 
 export type ArticleSumAggregateOutputType = {
   id: number | null
   categoryId: number | null
+  views: number | null
 }
 
 export type ArticleMinAggregateOutputType = {
@@ -46,6 +48,7 @@ export type ArticleMinAggregateOutputType = {
   status: string | null
   author: string | null
   tags: string | null
+  views: number | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -60,6 +63,7 @@ export type ArticleMaxAggregateOutputType = {
   status: string | null
   author: string | null
   tags: string | null
+  views: number | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -74,6 +78,7 @@ export type ArticleCountAggregateOutputType = {
   status: number
   author: number
   tags: number
+  views: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -83,11 +88,13 @@ export type ArticleCountAggregateOutputType = {
 export type ArticleAvgAggregateInputType = {
   id?: true
   categoryId?: true
+  views?: true
 }
 
 export type ArticleSumAggregateInputType = {
   id?: true
   categoryId?: true
+  views?: true
 }
 
 export type ArticleMinAggregateInputType = {
@@ -100,6 +107,7 @@ export type ArticleMinAggregateInputType = {
   status?: true
   author?: true
   tags?: true
+  views?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -114,6 +122,7 @@ export type ArticleMaxAggregateInputType = {
   status?: true
   author?: true
   tags?: true
+  views?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -128,6 +137,7 @@ export type ArticleCountAggregateInputType = {
   status?: true
   author?: true
   tags?: true
+  views?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -229,6 +239,7 @@ export type ArticleGroupByOutputType = {
   status: string
   author: string | null
   tags: string
+  views: number
   createdAt: Date
   updatedAt: Date
   _count: ArticleCountAggregateOutputType | null
@@ -266,6 +277,7 @@ export type ArticleWhereInput = {
   status?: Prisma.StringFilter<"Article"> | string
   author?: Prisma.StringNullableFilter<"Article"> | string | null
   tags?: Prisma.StringFilter<"Article"> | string
+  views?: Prisma.IntFilter<"Article"> | number
   createdAt?: Prisma.DateTimeFilter<"Article"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Article"> | Date | string
 }
@@ -280,6 +292,7 @@ export type ArticleOrderByWithRelationInput = {
   status?: Prisma.SortOrder
   author?: Prisma.SortOrderInput | Prisma.SortOrder
   tags?: Prisma.SortOrder
+  views?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -297,6 +310,7 @@ export type ArticleWhereUniqueInput = Prisma.AtLeast<{
   status?: Prisma.StringFilter<"Article"> | string
   author?: Prisma.StringNullableFilter<"Article"> | string | null
   tags?: Prisma.StringFilter<"Article"> | string
+  views?: Prisma.IntFilter<"Article"> | number
   createdAt?: Prisma.DateTimeFilter<"Article"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Article"> | Date | string
 }, "id" | "slug">
@@ -311,6 +325,7 @@ export type ArticleOrderByWithAggregationInput = {
   status?: Prisma.SortOrder
   author?: Prisma.SortOrderInput | Prisma.SortOrder
   tags?: Prisma.SortOrder
+  views?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.ArticleCountOrderByAggregateInput
@@ -333,6 +348,7 @@ export type ArticleScalarWhereWithAggregatesInput = {
   status?: Prisma.StringWithAggregatesFilter<"Article"> | string
   author?: Prisma.StringNullableWithAggregatesFilter<"Article"> | string | null
   tags?: Prisma.StringWithAggregatesFilter<"Article"> | string
+  views?: Prisma.IntWithAggregatesFilter<"Article"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Article"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Article"> | Date | string
 }
@@ -346,6 +362,7 @@ export type ArticleCreateInput = {
   status?: string
   author?: string | null
   tags?: string
+  views?: number
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -360,6 +377,7 @@ export type ArticleUncheckedCreateInput = {
   status?: string
   author?: string | null
   tags?: string
+  views?: number
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -373,6 +391,7 @@ export type ArticleUpdateInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   author?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tags?: Prisma.StringFieldUpdateOperationsInput | string
+  views?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -387,6 +406,7 @@ export type ArticleUncheckedUpdateInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   author?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tags?: Prisma.StringFieldUpdateOperationsInput | string
+  views?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -401,6 +421,7 @@ export type ArticleCreateManyInput = {
   status?: string
   author?: string | null
   tags?: string
+  views?: number
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -414,6 +435,7 @@ export type ArticleUpdateManyMutationInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   author?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tags?: Prisma.StringFieldUpdateOperationsInput | string
+  views?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -428,6 +450,7 @@ export type ArticleUncheckedUpdateManyInput = {
   status?: Prisma.StringFieldUpdateOperationsInput | string
   author?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   tags?: Prisma.StringFieldUpdateOperationsInput | string
+  views?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -442,6 +465,7 @@ export type ArticleCountOrderByAggregateInput = {
   status?: Prisma.SortOrder
   author?: Prisma.SortOrder
   tags?: Prisma.SortOrder
+  views?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -449,6 +473,7 @@ export type ArticleCountOrderByAggregateInput = {
 export type ArticleAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
+  views?: Prisma.SortOrder
 }
 
 export type ArticleMaxOrderByAggregateInput = {
@@ -461,6 +486,7 @@ export type ArticleMaxOrderByAggregateInput = {
   status?: Prisma.SortOrder
   author?: Prisma.SortOrder
   tags?: Prisma.SortOrder
+  views?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -475,6 +501,7 @@ export type ArticleMinOrderByAggregateInput = {
   status?: Prisma.SortOrder
   author?: Prisma.SortOrder
   tags?: Prisma.SortOrder
+  views?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -482,6 +509,7 @@ export type ArticleMinOrderByAggregateInput = {
 export type ArticleSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
+  views?: Prisma.SortOrder
 }
 
 
@@ -496,6 +524,7 @@ export type ArticleSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   status?: boolean
   author?: boolean
   tags?: boolean
+  views?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["article"]>
@@ -510,6 +539,7 @@ export type ArticleSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   status?: boolean
   author?: boolean
   tags?: boolean
+  views?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["article"]>
@@ -524,6 +554,7 @@ export type ArticleSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   status?: boolean
   author?: boolean
   tags?: boolean
+  views?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["article"]>
@@ -538,11 +569,12 @@ export type ArticleSelectScalar = {
   status?: boolean
   author?: boolean
   tags?: boolean
+  views?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ArticleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "slug" | "categoryId" | "excerpt" | "content" | "status" | "author" | "tags" | "createdAt" | "updatedAt", ExtArgs["result"]["article"]>
+export type ArticleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "slug" | "categoryId" | "excerpt" | "content" | "status" | "author" | "tags" | "views" | "createdAt" | "updatedAt", ExtArgs["result"]["article"]>
 
 export type $ArticlePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Article"
@@ -557,6 +589,7 @@ export type $ArticlePayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     status: string
     author: string | null
     tags: string
+    views: number
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["article"]>
@@ -991,6 +1024,7 @@ export interface ArticleFieldRefs {
   readonly status: Prisma.FieldRef<"Article", 'String'>
   readonly author: Prisma.FieldRef<"Article", 'String'>
   readonly tags: Prisma.FieldRef<"Article", 'String'>
+  readonly views: Prisma.FieldRef<"Article", 'Int'>
   readonly createdAt: Prisma.FieldRef<"Article", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Article", 'DateTime'>
 }

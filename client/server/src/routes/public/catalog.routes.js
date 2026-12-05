@@ -5,6 +5,8 @@ import {
   getPublicPageBySlug,
   getPublicArticles,
   getPublicArticleBySlug,
+  recordLawView,
+  recordArticleView,
 } from '../../controllers/public/catalog.controller.js'
 
 const router = Router()
@@ -14,5 +16,7 @@ router.get('/cms', getPublicCms)
 router.get('/pages/:slug', getPublicPageBySlug)
 router.get('/articles', getPublicArticles)
 router.get('/articles/:slug', getPublicArticleBySlug)
+router.post('/articles/:slug/view', recordArticleView)
+router.post('/laws/:slug/view', recordLawView)
 
 export default router

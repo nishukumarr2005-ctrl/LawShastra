@@ -19,6 +19,9 @@ export const ArticlesPage: React.FC = () => {
   const rows = filtered.map((a) => [
     <div key="t"><div className="font-semibold text-slate-900 dark:text-slate-100">{a.title}</div><div className="text-xs text-slate-400">/{a.slug}</div></div>,
     a.status === 'Published' ? <Pill tone="green">Published</Pill> : a.status === 'Review' ? <Pill tone="amber">Review</Pill> : <Pill>Draft</Pill>,
+    <span key="v" className="font-semibold tabular-nums text-slate-700 dark:text-slate-300">
+      {(Number(a.views) || 0).toLocaleString()}
+    </span>,
     categories.find((c) => c.id === a.categoryId)?.name || '—',
     a.author,
     <div key="act" className="flex gap-1">
@@ -38,7 +41,7 @@ export const ArticlesPage: React.FC = () => {
     <PageShell title="Articles / Posts" subtitle="Create and manage editorial content and blog posts." icon={<FileText className="h-5 w-5 text-amber-500" />} actions={<Button onClick={() => { setEditing(empty()); setTagText(''); setOpen(true) }}><Plus className="h-4 w-4 mr-2" />New Article</Button>}>
       <SectionCard title="All Articles" description={`${filtered.length} of ${articles.length} articles`}>
         <Toolbar left={<TextInput placeholder="Search articles..." value={q} onChange={(e) => setQ(e.target.value)} className="max-w-sm" />} />
-        <div className="mt-4"><SimpleTable headers={['Title', 'Status', 'Category', 'Author', 'Actions']} rows={rows} /></div>
+        <div className="mt-4"><SimpleTable headers={['Title', 'Status', 'Views', 'Category', 'Author', 'Actions']} rows={rows} /></div>
       </SectionCard>
 
       <Dialog isOpen={open} onClose={() => setOpen(false)} title={editing?.id ? 'Edit Article' : 'New Article'} maxWidth="2xl"

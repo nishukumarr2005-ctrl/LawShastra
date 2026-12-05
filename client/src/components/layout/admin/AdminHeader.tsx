@@ -11,11 +11,13 @@ import {
   User,
   Settings,
   RefreshCw,
+  PlayCircle,
 } from 'lucide-react'
 import { DropdownMenu } from '@/components/ui/DropdownMenu'
 import { cn } from '@/utils/cn'
 import { adminActions, useAdminStore } from '@/features/admin/shared/adminStore'
 import { useAuth } from '@/features/admin/auth/AuthContext'
+import { startSiteTour } from '@/features/tour/tour'
 
 export interface AdminHeaderProps {
   onMenuClick?: () => void
@@ -119,13 +121,14 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
         <button
           type="button"
           onClick={onMenuClick}
+          data-tour="admin-menu"
           aria-label="Open sidebar"
           className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 dark:border-slate-800 dark:text-slate-300 md:hidden"
         >
           <Menu className="h-5 w-5" />
         </button>
 
-        <div className="relative w-full max-w-md">
+        <div className="relative w-full max-w-md" data-tour="admin-search">
           <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <input
             type="search"
@@ -136,7 +139,20 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
       </div>
 
       {/* Right Actions */}
-      <div className="flex items-center gap-2 sm:gap-3">
+      <div data-tour="admin-actions" className="flex items-center gap-2 sm:gap-3">
+        {/* Guided tour replay */}
+        <button
+          type="button"
+          onClick={() => startSiteTour()}
+          data-tour="admin-help"
+          title="Replay the admin tour"
+          aria-label="Replay the admin tour"
+          className="hidden h-9 items-center justify-center gap-1.5 rounded-xl border border-slate-200 px-3 text-xs font-bold text-slate-600 transition-colors hover:bg-slate-100 dark:border-slate-800 dark:text-slate-300 dark:hover:bg-slate-800 sm:flex"
+        >
+          <PlayCircle className="h-4 w-4 text-amber-500" />
+          Tour
+        </button>
+
         {/* Sync status / refresh */}
         <button
           type="button"
