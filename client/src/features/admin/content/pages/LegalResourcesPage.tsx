@@ -1,5 +1,20 @@
-﻿import React, { useMemo, useRef, useState } from 'react'
-import { BookOpen, Plus, Trash2, ChevronDown, ChevronUp, FileUp, Loader2, CheckCircle2, AlertTriangle } from 'lucide-react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
+import {
+  BookOpen,
+  Plus,
+  Trash2,
+  ChevronDown,
+  ChevronUp,
+  FileUp,
+  Loader2,
+  CheckCircle2,
+  AlertTriangle,
+  GripVertical,
+  ArrowUp,
+  ArrowDown,
+  ChevronsUpDown,
+  RotateCcw,
+} from 'lucide-react'
 import { adminActions, useAdminStore, type AdminLegalResource, type AdminLawChapter } from '@/features/admin/shared/adminStore'
 import { PageShell, SectionCard, Toolbar, TextInput, SelectInput, SimpleTable, Pill, ActionButton, Field, TextArea } from '@/features/admin/shared/AdminPrimitives'
 import { Dialog } from '@/components/ui/Dialog'
@@ -8,9 +23,45 @@ import { RichTextEditor } from '@/components/ui/RichTextEditor'
 import { extractPdf, type PdfExtractionResult } from '@/utils/pdfExtraction'
 import { cn } from '@/utils/cn'
 
-const emptyChapter = (): AdminLawChapter => ({ title: '', content: '' })
+type ChapterDraft = AdminLawChapter & {
+  _uid: string
+  _isNew?: boolean
+  _batchId?: string
+}
 
-const empty = (): Partial<AdminLegalResource> => ({
+type ResourceDraft = Omit<Partial<AdminLegalResource>, 'chapters'> & {
+  chapters?: ChapterDraft[]
+}
+
+type DropTarget = {
+  uid: string
+  position: 'before' | 'after'
+}
+
+type ImportBatchUndo = {
+  batchId: string
+  previousExtractedText: string
+  addedCount: number
+}
+
+let chapterUidSeq = 0
+const nextChapterUid = () => `ch-${++chapterUidSeq}-${Date.now().toString(36)}`
+
+const toChapterDraft = (
+  ch: Partial<AdminLawChapter>,
+  options?: { isNew?: boolean; batchId?: string },
+): ChapterDraft => ({
+  ...ch,
+  title: ch.title || '',
+  content: ch.content || '',
+  _uid: nextChapterUid(),
+  ...(options?.isNew ? { _isNew: true } : {}),
+  ...(options?.batchId ? { _batchId: options.batchId } : {}),
+})
+
+const emptyChapter = (): ChapterDraft => toChapterDraft({ title: '', content: '' })
+
+const empty = (): ResourceDraft => ({
   title: '',
   shortTitle: '',
   slug: '',
@@ -48,15 +99,35 @@ export const LegalResourcesPage: React.FC = () => {
   const resources = useAdminStore((s) => s.legalResources)
   const [q, setQ] = useState('')
   const [open, setOpen] = useState(false)
-  const [editing, setEditing] = useState<Partial<AdminLegalResource> | null>(null)
-  const [expanded, setExpanded] = useState<Record<number, boolean>>({ 0: true })
+  const [editing, setEditing] = useState<ResourceDraft | null>(null)
+  const editingRef = useRef<ResourceDraft | null>(null)
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({})
+
+  useEffect(() => {
+    editingRef.current = editing
+  }, [editing])
 
   const [pdfBusy, setPdfBusy] = useState(false)
+  const [pdfDragOver, setPdfDragOver] = useState(false)
   const [pdfProgress, setPdfProgress] = useState<{ file: number; files: number; page: number; total: number } | null>(null)
   const [pdfNotice, setPdfNotice] = useState<PdfNotice | null>(null)
   const [pdfResult, setPdfResult] = useState<PdfExtractionResult | null>(null)
   const [pdfFileNames, setPdfFileNames] = useState<string[]>([])
+  const [lastImport, setLastImport] = useState<ImportBatchUndo | null>(null)
   const pdfInputRef = useRef<HTMLInputElement>(null)
+
+  const [draggedUid, setDraggedUid] = useState<string | null>(null)
+  const [dropTarget, setDropTarget] = useState<DropTarget | null>(null)
+  const [recentlyMovedUid, setRecentlyMovedUid] = useState<string | null>(null)
+  const rowRefs = useRef<Record<string, HTMLDivElement | null>>({})
+  const moveHighlightTimerRef = useRef<number | null>(null)
+
+  useEffect(
+    () => () => {
+      if (moveHighlightTimerRef.current) window.clearTimeout(moveHighlightTimerRef.current)
+    },
+    [],
+  )
 
   const filtered = useMemo(
     () => resources.filter((r) => `${r.title} ${r.category} ${r.jurisdiction} ${r.slug || ''}`.toLowerCase().includes(q.toLowerCase())),
@@ -65,21 +136,33 @@ export const LegalResourcesPage: React.FC = () => {
 
   const resetPdfState = () => {
     setPdfBusy(false)
+    setPdfDragOver(false)
     setPdfProgress(null)
     setPdfNotice(null)
     setPdfResult(null)
     setPdfFileNames([])
+    setLastImport(null)
+    setDraggedUid(null)
+    setDropTarget(null)
+    setRecentlyMovedUid(null)
   }
 
-  const openCreate = () => { resetPdfState(); setEditing(empty()); setExpanded({ 0: true }); setOpen(true) }
+  const openCreate = () => {
+    resetPdfState()
+    setEditing(empty())
+    setExpanded({})
+    setOpen(true)
+  }
+
   const openEdit = (r: AdminLegalResource) => {
     resetPdfState()
+    const draftChapters = Array.isArray(r.chapters) ? r.chapters.map((c) => toChapterDraft(c)) : []
     setEditing({
       ...r,
       subcategories: Array.isArray(r.subcategories) ? [...r.subcategories] : [],
-      chapters: Array.isArray(r.chapters) ? r.chapters.map((c) => ({ ...c })) : [],
+      chapters: draftChapters,
     })
-    setExpanded({ 0: true })
+    setExpanded({})
     setOpen(true)
   }
 
@@ -89,38 +172,160 @@ export const LegalResourcesPage: React.FC = () => {
     resetPdfState()
   }
 
-  const setField = <K extends keyof AdminLegalResource>(key: K, value: AdminLegalResource[K]) => {
+  const setField = <K extends keyof ResourceDraft>(key: K, value: ResourceDraft[K]) => {
     setEditing((prev) => (prev ? { ...prev, [key]: value } : prev))
   }
 
   const chapters = editing?.chapters || []
-  const setChapters = (next: AdminLawChapter[]) => setField('chapters', next)
+  const setChapters = (next: ChapterDraft[]) => setField('chapters', next)
 
   const addChapter = () => {
-    const next = [...chapters, emptyChapter()]
-    setChapters(next)
-    setExpanded((e) => ({ ...e, [next.length - 1]: true }))
+    const newCh = emptyChapter()
+    setChapters([...chapters, newCh])
+    setExpanded((e) => ({ ...e, [newCh._uid]: true }))
   }
   const removeChapter = (i: number) => setChapters(chapters.filter((_, idx) => idx !== i))
   const updateChapter = (i: number, patch: Partial<AdminLawChapter>) =>
     setChapters(chapters.map((c, idx) => (idx === i ? { ...c, ...patch } : c)))
 
-  const applyPdfChapters = (mode: 'replace' | 'append') => {
-    if (!pdfResult) return
-    const incoming = pdfResult.chapters
-      .filter((c) => c.content.trim())
-      .map((c) => ({ title: c.title, content: c.content }))
-    if (!incoming.length) return
+  const markRecentlyMoved = (uid: string) => {
+    setRecentlyMovedUid(uid)
+    if (moveHighlightTimerRef.current) window.clearTimeout(moveHighlightTimerRef.current)
+    moveHighlightTimerRef.current = window.setTimeout(() => {
+      setRecentlyMovedUid((curr) => (curr === uid ? null : curr))
+    }, 1200)
+  }
+
+  const reorderChapters = (fromIndex: number, toIndex: number) => {
+    if (fromIndex === toIndex || fromIndex < 0 || toIndex < 0) return
+    const current = editingRef.current?.chapters || []
+    if (fromIndex >= current.length || toIndex >= current.length) return
+    const movedUid = current[fromIndex]?._uid
+    setEditing((prev) => {
+      if (!prev?.chapters) return prev
+      if (fromIndex >= prev.chapters.length || toIndex >= prev.chapters.length) return prev
+      const next = [...prev.chapters]
+      const [moved] = next.splice(fromIndex, 1)
+      next.splice(toIndex, 0, moved)
+      return { ...prev, chapters: next }
+    })
+    if (movedUid) markRecentlyMoved(movedUid)
+  }
+
+  const handleDragStart = (e: React.DragEvent, uid: string) => {
+    setDraggedUid(uid)
+    setDropTarget(null)
+    if (e.dataTransfer) {
+      e.dataTransfer.effectAllowed = 'move'
+      e.dataTransfer.setData('text/plain', uid)
+      const rowEl = rowRefs.current[uid]
+      if (rowEl && typeof e.dataTransfer.setDragImage === 'function') {
+        e.dataTransfer.setDragImage(rowEl, 24, 20)
+      }
+    }
+  }
+
+  const handleDragEnd = () => {
+    setDraggedUid(null)
+    setDropTarget(null)
+  }
+
+  const handleChapterDragOver = (e: React.DragEvent<HTMLDivElement>, targetUid: string, targetIndex: number) => {
+    if (!draggedUid) return
+    e.preventDefault()
+    if (e.dataTransfer) e.dataTransfer.dropEffect = 'move'
+    if (draggedUid === targetUid) {
+      if (dropTarget !== null) setDropTarget(null)
+      return
+    }
+    const rect = e.currentTarget.getBoundingClientRect()
+    const fromIndex = chapters.findIndex((c) => c._uid === draggedUid)
+    const position: 'before' | 'after' =
+      rect.height > 0
+        ? e.clientY < rect.top + rect.height / 2
+          ? 'before'
+          : 'after'
+        : fromIndex > targetIndex
+          ? 'before'
+          : 'after'
+    setDropTarget((prev) =>
+      prev && prev.uid === targetUid && prev.position === position ? prev : { uid: targetUid, position },
+    )
+  }
+
+  const handleChapterDragLeave = (e: React.DragEvent<HTMLDivElement>, targetUid: string) => {
+    if (!draggedUid) return
+    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+      setDropTarget((prev) => (prev?.uid === targetUid ? null : prev))
+    }
+  }
+
+  const handleChapterDrop = (e: React.DragEvent<HTMLDivElement>, targetUid: string, targetIndex: number) => {
+    if (!draggedUid) return
+    e.preventDefault()
+    e.stopPropagation()
+    const fromIndex = chapters.findIndex((c) => c._uid === draggedUid)
+    const rect = e.currentTarget.getBoundingClientRect()
+    const fallbackPosition: 'before' | 'after' =
+      rect.height > 0
+        ? e.clientY < rect.top + rect.height / 2
+          ? 'before'
+          : 'after'
+        : fromIndex > targetIndex
+          ? 'before'
+          : 'after'
+    const position = dropTarget && dropTarget.uid === targetUid ? dropTarget.position : fallbackPosition
+
+    setDraggedUid(null)
+    setDropTarget(null)
+
+    if (fromIndex < 0 || fromIndex === targetIndex) return
+    let insertIndex = position === 'before' ? targetIndex : targetIndex + 1
+    if (fromIndex < insertIndex) insertIndex -= 1
+    reorderChapters(fromIndex, insertIndex)
+  }
+
+  const handleHandleKeyDown = (e: React.KeyboardEvent, index: number) => {
+    if (e.key === 'ArrowUp' && index > 0) {
+      e.preventDefault()
+      reorderChapters(index, index - 1)
+    } else if (e.key === 'ArrowDown' && index < chapters.length - 1) {
+      e.preventDefault()
+      reorderChapters(index, index + 1)
+    }
+  }
+
+  const allCollapsed = chapters.length > 0 && chapters.every((ch) => expanded[ch._uid] === false)
+  const toggleCollapseAll = () => {
+    if (allCollapsed) {
+      setExpanded({})
+    } else {
+      const next: Record<string, boolean> = {}
+      chapters.forEach((ch) => {
+        next[ch._uid] = false
+      })
+      setExpanded(next)
+    }
+  }
+
+  const undoLastImport = () => {
+    if (!lastImport) return
+    const { batchId, previousExtractedText } = lastImport
     setEditing((prev) => {
       if (!prev) return prev
-      const existing = mode === 'append' ? prev.chapters || [] : []
-      return { ...prev, chapters: [...existing, ...incoming] }
+      return {
+        ...prev,
+        pdfExtractedText: previousExtractedText,
+        chapters: (prev.chapters || []).filter((ch) => ch._batchId !== batchId),
+      }
     })
-    if (mode === 'append') {
-      setExpanded((e) => ({ ...e, [chapters.length]: true }))
-    } else {
-      setExpanded({ 0: true })
-    }
+    setLastImport(null)
+    setPdfResult(null)
+    setPdfFileNames([])
+    setPdfNotice({
+      tone: 'warning',
+      text: 'Last PDF import was undone. Existing chapters were kept untouched.',
+    })
   }
 
   const handlePdfFiles = async (selected: File[]) => {
@@ -212,30 +417,40 @@ export const LegalResourcesPage: React.FC = () => {
 
     const firstFileTitle = accepted[0].name.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim()
     const detectedTitle = combined.title && !/\.(html?|docx?|pdf)$/i.test(combined.title) ? combined.title : ''
+    const batchId = `batch-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
+    const existingCount = (editingRef.current?.chapters || []).length
+    const previousExtractedText = editingRef.current?.pdfExtractedText || ''
+    const incomingDrafts = combinedChapters.map((chapter) =>
+      toChapterDraft({ title: chapter.title, content: chapter.content }, { isNew: true, batchId }),
+    )
 
     setEditing((prev) => {
       if (!prev) return prev
+      const existingChapters = prev.chapters || []
+      const existingText = (prev.pdfExtractedText || '').trim()
       return {
         ...prev,
         title: (prev.title || '').trim() ? prev.title : detectedTitle || firstFileTitle,
-        pdfExtractedText: combinedText,
-        chapters: combinedChapters.length
-          ? combinedChapters.map((chapter) => ({ title: chapter.title, content: chapter.content }))
-          : prev.chapters,
+        pdfExtractedText: existingText ? `${existingText}\n\n${combinedText}` : combinedText,
+        chapters: incomingDrafts.length ? [...existingChapters, ...incomingDrafts] : existingChapters,
       }
     })
-    setExpanded({ 0: true })
+    if (incomingDrafts.length) {
+      setLastImport({ batchId, previousExtractedText, addedCount: incomingDrafts.length })
+    }
     setPdfBusy(false)
     setPdfProgress(null)
 
     const pdfCount = succeeded.length
     const chapterCount = combinedChapters.length
     const parts = [
-      `${pdfCount} PDF${pdfCount === 1 ? '' : 's'} imported (${combined.pageCount} page${combined.pageCount === 1 ? '' : 's'}) into ${chapterCount} chapter${chapterCount === 1 ? '' : 's'}.`,
+      existingCount > 0
+        ? `${pdfCount} PDF${pdfCount === 1 ? '' : 's'} imported (${combined.pageCount} page${combined.pageCount === 1 ? '' : 's'}): ${chapterCount} chapter${chapterCount === 1 ? '' : 's'} added after ${existingCount} existing chapter${existingCount === 1 ? '' : 's'}.`
+        : `${pdfCount} PDF${pdfCount === 1 ? '' : 's'} imported (${combined.pageCount} page${combined.pageCount === 1 ? '' : 's'}) into ${chapterCount} chapter${chapterCount === 1 ? '' : 's'}.`,
     ]
     if (emptyTextCount) parts.push(`${emptyTextCount} had no selectable text.`)
     if (failures.length) parts.push(`Skipped: ${failures.join('; ')}.`)
-    parts.push('Review the formatted content below, then save.')
+    parts.push('Drag chapters below to adjust their position, then save.')
 
     setPdfNotice({
       tone: failures.length || emptyTextCount ? 'warning' : 'success',
@@ -245,7 +460,11 @@ export const LegalResourcesPage: React.FC = () => {
 
   const save = async () => {
     if (!editing) return
-    await adminActions.saveLegalResource(editing)
+    const cleanedChapters: AdminLawChapter[] = (editing.chapters || []).map(({ _uid, _isNew, _batchId, ...rest }) => rest)
+    await adminActions.saveLegalResource({
+      ...editing,
+      chapters: cleanedChapters,
+    })
     closeDialog()
   }
 
@@ -255,7 +474,7 @@ export const LegalResourcesPage: React.FC = () => {
       <div className="text-xs text-slate-400">{r.slug || 'no-slug'} · {r.jurisdiction} · {Array.isArray(r.chapters) ? r.chapters.length : 0} chapters</div>
     </div>,
     r.category,
-    r.status === 'Published' ? <Pill tone="green">Published</Pill> : r.status === 'Review' ? <Pill tone="amber">Review</Pill> : <Pill>Draft</Pill>,
+    r.status === 'Published' ? <Pill key="s" tone="green">Published</Pill> : r.status === 'Review' ? <Pill key="s" tone="amber">Review</Pill> : <Pill key="s">Draft</Pill>,
     <span key="v" className="font-semibold tabular-nums text-slate-700 dark:text-slate-300">
       {(Number(r.views) || 0).toLocaleString()}
     </span>,
@@ -286,7 +505,34 @@ export const LegalResourcesPage: React.FC = () => {
       >
         {editing && (
           <div className="space-y-6">
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
+            <div
+              onDragOver={(e) => {
+                if (!draggedUid && e.dataTransfer?.types?.includes('Files')) {
+                  e.preventDefault()
+                  setPdfDragOver(true)
+                }
+              }}
+              onDragLeave={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                  setPdfDragOver(false)
+                }
+              }}
+              onDrop={(e) => {
+                setPdfDragOver(false)
+                if (draggedUid) return
+                const files = Array.from(e.dataTransfer?.files || [])
+                if (files.length) {
+                  e.preventDefault()
+                  void handlePdfFiles(files)
+                }
+              }}
+              className={cn(
+                'rounded-xl border p-4 transition-colors',
+                pdfDragOver
+                  ? 'border-amber-400 bg-amber-50/70 ring-2 ring-amber-200'
+                  : 'border-slate-200 bg-slate-50',
+              )}
+            >
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 text-sm font-semibold text-slate-800">
@@ -294,7 +540,9 @@ export const LegalResourcesPage: React.FC = () => {
                     Import from PDF
                   </div>
                   <p className="mt-1 text-xs leading-5 text-slate-500">
-                    Upload one or more bare act PDFs. LexQuora reads each document, detects headings and chapters, and combines them in selection order into the chapter editors below with formatted content (headings, bold/italic, alignment, lists and paragraph spacing). Importing replaces the current chapters; nothing is saved until you press Save.
+                    {chapters.length > 0 || editing.id
+                      ? 'Upload or drop bare act PDFs to add new chapters to this legal resource without removing existing chapters. Drag chapters below to change their order; nothing is saved until you press Save.'
+                      : 'Upload or drop one or more bare act PDFs. LexQuora reads each document, detects headings and chapters, and adds them in selection order into the chapter editors below with formatted content. Nothing is saved until you press Save.'}
                   </p>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
@@ -312,7 +560,7 @@ export const LegalResourcesPage: React.FC = () => {
                   />
                   <Button variant="ghost" onClick={() => pdfInputRef.current?.click()} disabled={pdfBusy}>
                     {pdfBusy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <FileUp className="mr-2 h-4 w-4" />}
-                    {pdfBusy ? 'Reading PDFs…' : 'Upload PDFs'}
+                    {pdfBusy ? 'Reading PDFs…' : chapters.length > 0 ? 'Add Chapters from PDF' : 'Upload PDFs'}
                   </Button>
                 </div>
               </div>
@@ -359,13 +607,16 @@ export const LegalResourcesPage: React.FC = () => {
                   <span>{pdfResult.stats.headings} headings</span>
                   <span>{pdfResult.stats.paragraphs} paragraphs</span>
                   <span>{pdfResult.stats.characters.toLocaleString()} characters</span>
-                  <button
-                    type="button"
-                    className="font-semibold text-amber-700 hover:underline"
-                    onClick={() => applyPdfChapters('append')}
-                  >
-                    Append extracted chapters instead
-                  </button>
+                  {lastImport && (
+                    <button
+                      type="button"
+                      className="inline-flex items-center gap-1 font-semibold text-amber-700 hover:underline"
+                      onClick={undoLastImport}
+                    >
+                      <RotateCcw className="h-3 w-3" />
+                      Undo last import ({lastImport.addedCount} added)
+                    </button>
+                  )}
                 </div>
               )}
             </div>
@@ -387,33 +638,148 @@ export const LegalResourcesPage: React.FC = () => {
               <Field label="PDF URL" hint="Public link to the original PDF. Uploading above extracts content but does not host the file." className="sm:col-span-2"><TextInput value={editing.pdfUrl || ''} onChange={(e) => setField('pdfUrl', e.target.value)} placeholder="https://...bare-act.pdf" /></Field>
             </div>
 
-            <div className="rounded-xl border border-slate-200">
-              <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-4 py-3">
+            <div className="rounded-xl border border-slate-200 overflow-hidden">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-4 py-3">
                 <div>
-                  <div className="text-sm font-semibold text-slate-800">Chapters / Content</div>
-                  <div className="text-xs text-slate-500">Add chapters in order. Each chapter title and content is shown on the public “Bare Act Search” view.</div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-semibold text-slate-800">Chapters / Content</span>
+                    <span className="rounded-full bg-slate-200/80 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-slate-700">
+                      {chapters.length} {chapters.length === 1 ? 'chapter' : 'chapters'}
+                    </span>
+                  </div>
+                  <div className="text-xs text-slate-500">
+                    Drag chapters by the grip handle (or use the up/down arrows) to set their exact display order on the public “Bare Act Search” view.
+                  </div>
                 </div>
-                <Button variant="ghost" onClick={addChapter}><Plus className="mr-1 h-4 w-4" />Add Chapter</Button>
+                <div className="flex items-center gap-2">
+                  {chapters.length > 1 && (
+                    <Button variant="ghost" onClick={toggleCollapseAll}>
+                      <ChevronsUpDown className="mr-1.5 h-4 w-4" />
+                      {allCollapsed ? 'Expand All' : 'Collapse All'}
+                    </Button>
+                  )}
+                  <Button variant="ghost" onClick={addChapter}><Plus className="mr-1 h-4 w-4" />Add Chapter</Button>
+                </div>
               </div>
 
               {chapters.length === 0 ? (
                 <div className="p-6 text-center text-sm text-slate-500">No chapters yet. Click “Add Chapter” to create chapter-wise content, or import a PDF above.</div>
               ) : (
-                <div className="divide-y divide-slate-200">
+                <div className="divide-y divide-slate-200" data-testid="chapters-list">
                   {chapters.map((ch, i) => {
-                    const isOpen = expanded[i] !== false
+                    const isOpen = expanded[ch._uid] !== false
+                    const isDragging = draggedUid === ch._uid
+                    const isDropBefore = dropTarget?.uid === ch._uid && dropTarget.position === 'before'
+                    const isDropAfter = dropTarget?.uid === ch._uid && dropTarget.position === 'after'
+                    const isRecentlyMoved = recentlyMovedUid === ch._uid
+
                     return (
-                      <div key={i} className="bg-white">
-                        <div className="flex items-center gap-2 px-4 py-2">
-                          <button type="button" className="flex flex-1 items-center gap-2 text-left" onClick={() => setExpanded((e) => ({ ...e, [i]: !isOpen }))}>
-                            {isOpen ? <ChevronUp className="h-4 w-4 text-slate-400" /> : <ChevronDown className="h-4 w-4 text-slate-400" />}
-                            <span className="rounded bg-slate-100 px-2 py-0.5 text-xs font-bold text-slate-600">Ch. {i + 1}</span>
-                            <span className="truncate text-sm font-medium text-slate-800">{ch.title || 'Untitled chapter'}</span>
+                      <div
+                        key={ch._uid}
+                        ref={(el) => {
+                          rowRefs.current[ch._uid] = el
+                        }}
+                        data-testid={`chapter-item-${i}`}
+                        onDragOver={(e) => handleChapterDragOver(e, ch._uid, i)}
+                        onDragLeave={(e) => handleChapterDragLeave(e, ch._uid)}
+                        onDrop={(e) => handleChapterDrop(e, ch._uid, i)}
+                        className={cn(
+                          'relative bg-white transition-colors duration-300',
+                          isDragging && 'opacity-45 bg-amber-50/40 ring-1 ring-inset ring-amber-300',
+                          !isDragging && isRecentlyMoved && 'bg-amber-50/60 ring-1 ring-inset ring-amber-400/70',
+                        )}
+                      >
+                        {isDropBefore && (
+                          <div
+                            aria-hidden="true"
+                            className="pointer-events-none absolute -top-[1px] left-0 right-0 z-20 flex items-center"
+                          >
+                            <span className="ml-2 h-2.5 w-2.5 rounded-full bg-amber-500 ring-2 ring-white" />
+                            <div className="h-0.5 flex-1 bg-amber-500 shadow-[0_0_6px_rgba(245,158,11,0.55)]" />
+                          </div>
+                        )}
+                        {isDropAfter && (
+                          <div
+                            aria-hidden="true"
+                            className="pointer-events-none absolute -bottom-[1px] left-0 right-0 z-20 flex items-center"
+                          >
+                            <span className="ml-2 h-2.5 w-2.5 rounded-full bg-amber-500 ring-2 ring-white" />
+                            <div className="h-0.5 flex-1 bg-amber-500 shadow-[0_0_6px_rgba(245,158,11,0.55)]" />
+                          </div>
+                        )}
+
+                        <div className="flex items-center gap-1.5 px-3 py-2.5 sm:px-4">
+                          <div
+                            draggable
+                            onDragStart={(e) => handleDragStart(e, ch._uid)}
+                            onDragEnd={handleDragEnd}
+                            onKeyDown={(e) => handleHandleKeyDown(e, i)}
+                            tabIndex={0}
+                            role="button"
+                            data-testid={`chapter-drag-handle-${i}`}
+                            aria-label={`Reorder Chapter ${i + 1}: ${ch.title || 'Untitled chapter'}`}
+                            title="Drag to reorder chapter (or focus and use Up/Down arrow keys)"
+                            className="flex h-8 w-7 shrink-0 cursor-grab items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 focus:outline-none focus:ring-2 focus:ring-amber-400 active:cursor-grabbing"
+                          >
+                            <GripVertical className="h-4 w-4" />
+                          </div>
+
+                          <button
+                            type="button"
+                            className="flex min-w-0 flex-1 items-center gap-2 text-left"
+                            onClick={() => setExpanded((e) => ({ ...e, [ch._uid]: !isOpen }))}
+                          >
+                            {isOpen ? (
+                              <ChevronUp className="h-4 w-4 shrink-0 text-slate-400" />
+                            ) : (
+                              <ChevronDown className="h-4 w-4 shrink-0 text-slate-400" />
+                            )}
+                            <span className="shrink-0 rounded bg-slate-100 px-2 py-0.5 text-xs font-bold tabular-nums text-slate-600">
+                              Ch. {i + 1}
+                            </span>
+                            <span className="truncate text-sm font-medium text-slate-800">
+                              {ch.title || 'Untitled chapter'}
+                            </span>
+                            {ch._isNew && (
+                              <span className="shrink-0 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-800">
+                                New
+                              </span>
+                            )}
                           </button>
-                          <button type="button" className="rounded p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600" onClick={() => removeChapter(i)} title="Remove chapter">
-                            <Trash2 className="h-4 w-4" />
-                          </button>
+
+                          <div className="flex shrink-0 items-center gap-0.5">
+                            <button
+                              type="button"
+                              disabled={i === 0}
+                              onClick={() => reorderChapters(i, i - 1)}
+                              title="Move chapter up"
+                              aria-label={`Move Chapter ${i + 1} up`}
+                              className="rounded p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent"
+                            >
+                              <ArrowUp className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              disabled={i === chapters.length - 1}
+                              onClick={() => reorderChapters(i, i + 1)}
+                              title="Move chapter down"
+                              aria-label={`Move Chapter ${i + 1} down`}
+                              className="rounded p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-700 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent"
+                            >
+                              <ArrowDown className="h-3.5 w-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              className="rounded p-1.5 text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600"
+                              onClick={() => removeChapter(i)}
+                              title="Remove chapter"
+                              aria-label={`Remove Chapter ${i + 1}`}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </button>
+                          </div>
                         </div>
+
                         {isOpen && (
                           <div className="grid gap-3 px-4 pb-4">
                             <Field label={`Chapter ${i + 1} Title`}>
