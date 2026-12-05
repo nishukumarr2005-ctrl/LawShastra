@@ -1,9 +1,10 @@
 import { sendError, sendSuccess } from '../utils/response.js'
-import { createLaw, deleteLaw, getAllLaws, getLawById, getLawBySlug, updateLaw } from '../services/law.service.js'
+import { createLaw, deleteLaw, getAllLaws, getLawById, getLawBySlug, getPublicLawBySlug, getPublicLaws, updateLaw } from '../services/law.service.js'
 
 export const getLaws = async (req, res, next) => {
   try {
-    const laws = await getAllLaws()
+    // Authenticated staff see every status; public callers only see published acts.
+    const laws = req.user ? await getAllLaws() : await getPublicLaws()
     return sendSuccess(res, 'Laws fetched successfully', laws)
   } catch (error) {
     return next(error)
@@ -12,7 +13,7 @@ export const getLaws = async (req, res, next) => {
 
 export const getLaw = async (req, res, next) => {
   try {
-    const law = await getLawBySlug(req.params.slug)
+    const law = req.user ? await getLawBySlug(req.params.slug) : await getPublicLawBySlug(req.params.slug)
 
     if (!law) {
       return sendError(res, 'Law not found', [], 404)

@@ -1,9 +1,10 @@
 import { sendError, sendSuccess } from '../utils/response.js'
-import { createCourse, deleteCourse, getAllCourses, getCourseById, updateCourse } from '../services/course.service.js'
+import { createCourse, deleteCourse, getAllCourses, getCourseById, getPublicCourseById, getPublicCourses, updateCourse } from '../services/course.service.js'
 
 export const getCourses = async (req, res, next) => {
   try {
-    const courses = await getAllCourses()
+    // Authenticated staff see every status; public callers only see published courses.
+    const courses = req.user ? await getAllCourses() : await getPublicCourses()
     return sendSuccess(res, 'Courses fetched successfully', courses)
   } catch (error) {
     return next(error)
@@ -12,7 +13,7 @@ export const getCourses = async (req, res, next) => {
 
 export const getCourse = async (req, res, next) => {
   try {
-    const course = await getCourseById(req.params.id)
+    const course = req.user ? await getCourseById(req.params.id) : await getPublicCourseById(req.params.id)
 
     if (!course) {
       return sendError(res, 'Course not found', [], 404)

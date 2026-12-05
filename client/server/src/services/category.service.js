@@ -63,6 +63,21 @@ export const getCategoryById = async (id) => {
   return category ? serializeCategory(category) : null
 }
 
+/** Published/live-only lookup for unauthenticated public callers. */
+export const getPublicCategoryById = async (id) => {
+  const category = await prisma.category.findFirst({
+    where: { id: Number(id), status: 'LIVE', showOnWebsite: true },
+    include: {
+      _count: { select: { laws: true } },
+      laws: {
+        where: { status: 'PUBLISHED' },
+        include: { category: true, subcategories: true, chapters: true },
+      },
+    },
+  })
+  return category ? serializeCategory(category) : null
+}
+
 export const createCategory = async (payload = {}) => {
   const name = asText(payload.name, 'New Category').trim() || 'New Category'
   const slug = slugify(payload.slug || name)

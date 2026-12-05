@@ -4,13 +4,15 @@ import {
   deleteCategory,
   getAllCategories,
   getCategoryById,
+  getPublicCategoryById,
   updateCategory,
   getPublicCategories,
 } from '../services/category.service.js'
 
 export const getCategories = async (req, res, next) => {
   try {
-    const categories = await getAllCategories()
+    // Authenticated staff see every category; public callers only see live, visible ones.
+    const categories = req.user ? await getAllCategories() : await getPublicCategories()
     return sendSuccess(res, 'Categories fetched successfully', categories)
   } catch (error) {
     return next(error)
@@ -19,7 +21,7 @@ export const getCategories = async (req, res, next) => {
 
 export const getCategory = async (req, res, next) => {
   try {
-    const category = await getCategoryById(req.params.id)
+    const category = req.user ? await getCategoryById(req.params.id) : await getPublicCategoryById(req.params.id)
     if (!category) return sendError(res, 'Category not found', [], 404)
     return sendSuccess(res, 'Category fetched successfully', category)
   } catch (error) {

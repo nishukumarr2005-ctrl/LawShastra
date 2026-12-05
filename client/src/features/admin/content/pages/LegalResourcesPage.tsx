@@ -385,7 +385,6 @@ export const LegalResourcesPage: React.FC = () => {
               <Field label="Source URL"><TextInput value={editing.sourceUrl || ''} onChange={(e) => setField('sourceUrl', e.target.value)} placeholder="https://www.indiacode.nic.in/..." /></Field>
               <Field label="Source Label"><TextInput value={editing.sourceLabel || ''} onChange={(e) => setField('sourceLabel', e.target.value)} placeholder="India Code" /></Field>
               <Field label="PDF URL" hint="Public link to the original PDF. Uploading above extracts content but does not host the file." className="sm:col-span-2"><TextInput value={editing.pdfUrl || ''} onChange={(e) => setField('pdfUrl', e.target.value)} placeholder="https://...bare-act.pdf" /></Field>
-              <Field label="PDF Extracted Text (optional)" hint="Plain-text version of the PDF, filled automatically on import." className="sm:col-span-2"><TextArea rows={3} value={editing.pdfExtractedText || ''} onChange={(e) => setField('pdfExtractedText', e.target.value)} /></Field>
             </div>
 
             <div className="rounded-xl border border-slate-200">

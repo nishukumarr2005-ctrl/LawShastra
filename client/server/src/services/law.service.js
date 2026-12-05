@@ -64,6 +64,21 @@ export const getAllLaws = async () => {
   return laws.map(normalizeLaw)
 }
 
+/** Published-only listing for unauthenticated public callers. */
+export const getPublicLaws = async () => {
+  const laws = await prisma.law.findMany({
+    where: { status: 'PUBLISHED' },
+    orderBy: { id: 'asc' },
+    include: {
+      category: true,
+      subcategories: { orderBy: { id: 'asc' } },
+      chapters: { orderBy: { id: 'asc' } },
+    },
+  })
+
+  return laws.map(normalizeLaw)
+}
+
 /**
  * Record one view for a published bare act and return the new total.
  * Returns null when the act does not exist or is not published.
@@ -100,6 +115,24 @@ export const getLawById = async (id) => {
 export const getLawBySlug = async (slug) => {
   const law = await prisma.law.findUnique({
     where: { slug },
+    include: {
+      category: true,
+      subcategories: { orderBy: { id: 'asc' } },
+      chapters: { orderBy: { id: 'asc' } },
+    },
+  })
+
+  if (!law) {
+    return null
+  }
+
+  return normalizeLaw(law)
+}
+
+/** Published-only lookup for unauthenticated public callers. */
+export const getPublicLawBySlug = async (slug) => {
+  const law = await prisma.law.findFirst({
+    where: { slug, status: 'PUBLISHED' },
     include: {
       category: true,
       subcategories: { orderBy: { id: 'asc' } },

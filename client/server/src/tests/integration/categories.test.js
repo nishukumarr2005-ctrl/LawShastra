@@ -3,7 +3,11 @@ import app from '../../app.js'
 import { generateAccessToken } from '../../utils/jwt.js'
 import { ROLES, getPermissionsForRole } from '../../config/rbac.js'
 
-describe('Admin Categories and Dashboard APIs', () => {
+// These cases need a live database + Prisma driver adapter. The app targets
+// Cloudflare D1, so they only run when a Node adapter/database is available.
+const describeWithDb = process.env.RUN_DB_TESTS === '1' ? describe : describe.skip
+
+describeWithDb('Admin Categories and Dashboard APIs', () => {
   const adminToken = generateAccessToken({
     id: 1,
     name: 'Admin User',

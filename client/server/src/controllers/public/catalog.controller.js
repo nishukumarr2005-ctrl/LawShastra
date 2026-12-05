@@ -1,6 +1,6 @@
 import { sendSuccess, sendError } from '../../utils/response.js'
-import { getAllCategories } from '../../services/category.service.js'
-import { getAllLaws, incrementLawViews } from '../../services/law.service.js'
+import { getPublicCategories } from '../../services/category.service.js'
+import { getPublicLaws, incrementLawViews } from '../../services/law.service.js'
 import { listMenus } from '../../services/menu.service.js'
 import { cms } from '../../services/admin/cms.service.js'
 import { getSiteSettings } from '../../services/site.service.js'
@@ -17,8 +17,8 @@ const isPublished = (v) => String(v || '').toLowerCase() === 'published'
 export const getPublicCatalog = async (req, res, next) => {
   try {
     const [categoriesRaw, lawsRaw, subcategoriesRaw] = await Promise.all([
-      getAllCategories(),
-      getAllLaws(),
+      getPublicCategories(),
+      getPublicLaws(),
       cms.list('subcategories').catch(() => []),
     ])
 

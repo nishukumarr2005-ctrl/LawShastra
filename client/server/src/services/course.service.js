@@ -16,17 +16,29 @@ const toDisplayLevel = (level) => {
   return 'Advanced'
 }
 
+const normalizeCourse = (course) => ({
+  ...course,
+  category: course.category,
+  level: toDisplayLevel(course.level),
+  status: toDisplayStatus(course.status),
+})
+
 export const getAllCourses = async () => {
   const courses = await prisma.course.findMany({
     orderBy: { id: 'asc' },
   })
 
-  return courses.map((course) => ({
-    ...course,
-    category: course.category,
-    level: toDisplayLevel(course.level),
-    status: toDisplayStatus(course.status),
-  }))
+  return courses.map(normalizeCourse)
+}
+
+/** Published-only listing for unauthenticated public callers. */
+export const getPublicCourses = async () => {
+  const courses = await prisma.course.findMany({
+    where: { status: 'PUBLISHED' },
+    orderBy: { id: 'asc' },
+  })
+
+  return courses.map(normalizeCourse)
 }
 
 export const getCourseById = async (id) => {
@@ -36,12 +48,16 @@ export const getCourseById = async (id) => {
     return null
   }
 
-  return {
-    ...course,
-    category: course.category,
-    level: toDisplayLevel(course.level),
-    status: toDisplayStatus(course.status),
-  }
+  return normalizeCourse(course)
+}
+
+/** Published-only lookup for unauthenticated public callers. */
+export const getPublicCourseById = async (id) => {
+  const course = await prisma.course.findFirst({
+    where: { id: Number(id), status: 'PUBLISHED' },
+  })
+
+  return course ? normalizeCourse(course) : null
 }
 
 export const createCourse = async (payload = {}) => {
