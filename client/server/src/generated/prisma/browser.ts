@@ -38,6 +38,11 @@ export type Category = Prisma.CategoryModel
  */
 export type Law = Prisma.LawModel
 /**
+ * Model LawPdf
+ * 
+ */
+export type LawPdf = Prisma.LawPdfModel
+/**
  * Model Subcategory
  * 
  */

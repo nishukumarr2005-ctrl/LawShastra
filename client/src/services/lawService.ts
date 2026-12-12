@@ -1,9 +1,22 @@
-import { apiRequest } from './apiClient'
+import { API_BASE_URL, apiRequest, getAuthToken, resolveApiUrl } from './apiClient'
 import type { PublicArticle, PublicCms, PublicMenu, PublicPage } from '@/types/site'
 
 export type { PublicArticle, PublicCms, PublicMenu, PublicPage }
 
+export { resolveApiUrl }
+
 export type LawChapterItem = { id?: number; title: string; content: string }
+
+/** An original PDF stored in LexQuora's KV bucket and attached to an act. */
+export type LawPdfFile = {
+  id?: number
+  key?: string
+  fileName: string
+  label?: string
+  size?: number
+  pageCount?: number | null
+  url?: string
+}
 
 export type LawApiItem = {
   id: number
@@ -21,8 +34,14 @@ export type LawApiItem = {
   sourceLabel?: string
   pdfUrl: string
   pdfExtractedText: string
+  pdfs?: LawPdfFile[]
   slug?: string
   views?: number
+}
+
+/** Convert a stored PDF reference into a browser-loadable URL. */
+export function lawPdfUrl(pdf: LawPdfFile): string {
+  return resolveApiUrl(pdf.url || (pdf.key ? `/public/pdfs/${pdf.key}` : ''))
 }
 
 export type CategoryApiItem = {
@@ -68,6 +87,54 @@ export type CreateLawPayload = {
   sourceLabel?: string
   pdfUrl?: string
   pdfExtractedText?: string
+  pdfs?: LawPdfFile[]
+}
+
+/**
+ * Upload an original PDF for a legal resource. The backend streams the raw
+ * `application/pdf` bytes into Cloudflare KV and returns the stored metadata.
+ */
+export async function uploadLawPdf(
+  file: File,
+  meta: { label?: string; pageCount?: number | null } = {},
+): Promise<LawPdfFile> {
+  const params = new URLSearchParams()
+  params.set('fileName', file.name || 'document.pdf')
+  if (meta.label) params.set('label', meta.label)
+  if (meta.pageCount) params.set('pageCount', String(meta.pageCount))
+
+  const token = getAuthToken()
+  const response = await fetch(`${API_BASE_URL}/admin/pdfs?${params.toString()}`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: {
+      'Content-Type': 'application/pdf',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: file,
+  })
+
+  const body = await response.json().catch(() => null)
+
+  if (response.status === 401) {
+    throw new Error('Your session expired. Please sign in again before uploading PDFs.')
+  }
+  if (!response.ok || !body?.success) {
+    throw new Error(body?.message || `Could not upload ${file.name}`)
+  }
+
+  return body.data as LawPdfFile
+}
+
+/** Remove a stored PDF that was uploaded but never attached to a resource. */
+export async function deleteLawPdf(key: string): Promise<void> {
+  if (!key) return
+  const token = getAuthToken()
+  await fetch(`${API_BASE_URL}/admin/pdfs/${encodeURIComponent(key)}`, {
+    method: 'DELETE',
+    credentials: 'include',
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  })
 }
 
 export type PublicSubcategory = {

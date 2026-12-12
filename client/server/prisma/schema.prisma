@@ -71,6 +71,22 @@ model Law {
   updatedAt            DateTime      @updatedAt
   subcategories        Subcategory[]
   chapters             Chapter[]
+  pdfs                 LawPdf[]
+}
+
+model LawPdf {
+  id        Int      @id @default(autoincrement())
+  lawId     Int
+  key       String   @unique
+  fileName  String
+  label     String?
+  size      Int      @default(0)
+  pageCount Int?
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  law       Law      @relation(fields: [lawId], references: [id], onDelete: Cascade)
+
+  @@index([lawId])
 }
 
 model Subcategory {

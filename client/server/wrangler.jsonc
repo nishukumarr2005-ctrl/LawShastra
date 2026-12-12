@@ -12,6 +12,12 @@
     "NODE_ENV": "production",
     "CORS_ORIGIN": "https://law-shastra-j2og.vercel.app"
   },
+  "kv_namespaces": [
+    {
+      "binding": "LEXQUORA_PDFS",
+      "id": "209df92af60640b5bf7b1fd413b9c71d"
+    }
+  ],
   "d1_databases": [
     {
       "binding": "DB",

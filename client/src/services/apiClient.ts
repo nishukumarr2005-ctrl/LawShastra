@@ -1,6 +1,20 @@
-const API_BASE_URL = (
+export const API_BASE_URL = (
   import.meta.env.VITE_API_BASE_URL || 'https://lexquora-api.amanj0314.workers.dev/api/v1'
 ).replace(/\/$/, '')
+
+export function getAuthToken(): string | null {
+  try {
+    return localStorage.getItem('lawshastra_admin_token')
+  } catch {
+    return null
+  }
+}
+
+/** Resolve an API-relative path (e.g. `/public/pdfs/...`) to an absolute URL. */
+export function resolveApiUrl(path: string): string {
+  if (/^https?:\/\//i.test(path)) return path
+  return `${API_BASE_URL}${path.startsWith('/') ? path : `/${path}`}`
+}
 
 export type ApiResponse<T> = {
   success: boolean
@@ -9,12 +23,7 @@ export type ApiResponse<T> = {
 }
 
 export async function apiRequest<T>(endpoint: string, options: { method?: string; body?: unknown } = {}): Promise<T> {
-  let token: string | null = null
-  try {
-    token = localStorage.getItem('lawshastra_admin_token')
-  } catch {
-    token = null
-  }
+  const token = getAuthToken()
 
   const response = await fetch(`${API_BASE_URL}${endpoint}`, {
     method: options.method || 'GET',

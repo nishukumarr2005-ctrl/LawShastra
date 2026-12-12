@@ -55,6 +55,7 @@ export const ModelName = {
   RefreshToken: 'RefreshToken',
   Category: 'Category',
   Law: 'Law',
+  LawPdf: 'LawPdf',
   Subcategory: 'Subcategory',
   Chapter: 'Chapter',
   Course: 'Course',
@@ -160,6 +161,21 @@ export const LawScalarFieldEnum = {
 } as const
 
 export type LawScalarFieldEnum = (typeof LawScalarFieldEnum)[keyof typeof LawScalarFieldEnum]
+
+
+export const LawPdfScalarFieldEnum = {
+  id: 'id',
+  lawId: 'lawId',
+  key: 'key',
+  fileName: 'fileName',
+  label: 'label',
+  size: 'size',
+  pageCount: 'pageCount',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt'
+} as const
+
+export type LawPdfScalarFieldEnum = (typeof LawPdfScalarFieldEnum)[keyof typeof LawPdfScalarFieldEnum]
 
 
 export const SubcategoryScalarFieldEnum = {

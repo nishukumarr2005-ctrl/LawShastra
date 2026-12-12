@@ -315,6 +315,7 @@ export type LawWhereInput = {
   category?: Prisma.XOR<Prisma.CategoryScalarRelationFilter, Prisma.CategoryWhereInput>
   subcategories?: Prisma.SubcategoryListRelationFilter
   chapters?: Prisma.ChapterListRelationFilter
+  pdfs?: Prisma.LawPdfListRelationFilter
 }
 
 export type LawOrderByWithRelationInput = {
@@ -337,6 +338,7 @@ export type LawOrderByWithRelationInput = {
   category?: Prisma.CategoryOrderByWithRelationInput
   subcategories?: Prisma.SubcategoryOrderByRelationAggregateInput
   chapters?: Prisma.ChapterOrderByRelationAggregateInput
+  pdfs?: Prisma.LawPdfOrderByRelationAggregateInput
 }
 
 export type LawWhereUniqueInput = Prisma.AtLeast<{
@@ -362,6 +364,7 @@ export type LawWhereUniqueInput = Prisma.AtLeast<{
   category?: Prisma.XOR<Prisma.CategoryScalarRelationFilter, Prisma.CategoryWhereInput>
   subcategories?: Prisma.SubcategoryListRelationFilter
   chapters?: Prisma.ChapterListRelationFilter
+  pdfs?: Prisma.LawPdfListRelationFilter
 }, "id" | "slug">
 
 export type LawOrderByWithAggregationInput = {
@@ -428,6 +431,7 @@ export type LawCreateInput = {
   category: Prisma.CategoryCreateNestedOneWithoutLawsInput
   subcategories?: Prisma.SubcategoryCreateNestedManyWithoutLawInput
   chapters?: Prisma.ChapterCreateNestedManyWithoutLawInput
+  pdfs?: Prisma.LawPdfCreateNestedManyWithoutLawInput
 }
 
 export type LawUncheckedCreateInput = {
@@ -449,6 +453,7 @@ export type LawUncheckedCreateInput = {
   updatedAt?: Date | string
   subcategories?: Prisma.SubcategoryUncheckedCreateNestedManyWithoutLawInput
   chapters?: Prisma.ChapterUncheckedCreateNestedManyWithoutLawInput
+  pdfs?: Prisma.LawPdfUncheckedCreateNestedManyWithoutLawInput
 }
 
 export type LawUpdateInput = {
@@ -469,6 +474,7 @@ export type LawUpdateInput = {
   category?: Prisma.CategoryUpdateOneRequiredWithoutLawsNestedInput
   subcategories?: Prisma.SubcategoryUpdateManyWithoutLawNestedInput
   chapters?: Prisma.ChapterUpdateManyWithoutLawNestedInput
+  pdfs?: Prisma.LawPdfUpdateManyWithoutLawNestedInput
 }
 
 export type LawUncheckedUpdateInput = {
@@ -490,6 +496,7 @@ export type LawUncheckedUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subcategories?: Prisma.SubcategoryUncheckedUpdateManyWithoutLawNestedInput
   chapters?: Prisma.ChapterUncheckedUpdateManyWithoutLawNestedInput
+  pdfs?: Prisma.LawPdfUncheckedUpdateManyWithoutLawNestedInput
 }
 
 export type LawCreateManyInput = {
@@ -673,6 +680,20 @@ export type LawUncheckedUpdateManyWithoutCategoryNestedInput = {
   deleteMany?: Prisma.LawScalarWhereInput | Prisma.LawScalarWhereInput[]
 }
 
+export type LawCreateNestedOneWithoutPdfsInput = {
+  create?: Prisma.XOR<Prisma.LawCreateWithoutPdfsInput, Prisma.LawUncheckedCreateWithoutPdfsInput>
+  connectOrCreate?: Prisma.LawCreateOrConnectWithoutPdfsInput
+  connect?: Prisma.LawWhereUniqueInput
+}
+
+export type LawUpdateOneRequiredWithoutPdfsNestedInput = {
+  create?: Prisma.XOR<Prisma.LawCreateWithoutPdfsInput, Prisma.LawUncheckedCreateWithoutPdfsInput>
+  connectOrCreate?: Prisma.LawCreateOrConnectWithoutPdfsInput
+  upsert?: Prisma.LawUpsertWithoutPdfsInput
+  connect?: Prisma.LawWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.LawUpdateToOneWithWhereWithoutPdfsInput, Prisma.LawUpdateWithoutPdfsInput>, Prisma.LawUncheckedUpdateWithoutPdfsInput>
+}
+
 export type LawCreateNestedOneWithoutSubcategoriesInput = {
   create?: Prisma.XOR<Prisma.LawCreateWithoutSubcategoriesInput, Prisma.LawUncheckedCreateWithoutSubcategoriesInput>
   connectOrCreate?: Prisma.LawCreateOrConnectWithoutSubcategoriesInput
@@ -718,6 +739,7 @@ export type LawCreateWithoutCategoryInput = {
   updatedAt?: Date | string
   subcategories?: Prisma.SubcategoryCreateNestedManyWithoutLawInput
   chapters?: Prisma.ChapterCreateNestedManyWithoutLawInput
+  pdfs?: Prisma.LawPdfCreateNestedManyWithoutLawInput
 }
 
 export type LawUncheckedCreateWithoutCategoryInput = {
@@ -738,6 +760,7 @@ export type LawUncheckedCreateWithoutCategoryInput = {
   updatedAt?: Date | string
   subcategories?: Prisma.SubcategoryUncheckedCreateNestedManyWithoutLawInput
   chapters?: Prisma.ChapterUncheckedCreateNestedManyWithoutLawInput
+  pdfs?: Prisma.LawPdfUncheckedCreateNestedManyWithoutLawInput
 }
 
 export type LawCreateOrConnectWithoutCategoryInput = {
@@ -787,6 +810,104 @@ export type LawScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"Law"> | Date | string
 }
 
+export type LawCreateWithoutPdfsInput = {
+  title: string
+  shortTitle?: string | null
+  subcategoryShortName?: string | null
+  slug: string
+  jurisdiction?: string
+  summary: string
+  sourceUrl?: string | null
+  sourceLabel?: string | null
+  status?: string
+  pdfUrl?: string | null
+  pdfExtractedText?: string | null
+  views?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  category: Prisma.CategoryCreateNestedOneWithoutLawsInput
+  subcategories?: Prisma.SubcategoryCreateNestedManyWithoutLawInput
+  chapters?: Prisma.ChapterCreateNestedManyWithoutLawInput
+}
+
+export type LawUncheckedCreateWithoutPdfsInput = {
+  id?: number
+  title: string
+  shortTitle?: string | null
+  subcategoryShortName?: string | null
+  slug: string
+  categoryId: number
+  jurisdiction?: string
+  summary: string
+  sourceUrl?: string | null
+  sourceLabel?: string | null
+  status?: string
+  pdfUrl?: string | null
+  pdfExtractedText?: string | null
+  views?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  subcategories?: Prisma.SubcategoryUncheckedCreateNestedManyWithoutLawInput
+  chapters?: Prisma.ChapterUncheckedCreateNestedManyWithoutLawInput
+}
+
+export type LawCreateOrConnectWithoutPdfsInput = {
+  where: Prisma.LawWhereUniqueInput
+  create: Prisma.XOR<Prisma.LawCreateWithoutPdfsInput, Prisma.LawUncheckedCreateWithoutPdfsInput>
+}
+
+export type LawUpsertWithoutPdfsInput = {
+  update: Prisma.XOR<Prisma.LawUpdateWithoutPdfsInput, Prisma.LawUncheckedUpdateWithoutPdfsInput>
+  create: Prisma.XOR<Prisma.LawCreateWithoutPdfsInput, Prisma.LawUncheckedCreateWithoutPdfsInput>
+  where?: Prisma.LawWhereInput
+}
+
+export type LawUpdateToOneWithWhereWithoutPdfsInput = {
+  where?: Prisma.LawWhereInput
+  data: Prisma.XOR<Prisma.LawUpdateWithoutPdfsInput, Prisma.LawUncheckedUpdateWithoutPdfsInput>
+}
+
+export type LawUpdateWithoutPdfsInput = {
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  shortTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subcategoryShortName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  jurisdiction?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sourceLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  pdfUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pdfExtractedText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  views?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  category?: Prisma.CategoryUpdateOneRequiredWithoutLawsNestedInput
+  subcategories?: Prisma.SubcategoryUpdateManyWithoutLawNestedInput
+  chapters?: Prisma.ChapterUpdateManyWithoutLawNestedInput
+}
+
+export type LawUncheckedUpdateWithoutPdfsInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  shortTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subcategoryShortName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  categoryId?: Prisma.IntFieldUpdateOperationsInput | number
+  jurisdiction?: Prisma.StringFieldUpdateOperationsInput | string
+  summary?: Prisma.StringFieldUpdateOperationsInput | string
+  sourceUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  sourceLabel?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  pdfUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pdfExtractedText?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  views?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  subcategories?: Prisma.SubcategoryUncheckedUpdateManyWithoutLawNestedInput
+  chapters?: Prisma.ChapterUncheckedUpdateManyWithoutLawNestedInput
+}
+
 export type LawCreateWithoutSubcategoriesInput = {
   title: string
   shortTitle?: string | null
@@ -804,6 +925,7 @@ export type LawCreateWithoutSubcategoriesInput = {
   updatedAt?: Date | string
   category: Prisma.CategoryCreateNestedOneWithoutLawsInput
   chapters?: Prisma.ChapterCreateNestedManyWithoutLawInput
+  pdfs?: Prisma.LawPdfCreateNestedManyWithoutLawInput
 }
 
 export type LawUncheckedCreateWithoutSubcategoriesInput = {
@@ -824,6 +946,7 @@ export type LawUncheckedCreateWithoutSubcategoriesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   chapters?: Prisma.ChapterUncheckedCreateNestedManyWithoutLawInput
+  pdfs?: Prisma.LawPdfUncheckedCreateNestedManyWithoutLawInput
 }
 
 export type LawCreateOrConnectWithoutSubcategoriesInput = {
@@ -859,6 +982,7 @@ export type LawUpdateWithoutSubcategoriesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   category?: Prisma.CategoryUpdateOneRequiredWithoutLawsNestedInput
   chapters?: Prisma.ChapterUpdateManyWithoutLawNestedInput
+  pdfs?: Prisma.LawPdfUpdateManyWithoutLawNestedInput
 }
 
 export type LawUncheckedUpdateWithoutSubcategoriesInput = {
@@ -879,6 +1003,7 @@ export type LawUncheckedUpdateWithoutSubcategoriesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   chapters?: Prisma.ChapterUncheckedUpdateManyWithoutLawNestedInput
+  pdfs?: Prisma.LawPdfUncheckedUpdateManyWithoutLawNestedInput
 }
 
 export type LawCreateWithoutChaptersInput = {
@@ -898,6 +1023,7 @@ export type LawCreateWithoutChaptersInput = {
   updatedAt?: Date | string
   category: Prisma.CategoryCreateNestedOneWithoutLawsInput
   subcategories?: Prisma.SubcategoryCreateNestedManyWithoutLawInput
+  pdfs?: Prisma.LawPdfCreateNestedManyWithoutLawInput
 }
 
 export type LawUncheckedCreateWithoutChaptersInput = {
@@ -918,6 +1044,7 @@ export type LawUncheckedCreateWithoutChaptersInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   subcategories?: Prisma.SubcategoryUncheckedCreateNestedManyWithoutLawInput
+  pdfs?: Prisma.LawPdfUncheckedCreateNestedManyWithoutLawInput
 }
 
 export type LawCreateOrConnectWithoutChaptersInput = {
@@ -953,6 +1080,7 @@ export type LawUpdateWithoutChaptersInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   category?: Prisma.CategoryUpdateOneRequiredWithoutLawsNestedInput
   subcategories?: Prisma.SubcategoryUpdateManyWithoutLawNestedInput
+  pdfs?: Prisma.LawPdfUpdateManyWithoutLawNestedInput
 }
 
 export type LawUncheckedUpdateWithoutChaptersInput = {
@@ -973,6 +1101,7 @@ export type LawUncheckedUpdateWithoutChaptersInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subcategories?: Prisma.SubcategoryUncheckedUpdateManyWithoutLawNestedInput
+  pdfs?: Prisma.LawPdfUncheckedUpdateManyWithoutLawNestedInput
 }
 
 export type LawCreateManyCategoryInput = {
@@ -1010,6 +1139,7 @@ export type LawUpdateWithoutCategoryInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subcategories?: Prisma.SubcategoryUpdateManyWithoutLawNestedInput
   chapters?: Prisma.ChapterUpdateManyWithoutLawNestedInput
+  pdfs?: Prisma.LawPdfUpdateManyWithoutLawNestedInput
 }
 
 export type LawUncheckedUpdateWithoutCategoryInput = {
@@ -1030,6 +1160,7 @@ export type LawUncheckedUpdateWithoutCategoryInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   subcategories?: Prisma.SubcategoryUncheckedUpdateManyWithoutLawNestedInput
   chapters?: Prisma.ChapterUncheckedUpdateManyWithoutLawNestedInput
+  pdfs?: Prisma.LawPdfUncheckedUpdateManyWithoutLawNestedInput
 }
 
 export type LawUncheckedUpdateManyWithoutCategoryInput = {
@@ -1058,11 +1189,13 @@ export type LawUncheckedUpdateManyWithoutCategoryInput = {
 export type LawCountOutputType = {
   subcategories: number
   chapters: number
+  pdfs: number
 }
 
 export type LawCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   subcategories?: boolean | LawCountOutputTypeCountSubcategoriesArgs
   chapters?: boolean | LawCountOutputTypeCountChaptersArgs
+  pdfs?: boolean | LawCountOutputTypeCountPdfsArgs
 }
 
 /**
@@ -1089,6 +1222,13 @@ export type LawCountOutputTypeCountChaptersArgs<ExtArgs extends runtime.Types.Ex
   where?: Prisma.ChapterWhereInput
 }
 
+/**
+ * LawCountOutputType without action
+ */
+export type LawCountOutputTypeCountPdfsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LawPdfWhereInput
+}
+
 
 export type LawSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1110,6 +1250,7 @@ export type LawSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = ru
   category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
   subcategories?: boolean | Prisma.Law$subcategoriesArgs<ExtArgs>
   chapters?: boolean | Prisma.Law$chaptersArgs<ExtArgs>
+  pdfs?: boolean | Prisma.Law$pdfsArgs<ExtArgs>
   _count?: boolean | Prisma.LawCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["law"]>
 
@@ -1177,6 +1318,7 @@ export type LawInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
   subcategories?: boolean | Prisma.Law$subcategoriesArgs<ExtArgs>
   chapters?: boolean | Prisma.Law$chaptersArgs<ExtArgs>
+  pdfs?: boolean | Prisma.Law$pdfsArgs<ExtArgs>
   _count?: boolean | Prisma.LawCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type LawIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1192,6 +1334,7 @@ export type $LawPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
     category: Prisma.$CategoryPayload<ExtArgs>
     subcategories: Prisma.$SubcategoryPayload<ExtArgs>[]
     chapters: Prisma.$ChapterPayload<ExtArgs>[]
+    pdfs: Prisma.$LawPdfPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -1607,6 +1750,7 @@ export interface Prisma__LawClient<T, Null = never, ExtArgs extends runtime.Type
   category<T extends Prisma.CategoryDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.CategoryDefaultArgs<ExtArgs>>): Prisma.Prisma__CategoryClient<runtime.Types.Result.GetResult<Prisma.$CategoryPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   subcategories<T extends Prisma.Law$subcategoriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Law$subcategoriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SubcategoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   chapters<T extends Prisma.Law$chaptersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Law$chaptersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ChapterPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  pdfs<T extends Prisma.Law$pdfsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Law$pdfsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LawPdfPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2096,6 +2240,30 @@ export type Law$chaptersArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
   take?: number
   skip?: number
   distinct?: Prisma.ChapterScalarFieldEnum | Prisma.ChapterScalarFieldEnum[]
+}
+
+/**
+ * Law.pdfs
+ */
+export type Law$pdfsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LawPdf
+   */
+  select?: Prisma.LawPdfSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LawPdf
+   */
+  omit?: Prisma.LawPdfOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LawPdfInclude<ExtArgs> | null
+  where?: Prisma.LawPdfWhereInput
+  orderBy?: Prisma.LawPdfOrderByWithRelationInput | Prisma.LawPdfOrderByWithRelationInput[]
+  cursor?: Prisma.LawPdfWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LawPdfScalarFieldEnum | Prisma.LawPdfScalarFieldEnum[]
 }
 
 /**

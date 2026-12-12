@@ -52,18 +52,18 @@ type PdfRun = {
   bold: boolean
   italic: boolean
   fontSize: number
-}
-
-type PdfCell = {
-  text: string
-  runs: PdfRun[]
-  x: number
+  superscript?: boolean
+  subscript?: boolean
 }
 
 type PdfLine = {
   page: number
   pageWidth: number
+  pageHeight: number
+  /** Baseline in PDF space (bottom-up). Used only for ordering. */
   y: number
+  /** Baseline measured from the top of the page, matching what a reader sees. */
+  top: number
   x: number
   endX: number
   width: number
@@ -72,8 +72,19 @@ type PdfLine = {
   italic: boolean
   text: string
   runs: PdfRun[]
-  cells: PdfCell[]
   align: 'left' | 'center' | 'right'
+  footnote: boolean
+  indent: number
+}
+
+type PdfRule = {
+  page: number
+  x: number
+  endX: number
+  width: number
+  /** Vertical centre measured from the top of the page. */
+  y: number
+  height: number
 }
 
 type PdfBlock =
@@ -86,23 +97,21 @@ type PdfBlock =
       page: number
     }
   | {
-      kind: 'paragraph'
-      text: string
-      runs: PdfRun[]
-      align: PdfLine['align']
-      page: number
+      kind: 'line'
+      line: PdfLine
     }
   | {
-      kind: 'bullet'
-      text: string
-      runs: PdfRun[]
+      kind: 'rule'
       page: number
     }
-  | {
-      kind: 'table'
-      rows: PdfCell[][]
-      page: number
-    }
+
+type PdfPageData = {
+  page: number
+  pageWidth: number
+  pageHeight: number
+  lines: PdfLine[]
+  footnoteRule: PdfRule | null
+}
 
 type PdfStyles = Record<string, { fontFamily?: string }>
 type PdfFontMap = Record<string, string>
@@ -174,6 +183,12 @@ function joinItems(items: PdfTextItem[], fontSize: number) {
   let text = ''
   let previousEnd: number | null = null
 
+  const sizes = items.map((item) => item.height).filter((size) => size > 0)
+  const dominant = median(sizes) || fontSize
+  const baseline = median(
+    items.filter((item) => item.height >= dominant * 0.8).map((item) => item.y),
+  )
+
   for (const item of items) {
     if (previousEnd !== null) {
       const gap = item.x - previousEnd
@@ -186,8 +201,19 @@ function joinItems(items: PdfTextItem[], fontSize: number) {
       }
     }
 
+    const smaller = item.height > 0 && item.height < dominant * 0.82
+    const superscript = smaller && item.y - baseline > dominant * 0.12
+    const subscript = smaller && baseline - item.y > dominant * 0.16
+
     const previousRun = runs[runs.length - 1]
-    if (previousRun && previousRun.bold === item.bold && previousRun.italic === item.italic) {
+    const sameStyle =
+      previousRun &&
+      previousRun.bold === item.bold &&
+      previousRun.italic === item.italic &&
+      Boolean(previousRun.superscript) === superscript &&
+      Boolean(previousRun.subscript) === subscript
+
+    if (sameStyle && previousRun) {
       previousRun.text += item.text
     } else {
       runs.push({
@@ -195,6 +221,8 @@ function joinItems(items: PdfTextItem[], fontSize: number) {
         bold: item.bold,
         italic: item.italic,
         fontSize: item.height || fontSize,
+        ...(superscript ? { superscript: true } : {}),
+        ...(subscript ? { subscript: true } : {}),
       })
     }
 
@@ -209,33 +237,13 @@ function buildLine(
   items: PdfTextItem[],
   page: number,
   pageWidth: number,
+  pageHeight: number,
 ): PdfLine | null {
   items.sort((a, b) => a.x - b.x)
 
   const fontSize = median(items.map((item) => item.height)) || 10
   const { text, runs } = joinItems(items, fontSize)
   if (!text) return null
-
-  const cells: PdfCell[] = []
-  let cellItems: PdfTextItem[] = []
-  for (const item of items) {
-    if (cellItems.length) {
-      const previous = cellItems[cellItems.length - 1]
-      const gap = item.x - (previous.x + previous.width)
-      if (gap > Math.max(fontSize * 1.6, 10)) {
-        const cell = joinItems(cellItems, fontSize)
-        if (cell.text) {
-          cells.push({ text: cell.text, runs: cell.runs, x: cellItems[0].x })
-        }
-        cellItems = []
-      }
-    }
-    cellItems.push(item)
-  }
-  if (cellItems.length) {
-    const cell = joinItems(cellItems, fontSize)
-    if (cell.text) cells.push({ text: cell.text, runs: cell.runs, x: cellItems[0].x })
-  }
 
   const x = Math.min(...items.map((item) => item.x))
   const endX = Math.max(...items.map((item) => item.x + item.width))
@@ -253,11 +261,16 @@ function buildLine(
   const totalChars = Math.max(1, text.length)
   const boldChars = items.reduce((sum, item) => sum + (item.bold ? item.text.length : 0), 0)
   const italicChars = items.reduce((sum, item) => sum + (item.italic ? item.text.length : 0), 0)
+  const baseline = median(
+    items.filter((item) => item.height > fontSize * 0.5).map((item) => item.y),
+  )
 
   return {
     page,
     pageWidth,
-    y: items.reduce((sum, item) => sum + item.y, 0) / items.length,
+    pageHeight,
+    y: baseline,
+    top: pageHeight - baseline,
     x,
     endX,
     width,
@@ -266,8 +279,9 @@ function buildLine(
     italic: italicChars / totalChars > 0.6,
     text,
     runs,
-    cells,
     align,
+    footnote: false,
+    indent: 0,
   }
 }
 
@@ -277,6 +291,7 @@ function buildPageLines(
   fontNames: PdfFontMap,
   page: number,
   pageWidth: number,
+  pageHeight: number,
 ): PdfLine[] {
   const parsed: PdfTextItem[] = []
 
@@ -333,8 +348,136 @@ function buildPageLines(
   )
 
   return groups
-    .map((group) => buildLine(group, page, pageWidth))
+    .map((group) => buildLine(group, page, pageWidth, pageHeight))
     .filter((line): line is PdfLine => Boolean(line))
+}
+
+/**
+ * Reads the vector drawing operators and returns thin horizontal strokes.
+ * These are the rules printed above legal footnotes.
+ */
+async function extractHorizontalRules(
+  page: any,
+  pageNumber: number,
+  pageHeight: number,
+  constructPathOp: number,
+): Promise<PdfRule[]> {
+  const rules: PdfRule[] = []
+  try {
+    const opList = await page.getOperatorList()
+    for (let index = 0; index < opList.fnArray.length; index += 1) {
+      if (opList.fnArray[index] !== constructPathOp) continue
+      const args = opList.argsArray[index]
+      const box = args?.[2]
+      if (!box || typeof box.length !== 'number' || box.length < 4) continue
+
+      const boxed = box as ArrayLike<number>
+      const rawX0 = boxed[0]
+      const rawY0 = boxed[1]
+      const rawX1 = boxed[2]
+      const rawY1 = boxed[3]
+      const x0 = Math.min(rawX0, rawX1)
+      const x1 = Math.max(rawX0, rawX1)
+      const width = x1 - x0
+      const height = Math.abs(rawY1 - rawY0)
+      if (width < 20 || height > 3) continue
+
+      const top = pageHeight - Math.max(rawY0, rawY1)
+      const bottom = pageHeight - Math.min(rawY0, rawY1)
+      rules.push({
+        page: pageNumber,
+        x: x0,
+        endX: x1,
+        width,
+        y: (top + bottom) / 2,
+        height: Math.max(height, 0.7),
+      })
+    }
+  } catch {
+    // Drawing operators are optional; footnote autodetection below still runs.
+  }
+
+  const seen = new Set<string>()
+  return rules.filter((rule) => {
+    const key = `${rule.x.toFixed(1)}:${rule.y.toFixed(1)}:${rule.width.toFixed(1)}`
+    if (seen.has(key)) return false
+    seen.add(key)
+    return true
+  })
+}
+
+function pickFootnoteRule(
+  rules: PdfRule[],
+  pageWidth: number,
+  pageHeight: number,
+): PdfRule | null {
+  const candidates = rules.filter(
+    (rule) =>
+      rule.width >= 24 &&
+      rule.width <= pageWidth * 0.8 &&
+      rule.x <= pageWidth * 0.25 &&
+      rule.y >= pageHeight * 0.42 &&
+      rule.y <= pageHeight * 0.94,
+  )
+  if (!candidates.length) return null
+  return candidates.reduce((lowest, rule) => (rule.y > lowest.y ? rule : lowest))
+}
+
+function isPageNumberLine(line: PdfLine) {
+  const text = line.text.trim()
+  if (!/^[-–—]?\s*\d{1,4}\s*[-–—]?$/u.test(text)) return false
+  if (line.top < line.pageHeight * 0.86) return false
+  return line.width < line.pageWidth * 0.25
+}
+
+function detectFootnoteStart(
+  lines: PdfLine[],
+  bodyFontSize: number,
+  pageHeight: number,
+): number | null {
+  const candidates = lines.filter(
+    (line) =>
+      line.top >= pageHeight * 0.68 &&
+      line.fontSize <= bodyFontSize * 0.86 &&
+      /^\s*(?:\d{1,3}|[*†‡])\s*[.)]/u.test(line.text),
+  )
+  if (!candidates.length) return null
+  return Math.min(...candidates.map((line) => line.top))
+}
+
+/**
+ * Marks footnote lines, removes running page numbers and records the visual
+ * indentation of each line relative to the page's left text margin.
+ */
+function preparePageLines(
+  lines: PdfLine[],
+  footnoteRule: PdfRule | null,
+  bodyFontSize: number,
+  pageHeight: number,
+): PdfLine[] {
+  const kept = lines.filter((line) => !isPageNumberLine(line))
+  const fallbackStart = footnoteRule
+    ? null
+    : detectFootnoteStart(kept, bodyFontSize, pageHeight)
+
+  for (const line of kept) {
+    if (footnoteRule) {
+      line.footnote = line.top > footnoteRule.y + 0.5
+    } else if (fallbackStart !== null) {
+      line.footnote = line.top >= fallbackStart - 0.5
+    }
+  }
+
+  const margins = kept
+    .filter((line) => !line.footnote && line.align === 'left' && line.text.length >= 6)
+    .map((line) => line.x)
+  const margin = margins.length ? Math.min(...margins) : 0
+
+  for (const line of kept) {
+    line.indent = line.align === 'left' ? Math.max(0, line.x - margin) : 0
+  }
+
+  return kept
 }
 
 function estimateBodyFontSize(lines: PdfLine[]) {
@@ -367,8 +510,7 @@ function headingLevel(line: PdfLine, bodyFontSize: number) {
   if (ratio >= 1.18) return 3
 
   const hasLetters = /[A-Za-z]/u.test(text)
-  const allCaps =
-    hasLetters && text === text.toUpperCase() && !/[a-z]/u.test(text)
+  const allCaps = hasLetters && text === text.toUpperCase() && !/[a-z]/u.test(text)
   const shortEnough = text.length <= 140
   const endsLikeSentence = /[.;,]$/u.test(text)
 
@@ -380,195 +522,77 @@ function headingLevel(line: PdfLine, bodyFontSize: number) {
   return null
 }
 
-function parseBullet(text: string) {
-  const match = text.match(/^\s*[•●▪◦‣·○■□]\s+(.+)$/u)
-  return match ? match[1].trim() : null
-}
-
-function estimateLeftMargin(lines: PdfLine[]) {
-  const weights = new Map<number, number>()
-  for (const line of lines) {
-    if (line.align !== 'left' || line.text.length < 8) continue
-    if (line.x > line.pageWidth * 0.35) continue
-    const key = Math.round(line.x / 2) * 2
-    weights.set(key, (weights.get(key) || 0) + line.text.length)
-  }
-  let margin = 0
-  let best = -1
-  for (const [x, weight] of weights) {
-    if (weight > best) {
-      margin = x
-      best = weight
-    }
-  }
-  return margin
-}
-
-function looksIndentedListItem(line: PdfLine, leftMargin: number) {
-  if (!leftMargin || line.align !== 'left') return false
-  const indent = line.x - leftMargin
-  if (indent < Math.max(5, line.fontSize * 0.55)) return false
-  if (indent > line.pageWidth * 0.2) return false
-  if (/^\s*(?:[-–—•●▪◦‣·○■□]\s|\(?\d{1,3}[.)]\s|\(?[a-zA-Zivxlcdm]{1,4}[.)]\s)/u.test(line.text)) {
-    return false
-  }
-  return true
-}
-
-function shouldContinueParagraph(previous: PdfLine, current: PdfLine, bodyFontSize: number) {
-  if (previous.page !== current.page) return false
-  if (previous.align !== current.align) return false
-  if (Math.abs(previous.fontSize - current.fontSize) > bodyFontSize * 0.2) return false
-
-  const gap = previous.y - current.y
-  if (gap <= 0) return false
-
-  const fontSize = Math.max(previous.fontSize, current.fontSize)
-  if (gap > fontSize * 1.7) return false
-  if (current.x - previous.x > bodyFontSize * 1.2) return false
-
-  const previousIsShort = previous.width < previous.pageWidth * 0.62
-  if (previousIsShort && gap > fontSize * 1.15) return false
-
-  if (/[.!?:]$/u.test(previous.text) && previousIsShort && current.align === 'left') {
-    return false
-  }
-
-  return true
-}
-
-function appendRuns(target: PdfRun[], incoming: PdfRun[], previous: PdfLine, current: PdfLine) {
-  const hyphenated =
-    /-$/u.test(previous.text.trim()) && /^[a-z]/u.test(current.text.trim())
-
-  if (hyphenated) {
-    const last = target[target.length - 1]
-    if (last) last.text = last.text.replace(/-\s*$/u, '')
-    target.push(...incoming.map((run) => ({ ...run, text: run.text.replace(/^\s+/u, '') })))
-    return
-  }
-
-  const last = target[target.length - 1]
-  if (last) last.text = `${last.text.replace(/\s+$/u, '')} `
-  target.push(...incoming)
-}
-
-function buildBlocks(lines: PdfLine[], bodyFontSize: number): PdfBlock[] {
+/**
+ * Turns the page's lines into an ordered list of headings, text lines and
+ * footnote rules. No paragraph reflow happens here: every visual line keeps
+ * its own place, which is what makes the imported chapter match the PDF.
+ */
+function buildBlocks(pages: PdfPageData[], bodyFontSize: number): PdfBlock[] {
   const blocks: PdfBlock[] = []
-  const leftMargin = estimateLeftMargin(lines)
-  let current: Extract<PdfBlock, { kind: 'paragraph' }> | null = null
-  let lastBullet: Extract<PdfBlock, { kind: 'bullet' }> | null = null
-  let previousLine: PdfLine | null = null
 
-  const flushParagraph = () => {
-    if (current) {
-      current.text = current.text.replace(/\s+/gu, ' ').trim()
-      blocks.push(current)
-      current = null
+  for (const page of pages) {
+    const events: Array<
+      | { top: number; kind: 'line'; line: PdfLine }
+      | { top: number; kind: 'rule'; rule: PdfRule }
+    > = [
+      ...page.lines.map((line) => ({ top: line.top, kind: 'line' as const, line })),
+      ...(page.footnoteRule
+        ? [{ top: page.footnoteRule.y, kind: 'rule' as const, rule: page.footnoteRule }]
+        : []),
+    ].sort((a, b) => a.top - b.top)
+
+    const hasFootnotes = page.lines.some((line) => line.footnote)
+    let ruleEmitted = false
+
+    for (const event of events) {
+      if (event.kind === 'rule') {
+        if (hasFootnotes && !ruleEmitted) {
+          blocks.push({ kind: 'rule', page: page.page })
+          ruleEmitted = true
+        }
+        continue
+      }
+
+      const line = event.line
+
+      if (line.footnote) {
+        if (!ruleEmitted) {
+          blocks.push({ kind: 'rule', page: page.page })
+          ruleEmitted = true
+        }
+        blocks.push({ kind: 'line', line })
+        continue
+      }
+
+      const level = headingLevel(line, bodyFontSize)
+      if (level) {
+        blocks.push({
+          kind: 'heading',
+          level,
+          text: line.text,
+          runs: line.runs,
+          align: line.align,
+          page: line.page,
+        })
+        continue
+      }
+
+      blocks.push({ kind: 'line', line })
     }
   }
 
-  for (let i = 0; i < lines.length; i += 1) {
-    const line = lines[i]
-
-    if (line.cells.length >= 2) {
-      const rows: PdfCell[][] = [line.cells]
-      let next = i + 1
-      while (next < lines.length) {
-        const candidate = lines[next]
-        if (candidate.page !== line.page || candidate.cells.length !== line.cells.length) break
-        if (candidate.y < line.y - Math.max(line.fontSize, candidate.fontSize) * 6) break
-        rows.push(candidate.cells)
-        next += 1
-      }
-      if (rows.length >= 2) {
-        flushParagraph()
-        lastBullet = null
-        blocks.push({ kind: 'table', rows, page: line.page })
-        previousLine = lines[next - 1]
-        i = next - 1
-        continue
-      }
-    }
-
-    const level = headingLevel(line, bodyFontSize)
-    if (level) {
-      flushParagraph()
-      lastBullet = null
-      blocks.push({
-        kind: 'heading',
-        level,
-        text: line.text,
-        runs: line.runs,
-        align: line.align,
-        page: line.page,
-      })
-      previousLine = line
-      continue
-    }
-
-    const bullet =
-      parseBullet(line.text) ||
-      (looksIndentedListItem(line, leftMargin) ? line.text : null)
-    if (bullet) {
-      flushParagraph()
-      const runs = [...line.runs]
-      const first = runs[0]
-      if (first) first.text = first.text.replace(/^\s*[•●▪◦‣·○■□]+\s*/u, '')
-      const item: Extract<PdfBlock, { kind: 'bullet' }> = {
-        kind: 'bullet',
-        text: bullet,
-        runs,
-        page: line.page,
-      }
-      blocks.push(item)
-      lastBullet = item
-      previousLine = line
-      continue
-    }
-
-    if (lastBullet && previousLine && previousLine.page === line.page && line.align === 'left') {
-      const gap = previousLine.y - line.y
-      const fontSize = Math.max(previousLine.fontSize, line.fontSize)
-      if (gap > 0 && gap <= fontSize * 1.25) {
-        appendRuns(lastBullet.runs, line.runs, previousLine, line)
-        lastBullet.text = `${lastBullet.text} ${line.text}`.replace(/\s+/gu, ' ').trim()
-        previousLine = line
-        continue
-      }
-    }
-    lastBullet = null
-
-    const canContinue =
-      current && previousLine && shouldContinueParagraph(previousLine, line, bodyFontSize)
-
-    if (canContinue && current && previousLine) {
-      appendRuns(current.runs, line.runs, previousLine, line)
-      current.text = `${current.text} ${line.text}`.trim()
-    } else {
-      flushParagraph()
-      current = {
-        kind: 'paragraph',
-        text: line.text,
-        runs: [...line.runs],
-        align: line.align,
-        page: line.page,
-      }
-    }
-
-    previousLine = line
-  }
-
-  flushParagraph()
   return blocks
 }
 
-function renderRuns(runs: PdfRun[], bodyFontSize: number) {
+function renderRuns(runs: PdfRun[], baseFontSize: number) {
   return runs
     .map((run) => {
       let html = escapeHtml(run.text).replace(/\u00a0/g, ' ')
 
-      const ratio = bodyFontSize ? run.fontSize / bodyFontSize : 1
+      if (run.superscript) return `<sup>${html}</sup>`
+      if (run.subscript) return `<sub>${html}</sub>`
+
+      const ratio = baseFontSize ? run.fontSize / baseFontSize : 1
       if (ratio > 1.08 || ratio < 0.9) {
         html = `<span style="font-size:${Math.max(0.72, Math.min(2.2, ratio)).toFixed(2)}em">${html}</span>`
       }
@@ -582,6 +606,32 @@ function renderRuns(runs: PdfRun[], bodyFontSize: number) {
 
 function alignAttribute(align: PdfLine['align']) {
   return align === 'left' ? '' : ` style="text-align:${align}"`
+}
+
+function indentHtml(line: PdfLine) {
+  if (line.align !== 'left' || line.indent <= 1) return ''
+  const spaceWidth = Math.max(2, line.fontSize * 0.25)
+  const count = Math.max(1, Math.round(line.indent / spaceWidth))
+  return '&nbsp;'.repeat(Math.min(40, count))
+}
+
+function renderLineGroup(lines: PdfLine[], bodyFontSize: number, footnote: boolean) {
+  const align = lines[0]?.align || 'left'
+  const inner = lines
+    .map((line) => {
+      const base = footnote ? line.fontSize : bodyFontSize
+      return `${indentHtml(line)}${renderRuns(line.runs, base)}`
+    })
+    .join('<br>')
+
+  if (!inner) return ''
+
+  if (footnote) {
+    return `<p class="pdf-footnote" style="margin:0.15em 0 0;line-height:1.4;color:#5f5a66"><span style="font-size:0.82em">${inner}</span></p>`
+  }
+
+  const textAlign = align === 'left' ? 'justify' : align
+  return `<p class="pdf-lines" style="margin:0;line-height:1.5;text-align:${textAlign}">${inner}</p>`
 }
 
 function renderBlocks(blocks: PdfBlock[], bodyFontSize: number) {
@@ -599,38 +649,26 @@ function renderBlocks(blocks: PdfBlock[], bodyFontSize: number) {
       continue
     }
 
-    if (block.kind === 'table') {
-      const rows = block.rows
-        .map((row, rowIndex) => {
-          const isHeader =
-            rowIndex === 0 &&
-            row.some((cell) =>
-              cell.runs.some(
-                (run) => run.bold || (bodyFontSize && run.fontSize / bodyFontSize > 1.05),
-              ),
-            )
-          const tag = isHeader ? 'th' : 'td'
-          return `<tr>${row.map((cell) => `<${tag}>${renderRuns(cell.runs, bodyFontSize)}</${tag}>`).join('')}</tr>`
-        })
-        .join('')
-      parts.push(`<table><tbody>${rows}</tbody></table>`)
+    if (block.kind === 'rule') {
+      parts.push(
+        '<hr class="pdf-footnote-rule" style="margin:0.55em 0 0.25em;border:0;border-top:1px solid #b8b2a8;width:28%;opacity:0.8" />',
+      )
       index += 1
       continue
     }
 
-    if (block.kind === 'paragraph') {
-      parts.push(`<p${alignAttribute(block.align)}>${renderRuns(block.runs, bodyFontSize)}</p>`)
+    const footnote = block.line.footnote
+    const align = block.line.align
+    const lines: PdfLine[] = []
+    while (index < blocks.length) {
+      const next = blocks[index]
+      if (next.kind !== 'line' || next.line.footnote !== footnote || next.line.align !== align) {
+        break
+      }
+      lines.push(next.line)
       index += 1
-      continue
     }
-
-    const items: string[] = []
-    while (index < blocks.length && blocks[index].kind === 'bullet') {
-      const bullet = blocks[index] as Extract<PdfBlock, { kind: 'bullet' }>
-      items.push(`<li>${renderRuns(bullet.runs, bodyFontSize)}</li>`)
-      index += 1
-    }
-    parts.push(`<ul>${items.join('')}</ul>`)
+    parts.push(renderLineGroup(lines, bodyFontSize, footnote))
   }
 
   return parts.join('')
@@ -694,10 +732,7 @@ function splitIntoChapters(blocks: PdfBlock[], fallbackTitle: string, bodyFontSi
   }))
 }
 
-function chunkLargeChapter(
-  chapter: PdfChapter,
-  maxCharacters = 55000,
-): PdfChapter[] {
+function chunkLargeChapter(chapter: PdfChapter, maxCharacters = 55000): PdfChapter[] {
   if (chapter.content.length <= maxCharacters) return [chapter]
 
   const parts: string[] = []
@@ -718,6 +753,30 @@ function chunkLargeChapter(
   }))
 }
 
+function countParagraphs(blocks: PdfBlock[]) {
+  let count = 0
+  let index = 0
+  while (index < blocks.length) {
+    const block = blocks[index]
+    if (block.kind !== 'line') {
+      index += 1
+      continue
+    }
+    count += 1
+    const footnote = block.line.footnote
+    const align = block.line.align
+    index += 1
+    while (index < blocks.length) {
+      const next = blocks[index]
+      if (next.kind !== 'line' || next.line.footnote !== footnote || next.line.align !== align) {
+        break
+      }
+      index += 1
+    }
+  }
+  return count
+}
+
 export async function extractPdf(
   file: File,
   onProgress?: (progress: PdfExtractionProgress) => void,
@@ -735,29 +794,64 @@ export async function extractPdf(
     metadataTitle = ''
   }
 
-  const lines: PdfLine[] = []
-  const pageTexts: string[] = []
+  const rawLines: PdfLine[] = []
+  const pageLines = new Map<number, PdfLine[]>()
+  const pageRules = new Map<number, PdfRule[]>()
+  const pageSizes = new Map<number, { width: number; height: number }>()
 
   for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
     const page = await pdf.getPage(pageNumber)
     const viewport = page.getViewport({ scale: 1 })
     const textContent = await page.getTextContent()
     const fontNames = await resolveFontNames(page, textContent)
-    const pageLines = buildPageLines(
+    const lines = buildPageLines(
       textContent.items as unknown[],
       (textContent.styles || {}) as PdfStyles,
       fontNames,
       pageNumber,
       viewport.width,
+      viewport.height,
+    )
+    const rules = await extractHorizontalRules(
+      page,
+      pageNumber,
+      viewport.height,
+      pdfjsLib.OPS.constructPath,
     )
 
-    lines.push(...pageLines)
-    pageTexts.push(pageLines.map((line) => line.text).join('\n'))
+    rawLines.push(...lines)
+    pageLines.set(pageNumber, lines)
+    pageRules.set(pageNumber, rules)
+    pageSizes.set(pageNumber, { width: viewport.width, height: viewport.height })
     onProgress?.({ page: pageNumber, total: pdf.numPages })
   }
 
-  const bodyFontSize = estimateBodyFontSize(lines)
-  const blocks = buildBlocks(lines, bodyFontSize)
+  const bodyFontSize = estimateBodyFontSize(rawLines)
+  const pages: PdfPageData[] = []
+
+  for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
+    const size = pageSizes.get(pageNumber) || { width: 612, height: 792 }
+    const rule = pickFootnoteRule(
+      pageRules.get(pageNumber) || [],
+      size.width,
+      size.height,
+    )
+    const lines = preparePageLines(
+      pageLines.get(pageNumber) || [],
+      rule,
+      bodyFontSize,
+      size.height,
+    )
+    pages.push({
+      page: pageNumber,
+      pageWidth: size.width,
+      pageHeight: size.height,
+      lines,
+      footnoteRule: rule,
+    })
+  }
+
+  const blocks = buildBlocks(pages, bodyFontSize)
   const coverHeading = blocks.find(
     (block): block is Extract<PdfBlock, { kind: 'heading' }> =>
       block.kind === 'heading' && block.level === 1,
@@ -765,7 +859,10 @@ export async function extractPdf(
   const title = !isJunkTitle(metadataTitle) ? metadataTitle : coverHeading?.text || ''
   const detectedChapters = splitIntoChapters(blocks, title, bodyFontSize)
   const chapters = detectedChapters.flatMap((chapter) => chunkLargeChapter(chapter))
-  const text = pageTexts.join('\n\n').trim()
+  const text = pages
+    .map((page) => page.lines.map((line) => line.text).join('\n'))
+    .join('\n\n')
+    .trim()
 
   return {
     title,
@@ -775,8 +872,8 @@ export async function extractPdf(
     stats: {
       characters: text.length,
       headings: blocks.filter((block) => block.kind === 'heading').length,
-      paragraphs: blocks.filter((block) => block.kind === 'paragraph').length,
-      lists: blocks.filter((block) => block.kind === 'bullet').length,
+      paragraphs: countParagraphs(blocks),
+      lists: 0,
     },
   }
 }

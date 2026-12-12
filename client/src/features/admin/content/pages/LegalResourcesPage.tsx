@@ -14,13 +14,24 @@ import {
   ArrowDown,
   ChevronsUpDown,
   RotateCcw,
+  FileText,
+  ExternalLink,
+  X,
 } from 'lucide-react'
-import { adminActions, useAdminStore, type AdminLegalResource, type AdminLawChapter } from '@/features/admin/shared/adminStore'
+import {
+  adminActions,
+  useAdminStore,
+  type AdminLegalResource,
+  type AdminLawChapter,
+  type AdminPdfFile,
+  type PendingPdfUpload,
+} from '@/features/admin/shared/adminStore'
 import { PageShell, SectionCard, Toolbar, TextInput, SelectInput, SimpleTable, Pill, ActionButton, Field, TextArea } from '@/features/admin/shared/AdminPrimitives'
 import { Dialog } from '@/components/ui/Dialog'
 import { Button } from '@/components/ui/Button'
 import { RichTextEditor } from '@/components/ui/RichTextEditor'
 import { extractPdf, type PdfExtractionResult } from '@/utils/pdfExtraction'
+import { resolveApiUrl } from '@/services/lawService'
 import { cn } from '@/utils/cn'
 
 type ChapterDraft = AdminLawChapter & {
@@ -31,6 +42,7 @@ type ChapterDraft = AdminLawChapter & {
 
 type ResourceDraft = Omit<Partial<AdminLegalResource>, 'chapters'> & {
   chapters?: ChapterDraft[]
+  pendingPdfFiles?: PendingPdfUpload[]
 }
 
 type DropTarget = {
@@ -73,12 +85,21 @@ const empty = (): ResourceDraft => ({
   sourceLabel: '',
   pdfUrl: '',
   pdfExtractedText: '',
+  pdfs: [],
+  pendingPdfFiles: [],
   subcategories: [],
   chapters: [],
 })
 
 const parseSubcategories = (value: string) =>
   value.split(',').map((s) => s.trim()).filter(Boolean)
+
+const formatBytes = (bytes?: number) => {
+  const value = Number(bytes) || 0
+  if (!value) return ''
+  if (value < 1024 * 1024) return `${Math.max(1, Math.round(value / 1024))} KB`
+  return `${(value / (1024 * 1024)).toFixed(1)} MB`
+}
 
 type PdfNotice = { tone: 'success' | 'warning' | 'error'; text: string }
 
@@ -108,6 +129,7 @@ export const LegalResourcesPage: React.FC = () => {
   }, [editing])
 
   const [pdfBusy, setPdfBusy] = useState(false)
+  const [saving, setSaving] = useState(false)
   const [pdfDragOver, setPdfDragOver] = useState(false)
   const [pdfProgress, setPdfProgress] = useState<{ file: number; files: number; page: number; total: number } | null>(null)
   const [pdfNotice, setPdfNotice] = useState<PdfNotice | null>(null)
@@ -136,6 +158,7 @@ export const LegalResourcesPage: React.FC = () => {
 
   const resetPdfState = () => {
     setPdfBusy(false)
+    setSaving(false)
     setPdfDragOver(false)
     setPdfProgress(null)
     setPdfNotice(null)
@@ -160,6 +183,8 @@ export const LegalResourcesPage: React.FC = () => {
     setEditing({
       ...r,
       subcategories: Array.isArray(r.subcategories) ? [...r.subcategories] : [],
+      pdfs: Array.isArray(r.pdfs) ? [...r.pdfs] : [],
+      pendingPdfFiles: [],
       chapters: draftChapters,
     })
     setExpanded({})
@@ -177,7 +202,16 @@ export const LegalResourcesPage: React.FC = () => {
   }
 
   const chapters = editing?.chapters || []
+  const storedPdfs = editing?.pdfs || []
+  const pendingPdfs = editing?.pendingPdfFiles || []
   const setChapters = (next: ChapterDraft[]) => setField('chapters', next)
+
+  const removeStoredPdf = (target: AdminPdfFile) => {
+    setField('pdfs', storedPdfs.filter((pdf) => (pdf.key || pdf.id) !== (target.key || target.id)))
+  }
+  const removePendingPdf = (index: number) => {
+    setField('pendingPdfFiles', pendingPdfs.filter((_, i) => i !== index))
+  }
 
   const addChapter = () => {
     const newCh = emptyChapter()
@@ -317,6 +351,7 @@ export const LegalResourcesPage: React.FC = () => {
         ...prev,
         pdfExtractedText: previousExtractedText,
         chapters: (prev.chapters || []).filter((ch) => ch._batchId !== batchId),
+        pendingPdfFiles: (prev.pendingPdfFiles || []).filter((pdf) => pdf.batchId !== batchId),
       }
     })
     setLastImport(null)
@@ -336,8 +371,8 @@ export const LegalResourcesPage: React.FC = () => {
     for (const file of selected) {
       if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') {
         rejected.push(`${file.name}: not a PDF`)
-      } else if (file.size > 40 * 1024 * 1024) {
-        rejected.push(`${file.name}: larger than 40 MB`)
+      } else if (file.size > 25 * 1024 * 1024) {
+        rejected.push(`${file.name}: larger than 25 MB`)
       } else {
         accepted.push(file)
       }
@@ -359,7 +394,10 @@ export const LegalResourcesPage: React.FC = () => {
 
     const succeeded: PdfExtractionResult[] = []
     const failures: string[] = [...rejected]
+    const pendingUploads: PendingPdfUpload[] = []
+    const batchId = `batch-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
     let emptyTextCount = 0
+    let openedPages = 0
 
     for (let index = 0; index < accepted.length; index += 1) {
       const file = accepted[index]
@@ -369,6 +407,15 @@ export const LegalResourcesPage: React.FC = () => {
         const result = await extractPdf(file, (progress) =>
           setPdfProgress({ file: index + 1, files: accepted.length, page: progress.page, total: progress.total }),
         )
+        openedPages += result.pageCount
+        // Every PDF that opens is stored and shown exactly as printed, even
+        // when it has no selectable text (scanned documents).
+        pendingUploads.push({
+          file,
+          label: file.name.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim(),
+          pageCount: result.pageCount,
+          batchId,
+        })
         if (!result.text.trim()) {
           emptyTextCount += 1
           continue
@@ -379,14 +426,12 @@ export const LegalResourcesPage: React.FC = () => {
       }
     }
 
-    if (!succeeded.length) {
+    if (!succeeded.length && !pendingUploads.length) {
       setPdfBusy(false)
       setPdfProgress(null)
       setPdfNotice({
         tone: 'error',
-        text: emptyTextCount
-          ? 'No selectable text was found in the selected PDFs. They are probably scanned documents — upload text-based PDFs or paste the content manually.'
-          : `PDF import failed. ${failures.join('; ')}`,
+        text: `PDF import failed. ${failures.join('; ')}`,
       })
       return
     }
@@ -400,7 +445,7 @@ export const LegalResourcesPage: React.FC = () => {
       .join('\n\n')
     const combined: PdfExtractionResult = {
       title: succeeded.find((result) => result.title)?.title || '',
-      pageCount: succeeded.reduce((total, result) => total + result.pageCount, 0),
+      pageCount: openedPages,
       text: combinedText,
       chapters: combinedChapters,
       stats: succeeded.reduce(
@@ -417,7 +462,6 @@ export const LegalResourcesPage: React.FC = () => {
 
     const firstFileTitle = accepted[0].name.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim()
     const detectedTitle = combined.title && !/\.(html?|docx?|pdf)$/i.test(combined.title) ? combined.title : ''
-    const batchId = `batch-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
     const existingCount = (editingRef.current?.chapters || []).length
     const previousExtractedText = editingRef.current?.pdfExtractedText || ''
     const incomingDrafts = combinedChapters.map((chapter) =>
@@ -428,11 +472,19 @@ export const LegalResourcesPage: React.FC = () => {
       if (!prev) return prev
       const existingChapters = prev.chapters || []
       const existingText = (prev.pdfExtractedText || '').trim()
+      const nextExtractedText = combinedText
+        ? existingText
+          ? `${existingText}\n\n${combinedText}`
+          : combinedText
+        : prev.pdfExtractedText
       return {
         ...prev,
         title: (prev.title || '').trim() ? prev.title : detectedTitle || firstFileTitle,
-        pdfExtractedText: existingText ? `${existingText}\n\n${combinedText}` : combinedText,
+        pdfExtractedText: nextExtractedText,
         chapters: incomingDrafts.length ? [...existingChapters, ...incomingDrafts] : existingChapters,
+        pendingPdfFiles: pendingUploads.length
+          ? [...(prev.pendingPdfFiles || []), ...pendingUploads]
+          : prev.pendingPdfFiles,
       }
     })
     if (incomingDrafts.length) {
@@ -441,16 +493,16 @@ export const LegalResourcesPage: React.FC = () => {
     setPdfBusy(false)
     setPdfProgress(null)
 
-    const pdfCount = succeeded.length
+    const pdfCount = pendingUploads.length
     const chapterCount = combinedChapters.length
     const parts = [
       existingCount > 0
-        ? `${pdfCount} PDF${pdfCount === 1 ? '' : 's'} imported (${combined.pageCount} page${combined.pageCount === 1 ? '' : 's'}): ${chapterCount} chapter${chapterCount === 1 ? '' : 's'} added after ${existingCount} existing chapter${existingCount === 1 ? '' : 's'}.`
-        : `${pdfCount} PDF${pdfCount === 1 ? '' : 's'} imported (${combined.pageCount} page${combined.pageCount === 1 ? '' : 's'}) into ${chapterCount} chapter${chapterCount === 1 ? '' : 's'}.`,
+        ? `${pdfCount} PDF${pdfCount === 1 ? '' : 's'} imported (${openedPages} page${openedPages === 1 ? '' : 's'}): ${chapterCount} chapter${chapterCount === 1 ? '' : 's'} added after ${existingCount} existing chapter${existingCount === 1 ? '' : 's'}.`
+        : `${pdfCount} PDF${pdfCount === 1 ? '' : 's'} imported (${openedPages} page${openedPages === 1 ? '' : 's'}) into ${chapterCount} chapter${chapterCount === 1 ? '' : 's'}.`,
     ]
-    if (emptyTextCount) parts.push(`${emptyTextCount} had no selectable text.`)
+    if (emptyTextCount) parts.push(`${emptyTextCount} had no selectable text, so only the original PDF will be shown.`)
     if (failures.length) parts.push(`Skipped: ${failures.join('; ')}.`)
-    parts.push('Drag chapters below to adjust their position, then save.')
+    parts.push('The original PDFs are uploaded when you press Save.')
 
     setPdfNotice({
       tone: failures.length || emptyTextCount ? 'warning' : 'success',
@@ -459,13 +511,29 @@ export const LegalResourcesPage: React.FC = () => {
   }
 
   const save = async () => {
-    if (!editing) return
-    const cleanedChapters: AdminLawChapter[] = (editing.chapters || []).map(({ _uid, _isNew, _batchId, ...rest }) => rest)
-    await adminActions.saveLegalResource({
-      ...editing,
-      chapters: cleanedChapters,
-    })
-    closeDialog()
+    if (!editing || saving) return
+    const cleanedChapters: AdminLawChapter[] = (editing.chapters || []).map(
+      ({ _uid, _isNew, _batchId, ...rest }) => rest,
+    )
+    setSaving(true)
+    setPdfNotice(null)
+    try {
+      await adminActions.saveLegalResource({
+        ...editing,
+        chapters: cleanedChapters,
+      })
+      closeDialog()
+    } catch (error) {
+      setPdfNotice({
+        tone: 'error',
+        text:
+          error instanceof Error
+            ? error.message
+            : 'The PDFs could not be uploaded. Please check your connection and try again.',
+      })
+    } finally {
+      setSaving(false)
+    }
   }
 
   const rows = filtered.map((r) => [
@@ -501,7 +569,14 @@ export const LegalResourcesPage: React.FC = () => {
         onClose={closeDialog}
         title={editing?.id ? 'Edit Legal Resource' : 'Add Legal Resource'}
         maxWidth="4xl"
-        footer={<><Button variant="ghost" onClick={closeDialog}>Cancel</Button><Button onClick={() => { void save() }}>Save</Button></>}
+        footer={
+          <>
+            <Button variant="ghost" onClick={closeDialog} disabled={saving}>Cancel</Button>
+            <Button onClick={() => { void save() }} disabled={saving || pdfBusy}>
+              {saving ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Saving…</> : 'Save'}
+            </Button>
+          </>
+        }
       >
         {editing && (
           <div className="space-y-6">
@@ -541,8 +616,8 @@ export const LegalResourcesPage: React.FC = () => {
                   </div>
                   <p className="mt-1 text-xs leading-5 text-slate-500">
                     {chapters.length > 0 || editing.id
-                      ? 'Upload or drop bare act PDFs to add new chapters to this legal resource without removing existing chapters. Drag chapters below to change their order; nothing is saved until you press Save.'
-                      : 'Upload or drop one or more bare act PDFs. LexQuora reads each document, detects headings and chapters, and adds them in selection order into the chapter editors below with formatted content. Nothing is saved until you press Save.'}
+                      ? 'Upload or drop bare act PDFs to add new chapters and keep the original documents. Readers can open the exact PDF on the public page, while the extracted chapters stay searchable. Nothing is saved until you press Save.'
+                      : 'Upload or drop one or more bare act PDFs. LexQuora stores each original file for faithful on-site reading, detects headings and chapters, and adds them in selection order below. Nothing is saved until you press Save.'}
                   </p>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
@@ -621,6 +696,84 @@ export const LegalResourcesPage: React.FC = () => {
               )}
             </div>
 
+            {(storedPdfs.length > 0 || pendingPdfs.length > 0) && (
+              <div className="rounded-xl border border-slate-200 bg-white">
+                <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-slate-50 px-4 py-3">
+                  <FileText className="h-4 w-4 text-amber-500" />
+                  <span className="text-sm font-semibold text-slate-800">Original PDFs</span>
+                  <span className="rounded-full bg-slate-200/80 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-slate-700">
+                    {storedPdfs.length + pendingPdfs.length}
+                  </span>
+                  <span className="w-full text-xs text-slate-500 sm:ml-auto sm:w-auto">
+                    The first PDF opens by default on the public page.
+                  </span>
+                </div>
+                <ul className="divide-y divide-slate-100">
+                  {storedPdfs.map((pdf, index) => (
+                    <li key={pdf.key || pdf.id || index} className="flex flex-wrap items-center gap-3 px-4 py-2.5">
+                      <FileText className="h-4 w-4 shrink-0 text-rose-500" />
+                      <div className="min-w-0 flex-1">
+                        <div className="truncate text-sm font-medium text-slate-800">
+                          {pdf.label || pdf.fileName}
+                        </div>
+                        <div className="truncate text-[11px] text-slate-500">
+                          {pdf.fileName}
+                          {pdf.pageCount ? ` · ${pdf.pageCount} pages` : ''}
+                          {pdf.size ? ` · ${formatBytes(pdf.size)}` : ''}
+                        </div>
+                      </div>
+                      {pdf.url && (
+                        <a
+                          href={resolveApiUrl(pdf.url)}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2.5 py-1 text-[11px] font-semibold text-slate-600 transition-colors hover:border-amber-300 hover:text-amber-700"
+                        >
+                          Open <ExternalLink className="h-3 w-3" />
+                        </a>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => removeStoredPdf(pdf)}
+                        title="Remove this PDF when the resource is saved"
+                        aria-label={`Remove ${pdf.fileName}`}
+                        className="rounded p-1.5 text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </li>
+                  ))}
+                  {pendingPdfs.map((pdf, index) => (
+                    <li key={`${pdf.file.name}-${index}`} className="flex flex-wrap items-center gap-3 bg-amber-50/40 px-4 py-2.5">
+                      <FileText className="h-4 w-4 shrink-0 text-amber-500" />
+                      <div className="min-w-0 flex-1">
+                        <div className="truncate text-sm font-medium text-slate-800">
+                          {pdf.label || pdf.file.name}
+                        </div>
+                        <div className="truncate text-[11px] text-slate-500">
+                          {pdf.file.name}
+                          {pdf.pageCount ? ` · ${pdf.pageCount} pages` : ''}
+                          {pdf.file.size ? ` · ${formatBytes(pdf.file.size)}` : ''}
+                        </div>
+                      </div>
+                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-800">
+                        Uploads on save
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => removePendingPdf(index)}
+                        title="Do not upload this PDF"
+                        aria-label={`Remove ${pdf.file.name}`}
+                        className="rounded p-1.5 text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-600"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Title" className="sm:col-span-2"><TextInput value={editing.title || ''} onChange={(e) => setField('title', e.target.value)} placeholder="e.g. Code of Civil Procedure, 1908" /></Field>
               <Field label="Short Title"><TextInput value={editing.shortTitle || ''} onChange={(e) => setField('shortTitle', e.target.value)} placeholder="e.g. CPC" /></Field>
@@ -635,7 +788,7 @@ export const LegalResourcesPage: React.FC = () => {
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Source URL"><TextInput value={editing.sourceUrl || ''} onChange={(e) => setField('sourceUrl', e.target.value)} placeholder="https://www.indiacode.nic.in/..." /></Field>
               <Field label="Source Label"><TextInput value={editing.sourceLabel || ''} onChange={(e) => setField('sourceLabel', e.target.value)} placeholder="India Code" /></Field>
-              <Field label="PDF URL" hint="Public link to the original PDF. Uploading above extracts content but does not host the file." className="sm:col-span-2"><TextInput value={editing.pdfUrl || ''} onChange={(e) => setField('pdfUrl', e.target.value)} placeholder="https://...bare-act.pdf" /></Field>
+              <Field label="External PDF URL (optional)" hint="Only needed when the act is also published elsewhere. PDFs uploaded above are hosted here and shown on the public page automatically." className="sm:col-span-2"><TextInput value={editing.pdfUrl || ''} onChange={(e) => setField('pdfUrl', e.target.value)} placeholder="https://...bare-act.pdf" /></Field>
             </div>
 
             <div className="rounded-xl border border-slate-200 overflow-hidden">

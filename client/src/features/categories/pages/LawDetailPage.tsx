@@ -9,8 +9,10 @@ import {
   ChevronDown,
   Clock,
   Copy,
+  Download,
   ExternalLink,
   Eye,
+  FileText,
   Landmark,
   Layers,
   Link2,
@@ -27,7 +29,7 @@ import {
 import { usePublicCms } from '@/hooks/usePublicCms'
 import { recordRecentAct } from '@/hooks/useRecentlyViewed'
 import { startSiteTour } from '@/features/tour/tour'
-import { getLawBySlug, getLaws, recordLawView, type LawApiItem } from '@/services/lawService'
+import { getLawBySlug, getLaws, lawPdfUrl, recordLawView, type LawApiItem } from '@/services/lawService'
 
 type ApiChapter = { id?: number; title: string; content: string }
 
@@ -95,6 +97,8 @@ export function LawDetailPage() {
   const [copied, setCopied] = useState(false)
   const [copiedChapter, setCopiedChapter] = useState<string | null>(null)
   const [progress, setProgress] = useState(0)
+  const [viewMode, setViewMode] = useState<'pdf' | 'text'>('text')
+  const [activePdfIndex, setActivePdfIndex] = useState(0)
 
   useEffect(() => {
     let alive = true
@@ -126,6 +130,11 @@ export function LawDetailPage() {
         const data = await getLawBySlug(lawSlug)
         if (!alive) return
         setLaw(data)
+        const stored = Array.isArray(data.pdfs) ? data.pdfs : []
+        setActivePdfIndex(0)
+        // When the act ships with its original PDF, show that faithful copy
+        // first; the extracted chapters remain one click away.
+        setViewMode(stored.length ? 'pdf' : 'text')
         const list = Array.isArray(data.chapters) ? data.chapters : []
         if (list.length) setOpenChapters(new Set([chapterKey(list[0], 0)]))
       } catch (e: any) {
@@ -149,6 +158,13 @@ export function LawDetailPage() {
   }, [law])
 
   const chapters: ApiChapter[] = useMemo(() => (Array.isArray(law?.chapters) ? law!.chapters : []), [law])
+
+  const pdfFiles = useMemo(
+    () => (Array.isArray(law?.pdfs) ? law!.pdfs.filter((pdf) => Boolean(pdf.url || pdf.key)) : []),
+    [law]
+  )
+  const activePdf = pdfFiles[Math.min(activePdfIndex, Math.max(0, pdfFiles.length - 1))]
+  const activePdfSrc = activePdf ? lawPdfUrl(activePdf) : ''
 
   const chapterEntries = useMemo(
     () =>
@@ -202,6 +218,7 @@ export function LawDetailPage() {
     if (!law) return
     const target = resolveChapterKey(location.hash, chapterEntries)
     if (!target) return
+    setViewMode('text')
     setOpenChapters((prev) => new Set(prev).add(target))
     const timer = window.setTimeout(() => {
       document.getElementById(`chapter-${target}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -273,6 +290,9 @@ export function LawDetailPage() {
   }
 
   const printAct = () => {
+    // Printing uses the extracted chapters so the on-page watermark and page
+    // styling apply; an embedded PDF iframe cannot be printed reliably.
+    setViewMode('text')
     setOpenChapters(new Set(chapterEntries.map((entry) => entry.key)))
     window.setTimeout(() => window.print(), 150)
   }
@@ -439,7 +459,7 @@ export function LawDetailPage() {
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
           <div className="min-w-0">
             {/* Chapter toolbar */}
-            <div data-tour="act-toolbar" className="no-print mb-4 rounded-[22px] border border-[#EEE6DC] bg-white p-4 shadow-[0_12px_34px_rgba(48,35,18,0.045)] md:p-5">
+            <div data-tour="act-toolbar" className={`no-print mb-4 rounded-[22px] border border-[#EEE6DC] bg-white p-4 shadow-[0_12px_34px_rgba(48,35,18,0.045)] md:p-5 ${viewMode === 'pdf' ? 'hidden' : ''}`}>
               <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                 <div>
                   <h2 className="text-lg font-black tracking-[-0.03em] text-[#171936]">Chapters</h2>
@@ -488,8 +508,103 @@ export function LawDetailPage() {
               </div>
             </div>
 
+            {pdfFiles.length > 0 && (
+              <div className="no-print mb-4 flex flex-wrap items-center gap-3">
+                <div className="inline-flex rounded-full border border-[#E6DCCB] bg-white p-1 shadow-[0_6px_18px_rgba(48,35,18,0.05)]">
+                  <button
+                    type="button"
+                    onClick={() => setViewMode('pdf')}
+                    className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition-colors ${
+                      viewMode === 'pdf'
+                        ? 'bg-[#171936] text-white'
+                        : 'text-[#5D5867] hover:text-[#5F42D9]'
+                    }`}
+                  >
+                    <FileText className="h-3.5 w-3.5" /> Original PDF
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setViewMode('text')}
+                    className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold transition-colors ${
+                      viewMode === 'text'
+                        ? 'bg-[#171936] text-white'
+                        : 'text-[#5D5867] hover:text-[#5F42D9]'
+                    }`}
+                  >
+                    <BookOpen className="h-3.5 w-3.5" /> Read as text
+                  </button>
+                </div>
+                <span className="text-[11px] font-semibold text-[#8A8296]">
+                  The PDF is the exact document supplied by the publisher.
+                </span>
+              </div>
+            )}
+
+            {viewMode === 'pdf' && activePdf && (
+              <div
+                id="original-pdf"
+                className="mb-5 scroll-mt-24 overflow-hidden rounded-[24px] border border-[#EEE6DC] bg-white shadow-[0_12px_34px_rgba(48,35,18,0.06)]"
+              >
+                <div className="flex flex-wrap items-center gap-2 border-b border-[#EEE6DC] bg-[#FFFDF8] px-4 py-3">
+                  <FileText className="h-4 w-4 shrink-0 text-[#C25413]" />
+                  {pdfFiles.length > 1 ? (
+                    <select
+                      value={activePdfIndex}
+                      onChange={(event) => setActivePdfIndex(Number(event.target.value))}
+                      aria-label="Choose a PDF to read"
+                      className="max-w-full rounded-lg border border-[#E6DCCB] bg-white px-3 py-1.5 text-xs font-bold text-[#171936] outline-none focus:border-[#C9B7FA] focus:ring-2 focus:ring-[#E9DEFF]/60"
+                    >
+                      {pdfFiles.map((pdf, index) => (
+                        <option key={pdf.key || pdf.id || index} value={index}>
+                          {pdf.label || pdf.fileName}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <span className="min-w-0 truncate text-sm font-bold text-[#171936]">
+                      {activePdf.label || activePdf.fileName}
+                    </span>
+                  )}
+                  {activePdf.pageCount ? (
+                    <span className="rounded-full bg-[#FFF3CA] px-2 py-0.5 text-[10px] font-bold text-[#9A7300]">
+                      {activePdf.pageCount} pages
+                    </span>
+                  ) : null}
+                  <div className="ml-auto flex flex-wrap items-center gap-2">
+                    <a
+                      href={activePdfSrc}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#E6DCCB] bg-white px-3 py-1.5 text-[11px] font-bold text-[#5D5867] transition-colors hover:border-[#C9B7FA] hover:text-[#5F42D9]"
+                    >
+                      Open <ExternalLink className="h-3 w-3" />
+                    </a>
+                    <a
+                      href={activePdfSrc}
+                      download={activePdf.fileName}
+                      className="inline-flex items-center gap-1.5 rounded-lg bg-[#171936] px-3 py-1.5 text-[11px] font-bold text-white transition-transform hover:-translate-y-0.5"
+                    >
+                      Download <Download className="h-3 w-3" />
+                    </a>
+                  </div>
+                </div>
+                <div className="bg-[#F3EFE7] p-2 md:p-3">
+                  <iframe
+                    key={activePdfSrc}
+                    src={activePdfSrc}
+                    title={activePdf.label || activePdf.fileName || 'Original PDF'}
+                    className="h-[78vh] min-h-[520px] w-full rounded-xl border border-[#E6DCCB] bg-white"
+                  />
+                </div>
+                <p className="border-t border-[#EFE9E0] px-4 py-3 text-[11px] leading-5 text-[#8A8296]">
+                  Showing the original document for a faithful, page-for-page reading experience.
+                  If your browser cannot display PDFs inline, use Open or Download.
+                </p>
+              </div>
+            )}
+
             {/* Chapters */}
-            {filteredEntries.length === 0 ? (
+            {viewMode === 'text' && (filteredEntries.length === 0 ? (
               <div className="rounded-[24px] border border-dashed border-[#E8D9C7] bg-white p-12 text-center">
                 <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-[#FFF3CA] text-[#9A7300]">
                   <BookOpen className="h-6 w-6" />
@@ -619,7 +734,7 @@ export function LawDetailPage() {
                   )
                 })}
               </div>
-            )}
+            ))}
 
             {/* Prev / next */}
             {(previousLaw || nextLaw) && (
@@ -778,6 +893,11 @@ export function LawDetailPage() {
         .law-rich code { background: #F1ECE2; border-radius: 0.3rem; padding: 0.1em 0.35em; font-size: 0.9em; }
         .law-rich pre code { background: transparent; padding: 0; }
         .law-rich hr { border: 0; border-top: 1px solid #E7E2DB; margin: 1.2em 0; }
+        .law-rich .pdf-footnote-rule { border-top-color: #CFC7BA; }
+        .law-rich .pdf-footnote { color: #5F5A66; }
+        .law-rich sup, .law-rich sub { font-size: 0.7em; line-height: 0; }
+        .law-rich sup { vertical-align: super; }
+        .law-rich sub { vertical-align: sub; }
         .law-rich a { color: #5F42D9; text-decoration: underline; text-underline-offset: 2px; font-weight: 600; }
         .law-rich img { max-width: 100%; height: auto; border-radius: 0.6rem; margin: 0.6em 0; }
         .law-rich mark { background: #FDE68A; padding: 0.05em 0.15em; border-radius: 0.15rem; }

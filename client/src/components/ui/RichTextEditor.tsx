@@ -183,6 +183,11 @@ export const RichTextEditor: React.FC<Props> = ({ value, onChange, placeholder, 
         .rte-prose code { background: #334155; color: #e2e8f0; border-radius: 0.25rem; padding: 0.1em 0.35em; font-size: 0.9em; }
         .rte-prose pre code { background: transparent; padding: 0; }
         .rte-prose hr { border: 0; border-top: 1px solid #334155; margin: 1em 0; }
+        .rte-prose .pdf-footnote-rule { border-top-color: #475569; }
+        .rte-prose .pdf-footnote { color: #94a3b8; }
+        .rte-prose sup, .rte-prose sub { font-size: 0.7em; line-height: 0; }
+        .rte-prose sup { vertical-align: super; }
+        .rte-prose sub { vertical-align: sub; }
         .rte-prose a { color: #93c5fd; text-decoration: underline; }
         .rte-prose img { max-width: 100%; height: auto; border-radius: 0.5rem; margin: 0.5em 0; }
         .rte-prose mark { background: #854d0e; color: #fef9c3; padding: 0.05em 0.15em; border-radius: 0.15rem; }

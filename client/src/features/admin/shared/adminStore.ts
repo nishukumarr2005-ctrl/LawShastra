@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import * as api from '@/services/adminApi'
-import { invalidatePublicCms } from '@/services/lawService'
+import { invalidatePublicCms, deleteLawPdf, uploadLawPdf, type LawPdfFile } from '@/services/lawService'
 import type { FooterConfig } from '@/types/site'
 import { DEFAULT_FOOTER_CONFIG } from '@/data/siteDefaults'
 
@@ -55,6 +55,17 @@ export interface AdminLawChapter {
   content: string
 }
 
+/** A PDF already stored in LexQuora and attached to the resource. */
+export type AdminPdfFile = LawPdfFile
+
+/** A PDF picked in this editing session; uploaded when the resource is saved. */
+export type PendingPdfUpload = {
+  file: File
+  label: string
+  pageCount?: number | null
+  batchId?: string
+}
+
 export interface AdminLegalResource {
   id: number
   title: string
@@ -68,6 +79,7 @@ export interface AdminLegalResource {
   sourceLabel?: string
   pdfUrl?: string
   pdfExtractedText?: string
+  pdfs?: AdminPdfFile[]
   subcategories: string[]
   chapters: AdminLawChapter[]
   views?: number
@@ -402,6 +414,17 @@ const mapLaw = (l: any): AdminLegalResource => ({
   sourceLabel: l.sourceLabel || '',
   pdfUrl: l.pdfUrl || '',
   pdfExtractedText: l.pdfExtractedText || '',
+  pdfs: Array.isArray(l.pdfs)
+    ? l.pdfs.map((pdf: any) => ({
+        id: pdf.id,
+        key: pdf.key || '',
+        fileName: pdf.fileName || 'document.pdf',
+        label: pdf.label || '',
+        size: Number(pdf.size) || 0,
+        pageCount: pdf.pageCount ?? null,
+        url: pdf.url || (pdf.key ? `/public/pdfs/${pdf.key}` : ''),
+      }))
+    : [],
   subcategories: Array.isArray(l.subcategories) ? l.subcategories : l.subcategory ? [l.subcategory] : [],
   chapters: Array.isArray(l.chapters)
     ? l.chapters.map((c: any) => ({ id: c.id, title: c.title || '', content: c.content || '' }))
@@ -587,25 +610,62 @@ export const adminActions = {
   },
 
   // Legal resources
-  async saveLegalResource(input: Partial<AdminLegalResource> & { id?: number }) {
-    const payload = {
-      title: input.title || 'Untitled Resource',
-      shortTitle: input.shortTitle || '',
-      slug: input.slug || undefined,
-      category: input.category || 'Civil Law',
-      jurisdiction: input.jurisdiction || 'India',
-      status: input.status || 'Draft',
-      summary: input.summary || '',
-      sourceUrl: input.sourceUrl || '',
-      sourceLabel: input.sourceLabel || '',
-      pdfUrl: input.pdfUrl || '',
-      pdfExtractedText: input.pdfExtractedText || '',
-      subcategories: Array.isArray(input.subcategories) ? input.subcategories.filter(Boolean) : [],
-      chapters: Array.isArray(input.chapters)
-        ? input.chapters.map((c) => ({ title: c.title || 'Untitled chapter', content: c.content || '' }))
-        : [],
+  async saveLegalResource(
+    input: Partial<AdminLegalResource> & { id?: number; pendingPdfFiles?: PendingPdfUpload[] },
+  ) {
+    const pending = Array.isArray(input.pendingPdfFiles) ? input.pendingPdfFiles : []
+    const uploaded: AdminPdfFile[] = []
+
+    const discardUploads = async () => {
+      if (!uploaded.length) return
+      await Promise.all(uploaded.map((pdf) => (pdf.key ? deleteLawPdf(pdf.key).catch(() => undefined) : undefined)))
     }
+
     try {
+      // Upload any PDFs picked during this editing session first. A failure here
+      // must stop the save so the user does not lose the document silently.
+      for (const item of pending) {
+        const stored = await uploadLawPdf(item.file, {
+          label: item.label,
+          pageCount: item.pageCount,
+        })
+        uploaded.push({
+          key: stored.key,
+          fileName: stored.fileName,
+          label: stored.label || item.label,
+          size: stored.size,
+          pageCount: stored.pageCount ?? item.pageCount ?? null,
+          url: stored.url,
+        })
+      }
+
+      const pdfs = [...(Array.isArray(input.pdfs) ? input.pdfs : []), ...uploaded]
+
+      const payload = {
+        title: input.title || 'Untitled Resource',
+        shortTitle: input.shortTitle || '',
+        slug: input.slug || undefined,
+        category: input.category || 'Civil Law',
+        jurisdiction: input.jurisdiction || 'India',
+        status: input.status || 'Draft',
+        summary: input.summary || '',
+        sourceUrl: input.sourceUrl || '',
+        sourceLabel: input.sourceLabel || '',
+        pdfUrl: input.pdfUrl || '',
+        pdfExtractedText: input.pdfExtractedText || '',
+        pdfs: pdfs.map((pdf) => ({
+          key: pdf.key,
+          fileName: pdf.fileName,
+          label: pdf.label || '',
+          size: pdf.size || 0,
+          pageCount: pdf.pageCount ?? null,
+        })),
+        subcategories: Array.isArray(input.subcategories) ? input.subcategories.filter(Boolean) : [],
+        chapters: Array.isArray(input.chapters)
+          ? input.chapters.map((c) => ({ title: c.title || 'Untitled chapter', content: c.content || '' }))
+          : [],
+      }
+
       if (input.id) {
         const saved = await api.updateLegalResource(input.id, payload)
         setState((p) => ({ ...p, legalResources: p.legalResources.map((r) => (r.id === input.id ? mapLaw(saved) : r)) }))
@@ -614,7 +674,31 @@ export const adminActions = {
         setState((p) => ({ ...p, legalResources: [mapLaw(created), ...p.legalResources] }))
       }
       log(input.id ? 'Updated legal resource' : 'Created legal resource', payload.title, 'success')
-    } catch {
+    } catch (error) {
+      // Never leave uploaded files behind when the resource itself failed to
+      // save, and surface the failure so the editor keeps the user's work.
+      if (uploaded.length) {
+        await discardUploads()
+        throw error
+      }
+      const payload = {
+        title: input.title || 'Untitled Resource',
+        shortTitle: input.shortTitle || '',
+        slug: input.slug || undefined,
+        category: input.category || 'Civil Law',
+        jurisdiction: input.jurisdiction || 'India',
+        status: input.status || 'Draft',
+        summary: input.summary || '',
+        sourceUrl: input.sourceUrl || '',
+        sourceLabel: input.sourceLabel || '',
+        pdfUrl: input.pdfUrl || '',
+        pdfExtractedText: input.pdfExtractedText || '',
+        subcategories: Array.isArray(input.subcategories) ? input.subcategories.filter(Boolean) : [],
+        chapters: (Array.isArray(input.chapters) ? input.chapters : []).map((c) => ({
+          title: c.title || 'Untitled chapter',
+          content: c.content || '',
+        })),
+      }
       const item = {
         id: input.id || uid(),
         ...payload,

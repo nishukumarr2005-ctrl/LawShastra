@@ -1,4 +1,5 @@
 import { prisma } from '../config/database.js'
+import { deletePdfByKey } from './pdfStorage.service.js'
 
 const slugify = (value = '') =>
   value
@@ -17,6 +18,31 @@ const toDbStatus = (status) => {
   if (status === 'Published') return 'PUBLISHED'
   if (status === 'Review') return 'REVIEW'
   return 'DRAFT'
+}
+
+const PDF_KEY_PATTERN = /^[a-z0-9-]{36}\.pdf$/i
+
+/** Sanitises the `pdfs` array sent by the admin before it reaches D1. */
+const normalizePdfRows = (pdfs) => {
+  if (!Array.isArray(pdfs)) return []
+
+  const seen = new Set()
+  return pdfs
+    .filter((pdf) => pdf && PDF_KEY_PATTERN.test(String(pdf.key || '')))
+    .filter((pdf) => {
+      const key = String(pdf.key)
+      if (seen.has(key)) return false
+      seen.add(key)
+      return true
+    })
+    .map((pdf, index) => ({
+      key: String(pdf.key),
+      fileName: String(pdf.fileName || 'document.pdf').slice(0, 180),
+      label: pdf.label ? String(pdf.label).slice(0, 160) : null,
+      size: Number(pdf.size) > 0 ? Math.floor(Number(pdf.size)) : 0,
+      pageCount: Number(pdf.pageCount) > 0 ? Math.floor(Number(pdf.pageCount)) : null,
+      sortOrder: index,
+    }))
 }
 
 const ensureCategory = async (categoryName) => {
@@ -48,6 +74,17 @@ const normalizeLaw = (law) => ({
     title: chapter.title,
     content: chapter.content,
   })),
+  pdfs: Array.isArray(law.pdfs)
+    ? law.pdfs.map((pdf) => ({
+        id: pdf.id,
+        key: pdf.key,
+        fileName: pdf.fileName,
+        label: pdf.label || '',
+        size: pdf.size || 0,
+        pageCount: pdf.pageCount ?? null,
+        url: `/public/pdfs/${pdf.key}`,
+      }))
+    : [],
   status: toDisplayStatus(law.status),
 })
 
@@ -58,6 +95,7 @@ export const getAllLaws = async () => {
       category: true,
       subcategories: { orderBy: { id: 'asc' } },
       chapters: { orderBy: { id: 'asc' } },
+      pdfs: { orderBy: { sortOrder: 'asc' } },
     },
   })
 
@@ -73,6 +111,7 @@ export const getPublicLaws = async () => {
       category: true,
       subcategories: { orderBy: { id: 'asc' } },
       chapters: { orderBy: { id: 'asc' } },
+      pdfs: { orderBy: { sortOrder: 'asc' } },
     },
   })
 
@@ -102,6 +141,7 @@ export const getLawById = async (id) => {
       category: true,
       subcategories: { orderBy: { id: 'asc' } },
       chapters: { orderBy: { id: 'asc' } },
+      pdfs: { orderBy: { sortOrder: 'asc' } },
     },
   })
 
@@ -119,6 +159,7 @@ export const getLawBySlug = async (slug) => {
       category: true,
       subcategories: { orderBy: { id: 'asc' } },
       chapters: { orderBy: { id: 'asc' } },
+      pdfs: { orderBy: { sortOrder: 'asc' } },
     },
   })
 
@@ -137,6 +178,7 @@ export const getPublicLawBySlug = async (slug) => {
       category: true,
       subcategories: { orderBy: { id: 'asc' } },
       chapters: { orderBy: { id: 'asc' } },
+      pdfs: { orderBy: { sortOrder: 'asc' } },
     },
   })
 
@@ -154,6 +196,7 @@ export const createLaw = async (payload = {}) => {
 
   const legalSubcategories = Array.isArray(payload.subcategories) ? payload.subcategories : payload.subcategory ? [payload.subcategory] : []
   const chapters = Array.isArray(payload.chapters) ? payload.chapters : []
+  const legalPdfs = normalizePdfRows(payload.pdfs)
 
   const law = await prisma.law.create({
     data: {
@@ -175,11 +218,13 @@ export const createLaw = async (payload = {}) => {
           content: chapter.content || '',
         })),
       },
+      ...(legalPdfs.length ? { pdfs: { create: legalPdfs } } : {}),
     },
     include: {
       category: true,
       subcategories: true,
       chapters: true,
+      pdfs: { orderBy: { sortOrder: 'asc' } },
     },
   })
 
@@ -213,6 +258,7 @@ export const updateLaw = async (id, payload = {}) => {
       category: true,
       subcategories: true,
       chapters: true,
+      pdfs: { orderBy: { sortOrder: 'asc' } },
     },
   })
 
@@ -236,10 +282,37 @@ export const updateLaw = async (id, payload = {}) => {
     })
   }
 
+  if (Array.isArray(payload.pdfs)) {
+    const nextPdfs = normalizePdfRows(payload.pdfs)
+    const previousPdfs = await prisma.lawPdf.findMany({ where: { lawId: updated.id } })
+
+    await prisma.lawPdf.deleteMany({ where: { lawId: updated.id } })
+    if (nextPdfs.length) {
+      await prisma.lawPdf.createMany({
+        data: nextPdfs.map((pdf) => ({ ...pdf, lawId: updated.id })),
+      })
+    }
+
+    // Drop the stored files that were detached during this save.
+    const keep = new Set(nextPdfs.map((pdf) => pdf.key))
+    const removed = previousPdfs.filter((pdf) => !keep.has(pdf.key)).map((pdf) => pdf.key)
+    await Promise.all(removed.map((key) => deletePdfByKey(key)))
+  }
+
   return getLawById(updated.id)
 }
 
 export const deleteLaw = async (id) => {
-  await prisma.law.delete({ where: { id: Number(id) } })
+  const numericId = Number(id)
+  const existing = await prisma.law.findUnique({
+    where: { id: numericId },
+    include: { pdfs: true },
+  })
+
+  await prisma.law.delete({ where: { id: numericId } })
+
+  const keys = (existing?.pdfs || []).map((pdf) => pdf.key)
+  await Promise.all(keys.map((key) => deletePdfByKey(key)))
+
   return true
 }
