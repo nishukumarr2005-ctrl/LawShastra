@@ -44,7 +44,13 @@ export async function apiRequest<T>(endpoint: string, options: { method?: string
     } catch {
       // ignore storage errors
     }
-    if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/admin/login')) {
+    // Only send signed-in staff to the login screen. Public visitors must never
+    // be bounced out of the website because of a stale admin token in storage.
+    if (
+      typeof window !== 'undefined' &&
+      window.location.pathname.startsWith('/admin') &&
+      !window.location.pathname.startsWith('/admin/login')
+    ) {
       const current = window.location.pathname + window.location.search
       window.location.assign(`/admin/login?redirect=${encodeURIComponent(current)}`)
     }

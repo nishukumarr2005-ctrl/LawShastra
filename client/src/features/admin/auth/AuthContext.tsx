@@ -50,7 +50,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [isLoading] = useState(false)
 
   useEffect(() => {
-    if (user || token) {
+    // Admin CMS data is only needed inside /admin. Hydrating on public pages
+    // with an old token can produce a 401 and interrupt public browsing.
+    const isAdminRoute =
+      typeof window !== 'undefined' && window.location.pathname.startsWith('/admin')
+    if (isAdminRoute && (user || token)) {
       void adminActions.hydrate()
     }
   }, [user, token])
