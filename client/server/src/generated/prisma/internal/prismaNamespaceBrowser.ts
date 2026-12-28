@@ -56,6 +56,7 @@ export const ModelName = {
   Category: 'Category',
   Law: 'Law',
   LawPdf: 'LawPdf',
+  LawPdfPage: 'LawPdfPage',
   Subcategory: 'Subcategory',
   Chapter: 'Chapter',
   Course: 'Course',
@@ -155,6 +156,7 @@ export const LawScalarFieldEnum = {
   status: 'status',
   pdfUrl: 'pdfUrl',
   pdfExtractedText: 'pdfExtractedText',
+  pdfHtml: 'pdfHtml',
   views: 'views',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -176,6 +178,20 @@ export const LawPdfScalarFieldEnum = {
 } as const
 
 export type LawPdfScalarFieldEnum = (typeof LawPdfScalarFieldEnum)[keyof typeof LawPdfScalarFieldEnum]
+
+
+export const LawPdfPageScalarFieldEnum = {
+  id: 'id',
+  lawPdfId: 'lawPdfId',
+  pageNumber: 'pageNumber',
+  key: 'key',
+  width: 'width',
+  height: 'height',
+  size: 'size',
+  text: 'text'
+} as const
+
+export type LawPdfPageScalarFieldEnum = (typeof LawPdfPageScalarFieldEnum)[keyof typeof LawPdfPageScalarFieldEnum]
 
 
 export const SubcategoryScalarFieldEnum = {

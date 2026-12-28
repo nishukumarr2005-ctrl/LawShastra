@@ -1,4 +1,10 @@
 ﻿import { prisma } from '../../config/database.js'
+import {
+  isBannerVisible,
+  isPublishedStatus,
+} from '../../config/contentStatus.js'
+
+export { isBannerVisible }
 
 const uid = () => Date.now() + Math.floor(Math.random() * 1000)
 const now = () => new Date()
@@ -548,8 +554,7 @@ export async function toggleFlag(id) {
   return update('featureFlags', id, { enabled: !item.enabled })
 }
 
-const isPublished = (v) => String(v || '').toLowerCase() === 'published'
-const isBannerActive = (v) => ['active', 'published'].includes(String(v || '').toLowerCase())
+const isPublished = isPublishedStatus
 
 /**
  * Record one view for a published article and return the new total.
@@ -567,23 +572,16 @@ export async function incrementArticleViews(slug) {
   return updated.views
 }
 
-export function isBannerVisible(banner, at = new Date()) {
-  if (!isBannerActive(banner?.status)) return false
-  const start = toDate(banner.startAt)
-  const end = toDate(banner.endAt)
-  if (start && at < start) return false
-  if (end && at > end) return false
-  return true
-}
-
 export async function getPublicCmsData() {
   await ensureAllSeeds()
-  const [homepageBlocks, banners, pages, articles, seoEntries] = await Promise.all([
+  const [homepageBlocks, banners, pages, articles, seoEntries, visibilityRules, featureFlags] = await Promise.all([
     list('homepageBlocks'),
     list('banners'),
     list('pages'),
     list('articles'),
     list('seoEntries'),
+    list('visibilityRules'),
+    list('featureFlags'),
   ])
   return {
     homepageBlocks: homepageBlocks.filter((b) => b.enabled !== false).sort((a, b) => (toInt(a.order, 0) - toInt(b.order, 0)) || (a.id - b.id)),
@@ -591,6 +589,10 @@ export async function getPublicCmsData() {
     pages: pages.filter((p) => isPublished(p.status)).map(({ id, title, slug, status, template, content, updatedAt }) => ({ id, title, slug, status, template, content, updatedAt })),
     articles: articles.filter((a) => isPublished(a.status)).map(({ id, title, slug, categoryId, excerpt, content, status, author, tags, views, updatedAt }) => ({ id, title, slug, categoryId, excerpt, content, status, author, tags: Array.isArray(tags) ? tags : parseJson(tags, []), views: Number(views) || 0, updatedAt })),
     seoEntries: seoEntries.map(({ id, path, title, description, noindex, image, canonicalUrl, nofollow }) => ({ id, path, title, description, noindex, image, canonicalUrl, nofollow })),
+    // Site-wide rendering switches. Only enabled flags are exposed so the
+    // public site never needs to interpret the admin's internal state.
+    featureFlags: featureFlags.filter((flag) => flag.enabled).map(({ key, label, description }) => ({ key, label, description })),
+    visibilityRules: visibilityRules.map(({ id, component, desktop, tablet, mobile, note }) => ({ id, component, desktop, tablet, mobile, note })),
   }
 }
 

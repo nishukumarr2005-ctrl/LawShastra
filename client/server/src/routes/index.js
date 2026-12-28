@@ -8,7 +8,8 @@ import adminCategoryRoutes from './admin/categories.routes.js'
 import adminCmsRoutes from './admin/cms.routes.js'
 import publicCategoryRoutes from './public/categories.routes.js'
 import publicCatalogRoutes from './public/catalog.routes.js'
-import { adminPdfRoutes, publicPdfRoutes } from './pdfStorage.routes.js'
+import { adminPdfRoutes, publicPageRoutes } from './pdfStorage.routes.js'
+import pdfRoutes from './pdf.routes.js'
 import { getDashboardController } from '../controllers/dashboard.controller.js'
 import { authenticate } from '../middlewares/auth.js'
 
@@ -24,11 +25,13 @@ router.use('/admin/categories', adminCategoryRoutes)
 // Mount PDF storage before the generic /admin CMS router so uploads keep
 // their own binary body parser and permission checks.
 router.use('/admin/pdfs', adminPdfRoutes)
+router.use('/pdf', pdfRoutes)
 router.use('/admin', adminCmsRoutes)
 
 // Public API
 router.use('/public/categories', publicCategoryRoutes)
-router.use('/public/pdfs', publicPdfRoutes)
+// Rendered PDF page images only; no route exposes the original PDF file.
+router.use('/public/act-pages', publicPageRoutes)
 router.use('/public', publicCatalogRoutes)
 
 // Existing endpoints preserved for full backward compatibility

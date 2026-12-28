@@ -265,6 +265,7 @@ export type LawPdfWhereInput = {
   sortOrder?: Prisma.IntFilter<"LawPdf"> | number
   createdAt?: Prisma.DateTimeFilter<"LawPdf"> | Date | string
   law?: Prisma.XOR<Prisma.LawScalarRelationFilter, Prisma.LawWhereInput>
+  pages?: Prisma.LawPdfPageListRelationFilter
 }
 
 export type LawPdfOrderByWithRelationInput = {
@@ -278,6 +279,7 @@ export type LawPdfOrderByWithRelationInput = {
   sortOrder?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   law?: Prisma.LawOrderByWithRelationInput
+  pages?: Prisma.LawPdfPageOrderByRelationAggregateInput
 }
 
 export type LawPdfWhereUniqueInput = Prisma.AtLeast<{
@@ -294,6 +296,7 @@ export type LawPdfWhereUniqueInput = Prisma.AtLeast<{
   sortOrder?: Prisma.IntFilter<"LawPdf"> | number
   createdAt?: Prisma.DateTimeFilter<"LawPdf"> | Date | string
   law?: Prisma.XOR<Prisma.LawScalarRelationFilter, Prisma.LawWhereInput>
+  pages?: Prisma.LawPdfPageListRelationFilter
 }, "id" | "key">
 
 export type LawPdfOrderByWithAggregationInput = {
@@ -337,6 +340,7 @@ export type LawPdfCreateInput = {
   sortOrder?: number
   createdAt?: Date | string
   law: Prisma.LawCreateNestedOneWithoutPdfsInput
+  pages?: Prisma.LawPdfPageCreateNestedManyWithoutPdfInput
 }
 
 export type LawPdfUncheckedCreateInput = {
@@ -349,6 +353,7 @@ export type LawPdfUncheckedCreateInput = {
   pageCount?: number | null
   sortOrder?: number
   createdAt?: Date | string
+  pages?: Prisma.LawPdfPageUncheckedCreateNestedManyWithoutPdfInput
 }
 
 export type LawPdfUpdateInput = {
@@ -360,6 +365,7 @@ export type LawPdfUpdateInput = {
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   law?: Prisma.LawUpdateOneRequiredWithoutPdfsNestedInput
+  pages?: Prisma.LawPdfPageUpdateManyWithoutPdfNestedInput
 }
 
 export type LawPdfUncheckedUpdateInput = {
@@ -372,6 +378,7 @@ export type LawPdfUncheckedUpdateInput = {
   pageCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pages?: Prisma.LawPdfPageUncheckedUpdateManyWithoutPdfNestedInput
 }
 
 export type LawPdfCreateManyInput = {
@@ -470,6 +477,11 @@ export type LawPdfSumOrderByAggregateInput = {
   sortOrder?: Prisma.SortOrder
 }
 
+export type LawPdfScalarRelationFilter = {
+  is?: Prisma.LawPdfWhereInput
+  isNot?: Prisma.LawPdfWhereInput
+}
+
 export type LawPdfCreateNestedManyWithoutLawInput = {
   create?: Prisma.XOR<Prisma.LawPdfCreateWithoutLawInput, Prisma.LawPdfUncheckedCreateWithoutLawInput> | Prisma.LawPdfCreateWithoutLawInput[] | Prisma.LawPdfUncheckedCreateWithoutLawInput[]
   connectOrCreate?: Prisma.LawPdfCreateOrConnectWithoutLawInput | Prisma.LawPdfCreateOrConnectWithoutLawInput[]
@@ -512,6 +524,20 @@ export type LawPdfUncheckedUpdateManyWithoutLawNestedInput = {
   deleteMany?: Prisma.LawPdfScalarWhereInput | Prisma.LawPdfScalarWhereInput[]
 }
 
+export type LawPdfCreateNestedOneWithoutPagesInput = {
+  create?: Prisma.XOR<Prisma.LawPdfCreateWithoutPagesInput, Prisma.LawPdfUncheckedCreateWithoutPagesInput>
+  connectOrCreate?: Prisma.LawPdfCreateOrConnectWithoutPagesInput
+  connect?: Prisma.LawPdfWhereUniqueInput
+}
+
+export type LawPdfUpdateOneRequiredWithoutPagesNestedInput = {
+  create?: Prisma.XOR<Prisma.LawPdfCreateWithoutPagesInput, Prisma.LawPdfUncheckedCreateWithoutPagesInput>
+  connectOrCreate?: Prisma.LawPdfCreateOrConnectWithoutPagesInput
+  upsert?: Prisma.LawPdfUpsertWithoutPagesInput
+  connect?: Prisma.LawPdfWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.LawPdfUpdateToOneWithWhereWithoutPagesInput, Prisma.LawPdfUpdateWithoutPagesInput>, Prisma.LawPdfUncheckedUpdateWithoutPagesInput>
+}
+
 export type LawPdfCreateWithoutLawInput = {
   key: string
   fileName: string
@@ -520,6 +546,7 @@ export type LawPdfCreateWithoutLawInput = {
   pageCount?: number | null
   sortOrder?: number
   createdAt?: Date | string
+  pages?: Prisma.LawPdfPageCreateNestedManyWithoutPdfInput
 }
 
 export type LawPdfUncheckedCreateWithoutLawInput = {
@@ -531,6 +558,7 @@ export type LawPdfUncheckedCreateWithoutLawInput = {
   pageCount?: number | null
   sortOrder?: number
   createdAt?: Date | string
+  pages?: Prisma.LawPdfPageUncheckedCreateNestedManyWithoutPdfInput
 }
 
 export type LawPdfCreateOrConnectWithoutLawInput = {
@@ -573,6 +601,68 @@ export type LawPdfScalarWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"LawPdf"> | Date | string
 }
 
+export type LawPdfCreateWithoutPagesInput = {
+  key: string
+  fileName: string
+  label?: string | null
+  size?: number
+  pageCount?: number | null
+  sortOrder?: number
+  createdAt?: Date | string
+  law: Prisma.LawCreateNestedOneWithoutPdfsInput
+}
+
+export type LawPdfUncheckedCreateWithoutPagesInput = {
+  id?: number
+  lawId: number
+  key: string
+  fileName: string
+  label?: string | null
+  size?: number
+  pageCount?: number | null
+  sortOrder?: number
+  createdAt?: Date | string
+}
+
+export type LawPdfCreateOrConnectWithoutPagesInput = {
+  where: Prisma.LawPdfWhereUniqueInput
+  create: Prisma.XOR<Prisma.LawPdfCreateWithoutPagesInput, Prisma.LawPdfUncheckedCreateWithoutPagesInput>
+}
+
+export type LawPdfUpsertWithoutPagesInput = {
+  update: Prisma.XOR<Prisma.LawPdfUpdateWithoutPagesInput, Prisma.LawPdfUncheckedUpdateWithoutPagesInput>
+  create: Prisma.XOR<Prisma.LawPdfCreateWithoutPagesInput, Prisma.LawPdfUncheckedCreateWithoutPagesInput>
+  where?: Prisma.LawPdfWhereInput
+}
+
+export type LawPdfUpdateToOneWithWhereWithoutPagesInput = {
+  where?: Prisma.LawPdfWhereInput
+  data: Prisma.XOR<Prisma.LawPdfUpdateWithoutPagesInput, Prisma.LawPdfUncheckedUpdateWithoutPagesInput>
+}
+
+export type LawPdfUpdateWithoutPagesInput = {
+  key?: Prisma.StringFieldUpdateOperationsInput | string
+  fileName?: Prisma.StringFieldUpdateOperationsInput | string
+  label?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  size?: Prisma.IntFieldUpdateOperationsInput | number
+  pageCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  law?: Prisma.LawUpdateOneRequiredWithoutPdfsNestedInput
+}
+
+export type LawPdfUncheckedUpdateWithoutPagesInput = {
+  id?: Prisma.IntFieldUpdateOperationsInput | number
+  lawId?: Prisma.IntFieldUpdateOperationsInput | number
+  key?: Prisma.StringFieldUpdateOperationsInput | string
+  fileName?: Prisma.StringFieldUpdateOperationsInput | string
+  label?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  size?: Prisma.IntFieldUpdateOperationsInput | number
+  pageCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 export type LawPdfCreateManyLawInput = {
   id?: number
   key: string
@@ -592,6 +682,7 @@ export type LawPdfUpdateWithoutLawInput = {
   pageCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pages?: Prisma.LawPdfPageUpdateManyWithoutPdfNestedInput
 }
 
 export type LawPdfUncheckedUpdateWithoutLawInput = {
@@ -603,6 +694,7 @@ export type LawPdfUncheckedUpdateWithoutLawInput = {
   pageCount?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   sortOrder?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pages?: Prisma.LawPdfPageUncheckedUpdateManyWithoutPdfNestedInput
 }
 
 export type LawPdfUncheckedUpdateManyWithoutLawInput = {
@@ -617,6 +709,35 @@ export type LawPdfUncheckedUpdateManyWithoutLawInput = {
 }
 
 
+/**
+ * Count Type LawPdfCountOutputType
+ */
+
+export type LawPdfCountOutputType = {
+  pages: number
+}
+
+export type LawPdfCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  pages?: boolean | LawPdfCountOutputTypeCountPagesArgs
+}
+
+/**
+ * LawPdfCountOutputType without action
+ */
+export type LawPdfCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LawPdfCountOutputType
+   */
+  select?: Prisma.LawPdfCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * LawPdfCountOutputType without action
+ */
+export type LawPdfCountOutputTypeCountPagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LawPdfPageWhereInput
+}
+
 
 export type LawPdfSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -629,6 +750,8 @@ export type LawPdfSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   sortOrder?: boolean
   createdAt?: boolean
   law?: boolean | Prisma.LawDefaultArgs<ExtArgs>
+  pages?: boolean | Prisma.LawPdf$pagesArgs<ExtArgs>
+  _count?: boolean | Prisma.LawPdfCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["lawPdf"]>
 
 export type LawPdfSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -672,6 +795,8 @@ export type LawPdfSelectScalar = {
 export type LawPdfOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "lawId" | "key" | "fileName" | "label" | "size" | "pageCount" | "sortOrder" | "createdAt", ExtArgs["result"]["lawPdf"]>
 export type LawPdfInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   law?: boolean | Prisma.LawDefaultArgs<ExtArgs>
+  pages?: boolean | Prisma.LawPdf$pagesArgs<ExtArgs>
+  _count?: boolean | Prisma.LawPdfCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type LawPdfIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   law?: boolean | Prisma.LawDefaultArgs<ExtArgs>
@@ -684,6 +809,7 @@ export type $LawPdfPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
   name: "LawPdf"
   objects: {
     law: Prisma.$LawPayload<ExtArgs>
+    pages: Prisma.$LawPdfPagePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
@@ -1090,6 +1216,7 @@ readonly fields: LawPdfFieldRefs;
 export interface Prisma__LawPdfClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   law<T extends Prisma.LawDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LawDefaultArgs<ExtArgs>>): Prisma.Prisma__LawClient<runtime.Types.Result.GetResult<Prisma.$LawPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  pages<T extends Prisma.LawPdf$pagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.LawPdf$pagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LawPdfPagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1524,6 +1651,30 @@ export type LawPdfDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Intern
    * Limit how many LawPdfs to delete.
    */
   limit?: number
+}
+
+/**
+ * LawPdf.pages
+ */
+export type LawPdf$pagesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LawPdfPage
+   */
+  select?: Prisma.LawPdfPageSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LawPdfPage
+   */
+  omit?: Prisma.LawPdfPageOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LawPdfPageInclude<ExtArgs> | null
+  where?: Prisma.LawPdfPageWhereInput
+  orderBy?: Prisma.LawPdfPageOrderByWithRelationInput | Prisma.LawPdfPageOrderByWithRelationInput[]
+  cursor?: Prisma.LawPdfPageWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LawPdfPageScalarFieldEnum | Prisma.LawPdfPageScalarFieldEnum[]
 }
 
 /**

@@ -2,13 +2,23 @@ import { getPdfBucket } from '../config/storage.js'
 
 /**
  * Cloudflare Workers KV stores one value per key and caps a value at 25 MiB.
- * Keeping the limit here lets the API reject oversized uploads with a clear
+ * Keeping the limits here lets the API reject oversized uploads with a clear
  * message instead of failing deep inside the storage call.
+ *
+ * Two distinct key namespaces are enforced:
+ *   <uuid>.pdf          — private original file, staff-only
+ *   page-<uuid>.webp    — one rendered page image, public read-only
+ * This separation makes it impossible for the public image route to return a
+ * PDF file, even if someone guesses or obtains a private key.
  */
 export const MAX_PDF_BYTES = 25 * 1024 * 1024
+export const MAX_PAGE_BYTES = 10 * 1024 * 1024
 
 const PDF_KEY_PATTERN = /^[a-z0-9-]{36}\.pdf$/i
+const PAGE_KEY_PATTERN = /^page-[a-z0-9-]{36}\.webp$/i
 const PDF_MAGIC = '%PDF-'
+
+const IMAGE_TYPES = new Set(['image/webp', 'image/png', 'image/jpeg'])
 
 const getBucket = () => {
   const bucket = getPdfBucket()
@@ -39,11 +49,34 @@ const cleanFileName = (value) =>
 const cleanLabel = (value) => String(value || '').replace(/\s+/g, ' ').trim().slice(0, 160)
 
 export const isPdfKey = (key) => PDF_KEY_PATTERN.test(String(key || ''))
+export const isPdfPageKey = (key) => PAGE_KEY_PATTERN.test(String(key || ''))
+export const isStoredPdfKey = (key) => isPdfKey(key) || isPdfPageKey(key)
 
 export const isPdfBuffer = (bytes) => {
   if (!bytes || bytes.length < PDF_MAGIC.length) return false
   return String.fromCharCode(...bytes.subarray(0, PDF_MAGIC.length)) === PDF_MAGIC
 }
+
+/** Returns the MIME type for a rendered page image, or null for invalid bytes. */
+export const detectPageImageType = (bytes) => {
+  if (!bytes || bytes.length < 12) return null
+  if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) {
+    return 'image/png'
+  }
+  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
+    return 'image/jpeg'
+  }
+  if (
+    String.fromCharCode(...bytes.subarray(0, 4)) === 'RIFF' &&
+    String.fromCharCode(...bytes.subarray(8, 12)) === 'WEBP'
+  ) {
+    return 'image/webp'
+  }
+  return null
+}
+
+const toPayload = (bytes) =>
+  bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)
 
 export const savePdf = async ({ buffer, fileName, label, pageCount, size }) => {
   const bytes = toUint8Array(buffer)
@@ -77,8 +110,7 @@ export const savePdf = async ({ buffer, fileName, label, pageCount, size }) => {
 
   // KV accepts an ArrayBuffer. Slice to the exact byte range so pooled buffers
   // do not leak unrelated bytes into storage.
-  const payload = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)
-  await bucket.put(key, payload, { metadata })
+  await bucket.put(key, toPayload(bytes), { metadata })
 
   return {
     key,
@@ -101,8 +133,74 @@ export const readPdf = async (key) => {
   }
 }
 
+/** Store one rendered page image in its own KV value so large acts stay under 25 MiB. */
+export const savePdfPage = async ({ buffer, pageNumber, width, height, size }) => {
+  const bytes = toUint8Array(buffer)
+  if (!bytes || bytes.length === 0) {
+    const error = new Error('The uploaded page image is empty')
+    error.code = 'PAGE_EMPTY'
+    throw error
+  }
+  if (bytes.length > MAX_PAGE_BYTES) {
+    const error = new Error('A rendered PDF page is larger than the 10 MB limit')
+    error.code = 'PAGE_TOO_LARGE'
+    throw error
+  }
+
+  const contentType = detectPageImageType(bytes)
+  if (!contentType) {
+    const error = new Error('The uploaded page is not a supported image')
+    error.code = 'PAGE_INVALID'
+    throw error
+  }
+
+  const page = Number(pageNumber)
+  if (!Number.isInteger(page) || page < 1 || page > 5000) {
+    const error = new Error('Invalid page number')
+    error.code = 'PAGE_INVALID'
+    throw error
+  }
+
+  const bucket = getBucket()
+  const key = `page-${crypto.randomUUID()}.webp`
+  const normalizedWidth = Math.max(0, Math.min(10000, Math.floor(Number(width) || 0)))
+  const normalizedHeight = Math.max(0, Math.min(10000, Math.floor(Number(height) || 0)))
+  const metadata = {
+    contentType,
+    pageNumber: page,
+    width: normalizedWidth,
+    height: normalizedHeight,
+    size: Number(size) > 0 ? Math.floor(Number(size)) : bytes.length,
+    uploadedAt: new Date().toISOString(),
+  }
+
+  await bucket.put(key, toPayload(bytes), { metadata })
+
+  return {
+    key,
+    pageNumber: page,
+    width: normalizedWidth,
+    height: normalizedHeight,
+    size: metadata.size,
+  }
+}
+
+export const readPdfPage = async (key) => {
+  if (!isPdfPageKey(key)) return null
+  const bucket = getBucket()
+  const stored = await bucket.getWithMetadata(key, 'arrayBuffer')
+  if (!stored || !stored.value) return null
+
+  const contentType = String(stored.metadata?.contentType || 'image/webp')
+  return {
+    buffer: stored.value,
+    contentType: IMAGE_TYPES.has(contentType) ? contentType : 'image/webp',
+    metadata: stored.metadata || {},
+  }
+}
+
 export const deletePdfByKey = async (key) => {
-  if (!isPdfKey(key)) return false
+  if (!isStoredPdfKey(key)) return false
   try {
     const bucket = getBucket()
     await bucket.delete(key)

@@ -1,14 +1,12 @@
 import { prisma } from '../config/database.js'
+import {
+  CONTENT_STATUS,
+  contentStatusToDb,
+  contentStatusToDisplay,
+} from '../config/contentStatus.js'
 
-const toDisplayStatus = (status) => {
-  if (status === 'PUBLISHED') return 'Published'
-  return 'Draft'
-}
-
-const toDbStatus = (status) => {
-  if (status === 'Published') return 'PUBLISHED'
-  return 'DRAFT'
-}
+const toDisplayStatus = contentStatusToDisplay
+const toDbStatus = contentStatusToDb
 
 const toDisplayLevel = (level) => {
   if (level === 'BEGINNER') return 'Beginner'
@@ -34,7 +32,7 @@ export const getAllCourses = async () => {
 /** Published-only listing for unauthenticated public callers. */
 export const getPublicCourses = async () => {
   const courses = await prisma.course.findMany({
-    where: { status: 'PUBLISHED' },
+    where: { status: CONTENT_STATUS.PUBLISHED },
     orderBy: { id: 'asc' },
   })
 
@@ -54,7 +52,7 @@ export const getCourseById = async (id) => {
 /** Published-only lookup for unauthenticated public callers. */
 export const getPublicCourseById = async (id) => {
   const course = await prisma.course.findFirst({
-    where: { id: Number(id), status: 'PUBLISHED' },
+    where: { id: Number(id), status: CONTENT_STATUS.PUBLISHED },
   })
 
   return course ? normalizeCourse(course) : null

@@ -43,6 +43,11 @@ export type Law = Prisma.LawModel
  */
 export type LawPdf = Prisma.LawPdfModel
 /**
+ * Model LawPdfPage
+ * * One rendered page image of an uploaded PDF, shown faithfully on the public site.
+ */
+export type LawPdfPage = Prisma.LawPdfPageModel
+/**
  * Model Subcategory
  * 
  */

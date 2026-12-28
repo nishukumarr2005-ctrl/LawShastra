@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import * as api from '@/services/adminApi'
-import { invalidatePublicCms, deleteLawPdf, uploadLawPdf, type LawPdfFile } from '@/services/lawService'
+import {
+  invalidatePublicCms,
+  deleteLawPdf,
+  uploadLawPdf,
+  uploadLawPdfPage,
+  type LawPdfFile,
+} from '@/services/lawService'
 import type { FooterConfig } from '@/types/site'
 import { DEFAULT_FOOTER_CONFIG } from '@/data/siteDefaults'
 
@@ -64,6 +70,13 @@ export type PendingPdfUpload = {
   label: string
   pageCount?: number | null
   batchId?: string
+  pages?: Array<{
+    pageNumber: number
+    blob: Blob
+    width: number
+    height: number
+    text: string
+  }>
 }
 
 export interface AdminLegalResource {
@@ -79,6 +92,7 @@ export interface AdminLegalResource {
   sourceLabel?: string
   pdfUrl?: string
   pdfExtractedText?: string
+  pdfHtml?: string
   pdfs?: AdminPdfFile[]
   subcategories: string[]
   chapters: AdminLawChapter[]
@@ -414,6 +428,7 @@ const mapLaw = (l: any): AdminLegalResource => ({
   sourceLabel: l.sourceLabel || '',
   pdfUrl: l.pdfUrl || '',
   pdfExtractedText: l.pdfExtractedText || '',
+  pdfHtml: l.pdfHtml || '',
   pdfs: Array.isArray(l.pdfs)
     ? l.pdfs.map((pdf: any) => ({
         id: pdf.id,
@@ -422,7 +437,18 @@ const mapLaw = (l: any): AdminLegalResource => ({
         label: pdf.label || '',
         size: Number(pdf.size) || 0,
         pageCount: pdf.pageCount ?? null,
-        url: pdf.url || (pdf.key ? `/public/pdfs/${pdf.key}` : ''),
+        url: pdf.url || (pdf.key ? `/admin/pdfs/${pdf.key}` : ''),
+        pages: Array.isArray(pdf.pages)
+          ? pdf.pages.map((page: any) => ({
+              id: page.id,
+              pageNumber: Number(page.pageNumber) || 1,
+              key: page.key || '',
+              width: Number(page.width) || 0,
+              height: Number(page.height) || 0,
+              size: Number(page.size) || 0,
+              url: page.url || (page.key ? `/public/act-pages/${page.key}` : ''),
+            }))
+          : [],
       }))
     : [],
   subcategories: Array.isArray(l.subcategories) ? l.subcategories : l.subcategory ? [l.subcategory] : [],
@@ -614,21 +640,37 @@ export const adminActions = {
     input: Partial<AdminLegalResource> & { id?: number; pendingPdfFiles?: PendingPdfUpload[] },
   ) {
     const pending = Array.isArray(input.pendingPdfFiles) ? input.pendingPdfFiles : []
+    const uploadedKeys: string[] = []
     const uploaded: AdminPdfFile[] = []
 
     const discardUploads = async () => {
-      if (!uploaded.length) return
-      await Promise.all(uploaded.map((pdf) => (pdf.key ? deleteLawPdf(pdf.key).catch(() => undefined) : undefined)))
+      if (!uploadedKeys.length) return
+      await Promise.all(uploadedKeys.map((key) => deleteLawPdf(key).catch(() => undefined)))
     }
 
     try {
-      // Upload any PDFs picked during this editing session first. A failure here
-      // must stop the save so the user does not lose the document silently.
+      // Upload any PDFs and their rendered page images picked during this
+      // editing session first. A failure here must stop the save so the user
+      // does not lose the document silently.
       for (const item of pending) {
         const stored = await uploadLawPdf(item.file, {
           label: item.label,
           pageCount: item.pageCount,
         })
+        if (stored.key) uploadedKeys.push(stored.key)
+        const pages: LawPdfFile['pages'] = []
+        for (const page of item.pages || []) {
+          const storedPage = await uploadLawPdfPage(page.blob, {
+            pageNumber: page.pageNumber,
+            width: page.width,
+            height: page.height,
+          })
+          uploadedKeys.push(storedPage.key)
+          pages.push({
+            ...storedPage,
+            text: page.text,
+          })
+        }
         uploaded.push({
           key: stored.key,
           fileName: stored.fileName,
@@ -636,6 +678,7 @@ export const adminActions = {
           size: stored.size,
           pageCount: stored.pageCount ?? item.pageCount ?? null,
           url: stored.url,
+          pages,
         })
       }
 
@@ -653,12 +696,21 @@ export const adminActions = {
         sourceLabel: input.sourceLabel || '',
         pdfUrl: input.pdfUrl || '',
         pdfExtractedText: input.pdfExtractedText || '',
+        pdfHtml: input.pdfHtml || '',
         pdfs: pdfs.map((pdf) => ({
           key: pdf.key,
           fileName: pdf.fileName,
           label: pdf.label || '',
           size: pdf.size || 0,
           pageCount: pdf.pageCount ?? null,
+          pages: (pdf.pages || []).map((page) => ({
+            pageNumber: page.pageNumber,
+            key: page.key,
+            width: page.width || 0,
+            height: page.height || 0,
+            size: page.size || 0,
+            text: page.text || '',
+          })),
         })),
         subcategories: Array.isArray(input.subcategories) ? input.subcategories.filter(Boolean) : [],
         chapters: Array.isArray(input.chapters)
@@ -677,7 +729,7 @@ export const adminActions = {
     } catch (error) {
       // Never leave uploaded files behind when the resource itself failed to
       // save, and surface the failure so the editor keeps the user's work.
-      if (uploaded.length) {
+      if (uploadedKeys.length) {
         await discardUploads()
         throw error
       }
@@ -693,6 +745,7 @@ export const adminActions = {
         sourceLabel: input.sourceLabel || '',
         pdfUrl: input.pdfUrl || '',
         pdfExtractedText: input.pdfExtractedText || '',
+        pdfHtml: input.pdfHtml || '',
         subcategories: Array.isArray(input.subcategories) ? input.subcategories.filter(Boolean) : [],
         chapters: (Array.isArray(input.chapters) ? input.chapters : []).map((c) => ({
           title: c.title || 'Untitled chapter',

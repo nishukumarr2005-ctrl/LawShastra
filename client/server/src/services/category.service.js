@@ -1,4 +1,10 @@
 import { prisma } from '../config/database.js'
+import {
+  CATEGORY_STATUS,
+  CONTENT_STATUS,
+  categoryStatusToDb,
+  categoryStatusToDisplay,
+} from '../config/contentStatus.js'
 
 const slugify = (value = '') =>
   String(value)
@@ -22,8 +28,8 @@ const toInt = (value, fallback = 0) => {
 }
 const asText = (value, fallback = '') => (value === undefined || value === null ? fallback : String(value))
 
-const normalizeStatus = (status) => (String(status || '').toLowerCase() === 'draft' ? 'Draft' : 'Live')
-const toDbStatus = (status) => (normalizeStatus(status) === 'Draft' ? 'DRAFT' : 'LIVE')
+const normalizeStatus = categoryStatusToDisplay
+const toDbStatus = categoryStatusToDb
 
 function serializeCategory(category) {
   return {
@@ -66,11 +72,11 @@ export const getCategoryById = async (id) => {
 /** Published/live-only lookup for unauthenticated public callers. */
 export const getPublicCategoryById = async (id) => {
   const category = await prisma.category.findFirst({
-    where: { id: Number(id), status: 'LIVE', showOnWebsite: true },
+    where: { id: Number(id), status: CATEGORY_STATUS.LIVE, showOnWebsite: true },
     include: {
       _count: { select: { laws: true } },
       laws: {
-        where: { status: 'PUBLISHED' },
+        where: { status: CONTENT_STATUS.PUBLISHED },
         include: { category: true, subcategories: true, chapters: true },
       },
     },

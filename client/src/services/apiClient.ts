@@ -10,7 +10,7 @@ export function getAuthToken(): string | null {
   }
 }
 
-/** Resolve an API-relative path (e.g. `/public/pdfs/...`) to an absolute URL. */
+/** Resolve an API-relative path (e.g. `/admin/pdfs/...`) to an absolute URL. */
 export function resolveApiUrl(path: string): string {
   if (/^https?:\/\//i.test(path)) return path
   return `${API_BASE_URL}${path.startsWith('/') ? path : `/${path}`}`

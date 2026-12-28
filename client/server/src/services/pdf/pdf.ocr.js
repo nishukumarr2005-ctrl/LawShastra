@@ -1,57 +1,106 @@
-import { createCanvas } from '@napi-rs/canvas'
-import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs'
-import Tesseract from 'tesseract.js'
 import { escapeHtml } from './pdf.utils.js'
+import { wrapStandalonePage } from './pdf.extractor.js'
+
+const CSS_SCALE = 96 / 72
 
 const renderPageToCanvas = async (page, scale) => {
+  // Computed specifier: native canvas is optional and must not be bundled into
+  // the Cloudflare Worker build.
+  const canvasModule = ['@napi-rs', 'canvas'].join('/')
+  const { createCanvas } = await import(canvasModule)
   const viewport = page.getViewport({ scale })
   const canvas = createCanvas(Math.ceil(viewport.width), Math.ceil(viewport.height))
   const ctx = canvas.getContext('2d')
+  ctx.fillStyle = '#ffffff'
+  ctx.fillRect(0, 0, canvas.width, canvas.height)
   await page.render({ canvasContext: ctx, viewport, canvas }).promise
   return { canvas, viewport }
 }
 
 export const ocrPage = async (page, pageNumber, options = {}) => {
-  const dpi = options.dpi || 300
-  const scale = dpi / 72
-  const { canvas, viewport } = await renderPageToCanvas(page, scale)
-  const pngBuffer = canvas.toBuffer('image/png')
-  const lang = options.ocrLanguage || 'eng+hin'
+  const dpi = Number(options.dpi || 200)
+  const ocrScale = dpi / 72
+  const cssViewport = page.getViewport({ scale: CSS_SCALE })
+  const width = Number(cssViewport.width.toFixed(2))
+  const height = Number(cssViewport.height.toFixed(2))
 
-  const result = await Tesseract.recognize(pngBuffer, lang, {
-    logger: () => {},
-  })
+  let bgDataUrl = ''
+  let pngBuffer = null
+  try {
+    const { canvas } = await renderPageToCanvas(page, ocrScale)
+    pngBuffer = canvas.toBuffer('image/png')
+    bgDataUrl = `data:image/png;base64,${pngBuffer.toString('base64')}`
+  } catch (err) {
+    return {
+      pageNumber,
+      type: 'scanned',
+      width,
+      height,
+      fontFaceRules: [],
+      pageFragment: `<section class="pdf-page" data-page-number="${pageNumber}" data-page-type="scanned" data-width="${width}" data-height="${height}" style="width:${width}px;height:${height}px;"><div class="pdf-text-layer"><span class="pdf-t" style="left:24px;top:24px;font-size:12px;color:#64748b">Scanned page ${pageNumber} (canvas renderer unavailable in this runtime)</span></div></section>`,
+      html: wrapStandalonePage(
+        `<section class="pdf-page" data-page-number="${pageNumber}" data-page-type="scanned" style="width:${width}px;height:${height}px;"></section>`,
+        width,
+        height,
+        [],
+        `Page ${pageNumber}`,
+      ),
+      words: [],
+      confidence: null,
+      warning: err?.message || 'Canvas renderer unavailable',
+    }
+  }
 
-  const words = (result?.data?.words || []).map((w) => ({
-    text: w.text,
-    bbox: w.bbox,
-    confidence: w.confidence,
-  }))
+  let words = []
+  let confidence = null
+  let ocrWarning = null
 
-  const width = Math.round(viewport.width)
-  const height = Math.round(viewport.height)
-  const bgDataUrl = `data:image/png;base64,${pngBuffer.toString('base64')}`
+  if (options.skipOcr !== true && pngBuffer) {
+    try {
+      const { default: Tesseract } = await import('tesseract.js')
+      const lang = options.ocrLanguage || 'eng'
+      const timeoutMs = Number(options.ocrTimeoutMs || 15000)
+      const result = await Promise.race([
+        Tesseract.recognize(pngBuffer, lang, { logger: () => {} }),
+        new Promise((_, reject) => setTimeout(() => reject(new Error('OCR timeout')), timeoutMs)),
+      ])
+      words = (result?.data?.words || []).map((w) => ({
+        text: w.text,
+        bbox: w.bbox,
+        confidence: w.confidence,
+      }))
+      confidence = result?.data?.confidence ?? null
+    } catch (err) {
+      ocrWarning = err?.message || 'OCR unavailable; preserved scanned page image'
+    }
+  }
 
+  const ratio = CSS_SCALE / ocrScale
   const spans = words
     .filter((w) => w.text && w.text.trim())
     .map((w) => {
-      const { x0, y0, x1, y1 } = w.bbox
-      const fontSize = Math.max(8, Math.round((y1 - y0) * 0.8))
-      const left = Math.round(x0)
-      const top = Math.round(y0)
-      return `<span contenteditable="true" style="position:absolute;left:${left}px;top:${top}px;font-size:${fontSize}px;opacity:0.95" data-confidence="${w.confidence}">${escapeHtml(w.text)}</span>`
+      const { x0, y0, y1 } = w.bbox
+      const fontSize = Math.max(6, (y1 - y0) * ratio * 0.85)
+      const left = x0 * ratio
+      const top = y0 * ratio
+      return `<span class="pdf-t pdf-ocr" data-layer="ocr" data-confidence="${Math.round(w.confidence || 0)}" style="left:${left.toFixed(2)}px;top:${top.toFixed(2)}px;font-size:${fontSize.toFixed(2)}px;color:transparent">${escapeHtml(w.text)}</span>`
     })
 
-  const html = `<!DOCTYPE html>
-<html><head><meta charset="utf-8"><style>
-.page{position:relative;width:${width}px;height:${height}px;margin:0 auto;background:#fff;overflow:hidden}
-.page img.bg{position:absolute;top:0;left:0;width:${width}px;height:${height}px}
-</style></head><body>
-<div class="page" data-page="${pageNumber}" style="width:${width}px;height:${height}px;position:relative">
-<img class="bg" src="${bgDataUrl}" alt="page ${pageNumber}" />
-${spans.join('\n')}
-</div>
-</body></html>`
+  const pageFragment = `<section class="pdf-page" data-page-number="${pageNumber}" data-page-type="scanned" data-width="${width}" data-height="${height}" style="width:${width}px;height:${height}px;">
+<img class="pdf-bg" src="${bgDataUrl}" alt="Scanned page ${pageNumber}" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none" />
+<div class="pdf-text-layer">${spans.join('\n')}</div>
+</section>`
 
-  return { pageNumber, type: 'scanned', width, height, html, words, confidence: result?.data?.confidence }
+  return {
+    pageNumber,
+    type: 'scanned',
+    width,
+    height,
+    fontFaceRules: [],
+    pageFragment,
+    html: wrapStandalonePage(pageFragment, width, height, [], `Page ${pageNumber}`),
+    words,
+    confidence,
+    warning: ocrWarning,
+  }
 }

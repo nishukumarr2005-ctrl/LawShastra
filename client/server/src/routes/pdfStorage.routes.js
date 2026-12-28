@@ -4,8 +4,10 @@ import { PERMISSIONS } from '../config/rbac.js'
 import { rawBody } from '../middlewares/rawBody.js'
 import {
   deletePdfController,
-  getPublicPdfController,
+  getPdfController,
+  getPublicPdfPageController,
   uploadPdfController,
+  uploadPdfPageController,
 } from '../controllers/pdfStorage.controller.js'
 
 export const adminPdfRoutes = Router()
@@ -18,6 +20,26 @@ adminPdfRoutes.post(
   uploadPdfController,
 )
 
+adminPdfRoutes.post(
+  '/pages',
+  authenticate,
+  requirePermission(PERMISSIONS.MEDIA_UPLOAD),
+  rawBody({
+    limit: 10 * 1024 * 1024,
+    types: ['image/webp', 'image/png', 'image/jpeg'],
+  }),
+  uploadPdfPageController,
+)
+
+// Staff-only retrieval of the original source file. The public website never
+// links to a stored PDF, so there is deliberately no unauthenticated PDF read.
+adminPdfRoutes.get(
+  '/:key',
+  authenticate,
+  requirePermission(PERMISSIONS.MEDIA_UPLOAD),
+  getPdfController,
+)
+
 adminPdfRoutes.delete(
   '/:key',
   authenticate,
@@ -25,6 +47,7 @@ adminPdfRoutes.delete(
   deletePdfController,
 )
 
-export const publicPdfRoutes = Router()
+export const publicPageRoutes = Router()
 
-publicPdfRoutes.get('/:key', getPublicPdfController)
+// Public read-only access to rendered page images (never to .pdf keys).
+publicPageRoutes.get('/:key', getPublicPdfPageController)

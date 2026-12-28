@@ -6,6 +6,7 @@ import rateLimit from 'express-rate-limit'
 import { env } from './config/env.js'
 import { swaggerSpec } from './config/swagger.js'
 import apiRoutes from './routes/index.js'
+import pdfRoutes from './routes/pdf.routes.js'
 import { notFoundHandler } from './middlewares/notFound.js'
 import { errorHandler } from './middlewares/errorHandler.js'
 
@@ -48,7 +49,7 @@ app.use((req, _res, next) => {
   req.setEncoding?.('utf8')
   req.on('data', (chunk) => {
     raw += chunk
-    if (raw.length > 1_000_000) {
+    if (raw.length > 10_000_000) {
       req.destroy?.()
     }
   })
@@ -162,6 +163,7 @@ ${sections || '<p>No paths found in spec.</p>'}
   res.type('html').send(html)
 })
 
+app.use('/api/pdf', pdfRoutes)
 app.use(`/api/${env.apiVersion}`, apiRoutes)
 
 app.use(notFoundHandler)

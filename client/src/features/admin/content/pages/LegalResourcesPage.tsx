@@ -15,7 +15,6 @@ import {
   ChevronsUpDown,
   RotateCcw,
   FileText,
-  ExternalLink,
   X,
 } from 'lucide-react'
 import {
@@ -31,7 +30,8 @@ import { Dialog } from '@/components/ui/Dialog'
 import { Button } from '@/components/ui/Button'
 import { RichTextEditor } from '@/components/ui/RichTextEditor'
 import { extractPdf, type PdfExtractionResult } from '@/utils/pdfExtraction'
-import { resolveApiUrl } from '@/services/lawService'
+import { convertPdfToHtmlApi } from '@/services/lawService'
+import { countConvertedPdfPages, mergeConvertedPdfHtml } from '@/utils/pdfHtmlMerge'
 import { cn } from '@/utils/cn'
 
 type ChapterDraft = AdminLawChapter & {
@@ -53,6 +53,7 @@ type DropTarget = {
 type ImportBatchUndo = {
   batchId: string
   previousExtractedText: string
+  previousPdfHtml: string
   addedCount: number
 }
 
@@ -85,6 +86,7 @@ const empty = (): ResourceDraft => ({
   sourceLabel: '',
   pdfUrl: '',
   pdfExtractedText: '',
+  pdfHtml: '',
   pdfs: [],
   pendingPdfFiles: [],
   subcategories: [],
@@ -136,6 +138,7 @@ export const LegalResourcesPage: React.FC = () => {
   const [pdfResult, setPdfResult] = useState<PdfExtractionResult | null>(null)
   const [pdfFileNames, setPdfFileNames] = useState<string[]>([])
   const [lastImport, setLastImport] = useState<ImportBatchUndo | null>(null)
+  const [showHtmlPreview, setShowHtmlPreview] = useState(false)
   const pdfInputRef = useRef<HTMLInputElement>(null)
 
   const [draggedUid, setDraggedUid] = useState<string | null>(null)
@@ -165,6 +168,7 @@ export const LegalResourcesPage: React.FC = () => {
     setPdfResult(null)
     setPdfFileNames([])
     setLastImport(null)
+    setShowHtmlPreview(false)
     setDraggedUid(null)
     setDropTarget(null)
     setRecentlyMovedUid(null)
@@ -344,12 +348,13 @@ export const LegalResourcesPage: React.FC = () => {
 
   const undoLastImport = () => {
     if (!lastImport) return
-    const { batchId, previousExtractedText } = lastImport
+    const { batchId, previousExtractedText, previousPdfHtml } = lastImport
     setEditing((prev) => {
       if (!prev) return prev
       return {
         ...prev,
         pdfExtractedText: previousExtractedText,
+        pdfHtml: previousPdfHtml,
         chapters: (prev.chapters || []).filter((ch) => ch._batchId !== batchId),
         pendingPdfFiles: (prev.pendingPdfFiles || []).filter((pdf) => pdf.batchId !== batchId),
       }
@@ -359,7 +364,7 @@ export const LegalResourcesPage: React.FC = () => {
     setPdfFileNames([])
     setPdfNotice({
       tone: 'warning',
-      text: 'Last PDF import was undone. Existing chapters were kept untouched.',
+      text: 'Last PDF import was undone. Existing chapters and layout were kept untouched.',
     })
   }
 
@@ -395,6 +400,8 @@ export const LegalResourcesPage: React.FC = () => {
     const succeeded: PdfExtractionResult[] = []
     const failures: string[] = [...rejected]
     const pendingUploads: PendingPdfUpload[] = []
+    const convertedHtmlParts: string[] = []
+    const htmlConversionWarnings: string[] = []
     const batchId = `batch-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
     let emptyTextCount = 0
     let openedPages = 0
@@ -415,7 +422,16 @@ export const LegalResourcesPage: React.FC = () => {
           label: file.name.replace(/\.pdf$/i, '').replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim(),
           pageCount: result.pageCount,
           batchId,
+          pages: result.pages,
         })
+        try {
+          const htmlRes = await convertPdfToHtmlApi(file)
+          if (htmlRes?.html) convertedHtmlParts.push(htmlRes.html)
+        } catch (convErr) {
+          htmlConversionWarnings.push(
+            convErr instanceof Error ? convErr.message : 'Server HTML converter unavailable',
+          )
+        }
         if (!result.text.trim()) {
           emptyTextCount += 1
           continue
@@ -448,6 +464,7 @@ export const LegalResourcesPage: React.FC = () => {
       pageCount: openedPages,
       text: combinedText,
       chapters: combinedChapters,
+      pages: succeeded.flatMap((result) => result.pages),
       stats: succeeded.reduce(
         (total, result) => ({
           characters: total.characters + result.stats.characters,
@@ -464,6 +481,11 @@ export const LegalResourcesPage: React.FC = () => {
     const detectedTitle = combined.title && !/\.(html?|docx?|pdf)$/i.test(combined.title) ? combined.title : ''
     const existingCount = (editingRef.current?.chapters || []).length
     const previousExtractedText = editingRef.current?.pdfExtractedText || ''
+    const previousPdfHtml = editingRef.current?.pdfHtml || ''
+    const batchConvertedHtml = convertedHtmlParts.reduce(
+      (acc, nextHtml) => mergeConvertedPdfHtml(acc, nextHtml),
+      '',
+    )
     const incomingDrafts = combinedChapters.map((chapter) =>
       toChapterDraft({ title: chapter.title, content: chapter.content }, { isNew: true, batchId }),
     )
@@ -477,18 +499,27 @@ export const LegalResourcesPage: React.FC = () => {
           ? `${existingText}\n\n${combinedText}`
           : combinedText
         : prev.pdfExtractedText
+      const nextPdfHtml = batchConvertedHtml
+        ? mergeConvertedPdfHtml(prev.pdfHtml || '', batchConvertedHtml)
+        : prev.pdfHtml
       return {
         ...prev,
         title: (prev.title || '').trim() ? prev.title : detectedTitle || firstFileTitle,
         pdfExtractedText: nextExtractedText,
+        pdfHtml: nextPdfHtml,
         chapters: incomingDrafts.length ? [...existingChapters, ...incomingDrafts] : existingChapters,
         pendingPdfFiles: pendingUploads.length
           ? [...(prev.pendingPdfFiles || []), ...pendingUploads]
           : prev.pendingPdfFiles,
       }
     })
-    if (incomingDrafts.length) {
-      setLastImport({ batchId, previousExtractedText, addedCount: incomingDrafts.length })
+    if (incomingDrafts.length || batchConvertedHtml) {
+      setLastImport({
+        batchId,
+        previousExtractedText,
+        previousPdfHtml,
+        addedCount: incomingDrafts.length,
+      })
     }
     setPdfBusy(false)
     setPdfProgress(null)
@@ -500,9 +531,17 @@ export const LegalResourcesPage: React.FC = () => {
         ? `${pdfCount} PDF${pdfCount === 1 ? '' : 's'} imported (${openedPages} page${openedPages === 1 ? '' : 's'}): ${chapterCount} chapter${chapterCount === 1 ? '' : 's'} added after ${existingCount} existing chapter${existingCount === 1 ? '' : 's'}.`
         : `${pdfCount} PDF${pdfCount === 1 ? '' : 's'} imported (${openedPages} page${openedPages === 1 ? '' : 's'}) into ${chapterCount} chapter${chapterCount === 1 ? '' : 's'}.`,
     ]
-    if (emptyTextCount) parts.push(`${emptyTextCount} had no selectable text, so only the original PDF will be shown.`)
+    if (pendingUploads.some((item) => (item.pages || []).length > 0)) {
+      parts.push('Exact page images are ready for the public Bare Acts view — no PDF viewer or download.')
+    }
+    if (batchConvertedHtml) {
+      parts.push('Pixel-accurate HTML layout generated as an additional fallback.')
+    } else if (htmlConversionWarnings.length) {
+      parts.push(`Layout HTML note: ${htmlConversionWarnings[0]}.`)
+    }
+    if (emptyTextCount) parts.push(`${emptyTextCount} had no selectable text, so only the page images are shown.`)
     if (failures.length) parts.push(`Skipped: ${failures.join('; ')}.`)
-    parts.push('The original PDFs are uploaded when you press Save.')
+    parts.push('Files and layout are saved when you press Save.')
 
     setPdfNotice({
       tone: failures.length || emptyTextCount ? 'warning' : 'success',
@@ -616,8 +655,8 @@ export const LegalResourcesPage: React.FC = () => {
                   </div>
                   <p className="mt-1 text-xs leading-5 text-slate-500">
                     {chapters.length > 0 || editing.id
-                      ? 'Upload or drop bare act PDFs to add new chapters and keep the original documents. Readers can open the exact PDF on the public page, while the extracted chapters stay searchable. Nothing is saved until you press Save.'
-                      : 'Upload or drop one or more bare act PDFs. LexQuora stores each original file for faithful on-site reading, detects headings and chapters, and adds them in selection order below. Nothing is saved until you press Save.'}
+                      ? 'Upload or drop bare act PDFs to show every printed page exactly as uploaded on the public page (no PDF viewer or download), plus searchable chapters and text. Nothing is saved until you press Save.'
+                      : 'Upload or drop one or more bare act PDFs. LexQuora renders each page as an exact page image and also builds searchable chapters in selection order below. Nothing is saved until you press Save.'}
                   </p>
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
@@ -696,6 +735,44 @@ export const LegalResourcesPage: React.FC = () => {
               )}
             </div>
 
+            {(editing.pdfHtml || '').trim().length > 0 && (
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-sm font-semibold text-emerald-900">
+                    <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                    Pixel-Accurate Layout HTML Ready
+                    <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-emerald-800">
+                      {countConvertedPdfPages(editing.pdfHtml)} {countConvertedPdfPages(editing.pdfHtml) === 1 ? 'page' : 'pages'}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Button variant="ghost" onClick={() => setShowHtmlPreview((v) => !v)}>
+                      {showHtmlPreview ? 'Hide Preview' : 'Preview Layout'}
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      onClick={() => setField('pdfHtml', '')}
+                    >
+                      Clear HTML
+                    </Button>
+                  </div>
+                </div>
+                <p className="mt-1 text-xs text-emerald-800/80">
+                  Optional extra layout copy. The public Bare Acts page shows the exact rendered page images by default, along with searchable chapters and text.
+                </p>
+                {showHtmlPreview && (
+                  <div className="mt-3 overflow-hidden rounded-lg border border-emerald-200 bg-white">
+                    <iframe
+                      title="Converted PDF HTML preview"
+                      srcDoc={editing.pdfHtml}
+                      sandbox="allow-same-origin"
+                      className="h-[460px] w-full border-0"
+                    />
+                  </div>
+                )}
+              </div>
+            )}
+
             {(storedPdfs.length > 0 || pendingPdfs.length > 0) && (
               <div className="rounded-xl border border-slate-200 bg-white">
                 <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 bg-slate-50 px-4 py-3">
@@ -705,7 +782,7 @@ export const LegalResourcesPage: React.FC = () => {
                     {storedPdfs.length + pendingPdfs.length}
                   </span>
                   <span className="w-full text-xs text-slate-500 sm:ml-auto sm:w-auto">
-                    The first PDF opens by default on the public page.
+                    Exact page images and readable text are shown on the public page — never the PDF file.
                   </span>
                 </div>
                 <ul className="divide-y divide-slate-100">
@@ -722,16 +799,6 @@ export const LegalResourcesPage: React.FC = () => {
                           {pdf.size ? ` · ${formatBytes(pdf.size)}` : ''}
                         </div>
                       </div>
-                      {pdf.url && (
-                        <a
-                          href={resolveApiUrl(pdf.url)}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2.5 py-1 text-[11px] font-semibold text-slate-600 transition-colors hover:border-amber-300 hover:text-amber-700"
-                        >
-                          Open <ExternalLink className="h-3 w-3" />
-                        </a>
-                      )}
                       <button
                         type="button"
                         onClick={() => removeStoredPdf(pdf)}
@@ -788,7 +855,7 @@ export const LegalResourcesPage: React.FC = () => {
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Source URL"><TextInput value={editing.sourceUrl || ''} onChange={(e) => setField('sourceUrl', e.target.value)} placeholder="https://www.indiacode.nic.in/..." /></Field>
               <Field label="Source Label"><TextInput value={editing.sourceLabel || ''} onChange={(e) => setField('sourceLabel', e.target.value)} placeholder="India Code" /></Field>
-              <Field label="External PDF URL (optional)" hint="Only needed when the act is also published elsewhere. PDFs uploaded above are hosted here and shown on the public page automatically." className="sm:col-span-2"><TextInput value={editing.pdfUrl || ''} onChange={(e) => setField('pdfUrl', e.target.value)} placeholder="https://...bare-act.pdf" /></Field>
+              <Field label="Publisher PDF link (internal reference)" hint="Kept for your records only. It is never shown or offered for download on the public page." className="sm:col-span-2"><TextInput value={editing.pdfUrl || ''} onChange={(e) => setField('pdfUrl', e.target.value)} placeholder="https://...bare-act.pdf" /></Field>
             </div>
 
             <div className="rounded-xl border border-slate-200 overflow-hidden">

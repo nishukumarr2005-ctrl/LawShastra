@@ -24,11 +24,21 @@ export type PdfExtractionProgress = {
   total: number
 }
 
+/** One PDF page rendered to an image for faithful on-site display. */
+export type PdfRenderedPage = {
+  pageNumber: number
+  blob: Blob
+  width: number
+  height: number
+  text: string
+}
+
 export type PdfExtractionResult = {
   title: string
   pageCount: number
   text: string
   chapters: PdfChapter[]
+  pages: PdfRenderedPage[]
   stats: {
     characters: number
     headings: number
@@ -777,6 +787,60 @@ function countParagraphs(blocks: PdfBlock[]) {
   return count
 }
 
+const canvasToBlob = (canvas: HTMLCanvasElement): Promise<Blob> =>
+  new Promise((resolve, reject) => {
+    const finish = (fallback: boolean) => {
+      try {
+        canvas.toBlob(
+          (blob) => {
+            if (blob) {
+              resolve(blob)
+            } else if (!fallback) {
+              finish(true)
+            } else {
+              reject(new Error('Could not encode the rendered PDF page'))
+            }
+          },
+          fallback ? 'image/png' : 'image/webp',
+          fallback ? undefined : 0.86,
+        )
+      } catch (error) {
+        reject(error)
+      }
+    }
+    finish(false)
+  })
+
+/**
+ * Renders one PDF page onto an offscreen canvas and returns a compact WebP
+ * image. Canvas rendering reproduces the exact printed layout, including
+ * rules, tables, footnotes and fonts, without embedding a PDF viewer.
+ */
+async function renderPageToImage(
+  page: any,
+  viewport: { width: number; height: number },
+): Promise<{ blob: Blob; width: number; height: number }> {
+  const scale = Math.min(2, Math.max(1.25, 1500 / Math.max(viewport.width, viewport.height, 1)))
+  const renderViewport = page.getViewport({ scale })
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.ceil(renderViewport.width)
+  canvas.height = Math.ceil(renderViewport.height)
+  const context = canvas.getContext('2d')
+  if (!context) {
+    throw new Error('This browser cannot render PDF page images')
+  }
+
+  try {
+    await page.render({ canvasContext: context, viewport: renderViewport }).promise
+    const blob = await canvasToBlob(canvas)
+    return { blob, width: canvas.width, height: canvas.height }
+  } finally {
+    // Release the backing bitmap immediately so multi-page PDFs stay light.
+    canvas.width = 0
+    canvas.height = 0
+  }
+}
+
 export async function extractPdf(
   file: File,
   onProgress?: (progress: PdfExtractionProgress) => void,
@@ -784,6 +848,9 @@ export async function extractPdf(
   const pdfjsLib = await getPdfjs()
   const data = new Uint8Array(await file.arrayBuffer())
   const pdf = await pdfjsLib.getDocument({ data, fontExtraProperties: true }).promise
+  if (pdf.numPages > 300) {
+    throw new Error('PDF has more than 300 pages — please split it into smaller documents')
+  }
 
   let metadataTitle = ''
   try {
@@ -798,6 +865,7 @@ export async function extractPdf(
   const pageLines = new Map<number, PdfLine[]>()
   const pageRules = new Map<number, PdfRule[]>()
   const pageSizes = new Map<number, { width: number; height: number }>()
+  const pageImages = new Map<number, { blob: Blob; width: number; height: number }>()
 
   for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
     const page = await pdf.getPage(pageNumber)
@@ -818,6 +886,13 @@ export async function extractPdf(
       viewport.height,
       pdfjsLib.OPS.constructPath,
     )
+
+    try {
+      pageImages.set(pageNumber, await renderPageToImage(page, viewport))
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'render failed'
+      throw new Error(`Could not render page ${pageNumber} as an image: ${message}`)
+    }
 
     rawLines.push(...lines)
     pageLines.set(pageNumber, lines)
@@ -863,12 +938,26 @@ export async function extractPdf(
     .map((page) => page.lines.map((line) => line.text).join('\n'))
     .join('\n\n')
     .trim()
+  const renderedPages: PdfRenderedPage[] = pages.map((page) => {
+    const image = pageImages.get(page.page)
+    if (!image) {
+      throw new Error(`Missing rendered image for page ${page.page}`)
+    }
+    return {
+      pageNumber: page.page,
+      blob: image.blob,
+      width: image.width,
+      height: image.height,
+      text: page.lines.map((line) => line.text).join('\n'),
+    }
+  })
 
   return {
     title,
     pageCount: pdf.numPages,
     text,
     chapters,
+    pages: renderedPages,
     stats: {
       characters: text.length,
       headings: blocks.filter((block) => block.kind === 'heading').length,

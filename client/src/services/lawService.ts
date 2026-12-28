@@ -1,11 +1,22 @@
-import { API_BASE_URL, apiRequest, getAuthToken, resolveApiUrl } from './apiClient'
+import { API_BASE_URL, apiRequest, getAuthToken } from './apiClient'
 import type { PublicArticle, PublicCms, PublicMenu, PublicPage } from '@/types/site'
 
 export type { PublicArticle, PublicCms, PublicMenu, PublicPage }
 
-export { resolveApiUrl }
-
 export type LawChapterItem = { id?: number; title: string; content: string }
+
+/** One rendered page image of an uploaded PDF, shown faithfully on the public site. */
+export type LawPdfPage = {
+  id?: number
+  pageNumber: number
+  key: string
+  width?: number
+  height?: number
+  size?: number
+  url?: string
+  imageUrl?: string
+  text?: string
+}
 
 /** An original PDF stored in LexQuora's KV bucket and attached to an act. */
 export type LawPdfFile = {
@@ -16,6 +27,7 @@ export type LawPdfFile = {
   size?: number
   pageCount?: number | null
   url?: string
+  pages?: LawPdfPage[]
 }
 
 export type LawApiItem = {
@@ -34,14 +46,11 @@ export type LawApiItem = {
   sourceLabel?: string
   pdfUrl: string
   pdfExtractedText: string
+  pdfHtml?: string
   pdfs?: LawPdfFile[]
+  pages?: LawPdfPage[]
   slug?: string
   views?: number
-}
-
-/** Convert a stored PDF reference into a browser-loadable URL. */
-export function lawPdfUrl(pdf: LawPdfFile): string {
-  return resolveApiUrl(pdf.url || (pdf.key ? `/public/pdfs/${pdf.key}` : ''))
 }
 
 export type CategoryApiItem = {
@@ -87,7 +96,8 @@ export type CreateLawPayload = {
   sourceLabel?: string
   pdfUrl?: string
   pdfExtractedText?: string
-  pdfs?: LawPdfFile[]
+  pdfHtml?: string
+  pdfs?: Array<Omit<LawPdfFile, 'pages'> & { pages?: LawPdfPage[] }>
 }
 
 /**
@@ -124,6 +134,79 @@ export async function uploadLawPdf(
   }
 
   return body.data as LawPdfFile
+}
+
+/**
+ * Upload one rendered PDF page image into its own KV value. On the public site
+ * these images are shown stacked as the document, with no PDF viewer or file.
+ */
+export async function uploadLawPdfPage(
+  blob: Blob,
+  meta: { pageNumber: number; width: number; height: number },
+): Promise<LawPdfPage> {
+  const params = new URLSearchParams({
+    pageNumber: String(meta.pageNumber),
+    width: String(meta.width),
+    height: String(meta.height),
+  })
+  const token = getAuthToken()
+  const response = await fetch(`${API_BASE_URL}/admin/pdfs/pages?${params.toString()}`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: {
+      'Content-Type': blob.type || 'image/webp',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: blob,
+  })
+
+  const body = await response.json().catch(() => null)
+  if (response.status === 401) {
+    throw new Error('Your session expired. Please sign in again before uploading PDF pages.')
+  }
+  if (!response.ok || !body?.success) {
+    throw new Error(body?.message || `Could not upload page ${meta.pageNumber}`)
+  }
+  return body.data as LawPdfPage
+}
+
+export type PdfToHtmlResponse = {
+  engine: string
+  pageCount: number
+  pages: Array<{ pageNumber: number; type: string; width?: number; height?: number }>
+  fileName: string
+  html: string
+  bodyHtml?: string
+  warnings?: string[]
+}
+
+/**
+ * Convert a PDF into pixel-accurate HTML via the Node.js conversion API (`POST /api/pdf/convert`).
+ */
+export async function convertPdfToHtmlApi(file: File): Promise<PdfToHtmlResponse> {
+  const customBase = (import.meta.env.VITE_PDF_CONVERTER_URL || '').replace(/\/$/, '')
+  const apiRoot = customBase || API_BASE_URL.replace(/\/v\d+$/i, '')
+  const endpoint = `${apiRoot}/pdf/convert?format=json`
+  const token = getAuthToken()
+
+  const formData = new FormData()
+  formData.append('pdf', file)
+
+  const response = await fetch(endpoint, {
+    method: 'POST',
+    credentials: 'include',
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    body: formData,
+  })
+
+  const body = await response.json().catch(() => null)
+  if (response.status === 401) {
+    throw new Error('Your session expired. Please sign in again before converting PDFs.')
+  }
+  if (!response.ok || !body?.success || !body?.data?.html) {
+    throw new Error(body?.message || `PDF-to-HTML conversion failed (${response.status})`)
+  }
+  return body.data as PdfToHtmlResponse
 }
 
 /** Remove a stored PDF that was uploaded but never attached to a resource. */

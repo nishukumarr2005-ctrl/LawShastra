@@ -3,13 +3,16 @@ import { sendError, sendSuccess } from '../utils/response.js'
 import {
   MAX_PDF_BYTES,
   deletePdfByKey,
-  isPdfKey,
+  isPdfPageKey,
+  isStoredPdfKey,
   readPdf,
+  readPdfPage,
   savePdf,
+  savePdfPage,
 } from '../services/pdfStorage.service.js'
 
 const errorStatus = (code) => {
-  if (code === 'PDF_TOO_LARGE') return 413
+  if (code === 'PDF_TOO_LARGE' || code === 'PAGE_TOO_LARGE') return 413
   if (code === 'PDF_STORAGE_UNAVAILABLE') return 503
   return 400
 }
@@ -35,7 +38,7 @@ export const uploadPdfController = async (req, res, next) => {
     return sendSuccess(
       res,
       'PDF uploaded successfully',
-      { ...stored, url: `/public/pdfs/${stored.key}` },
+      { ...stored, url: `/admin/pdfs/${stored.key}` },
       201,
     )
   } catch (error) {
@@ -43,10 +46,36 @@ export const uploadPdfController = async (req, res, next) => {
   }
 }
 
+export const uploadPdfPageController = async (req, res, next) => {
+  try {
+    const buffer = Buffer.isBuffer(req.body) ? req.body : null
+    if (!buffer || buffer.length === 0) {
+      return sendError(res, 'No page image was uploaded', [], 400)
+    }
+
+    const stored = await savePdfPage({
+      buffer,
+      pageNumber: req.query.pageNumber,
+      width: req.query.width,
+      height: req.query.height,
+      size: buffer.length,
+    })
+
+    return sendSuccess(
+      res,
+      'PDF page uploaded successfully',
+      { ...stored, url: `/public/act-pages/${stored.key}` },
+      201,
+    )
+  } catch (error) {
+    return sendError(res, error.message || 'PDF page upload failed', [], errorStatus(error.code))
+  }
+}
+
 export const deletePdfController = async (req, res, next) => {
   try {
     const { key } = req.params
-    if (!isPdfKey(key)) {
+    if (!isStoredPdfKey(key)) {
       return sendError(res, 'Invalid PDF reference', [], 400)
     }
 
@@ -88,7 +117,7 @@ const parseRange = (header, size) => {
   return { start, end }
 }
 
-export const getPublicPdfController = async (req, res, next) => {
+export const getPdfController = async (req, res, next) => {
   try {
     const { key } = req.params
     const stored = await readPdf(key)
@@ -99,14 +128,13 @@ export const getPublicPdfController = async (req, res, next) => {
     const buffer = Buffer.from(stored.buffer)
     const fileName = String(stored.metadata?.fileName || 'document.pdf').replace(/["\\\r\n]/g, '-')
 
-    // Helmet adds SAMEORIGIN framing rules; the public viewer is embedded from
-    // the marketing site, so explicitly allow cross-origin framing/embedding.
-    res.removeHeader('X-Frame-Options')
-    res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin')
+    // Staff-only document access. Stored acts are an editorial source; the
+    // public site renders their text instead of linking to the file.
+    res.setHeader('Cross-Origin-Resource-Policy', 'same-origin')
     res.setHeader('Content-Type', 'application/pdf')
     res.setHeader('Content-Disposition', `inline; filename="${fileName}"`)
     res.setHeader('X-Content-Type-Options', 'nosniff')
-    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable')
+    res.setHeader('Cache-Control', 'private, no-store')
     res.setHeader('Accept-Ranges', 'bytes')
 
     const range = parseRange(req.headers.range, buffer.length)
@@ -122,6 +150,34 @@ export const getPublicPdfController = async (req, res, next) => {
     res.status(200)
     res.setHeader('Content-Length', String(buffer.length))
     return res.end(buffer)
+  } catch (error) {
+    return next(error)
+  }
+}
+
+/**
+ * Publicly serves one rendered page image. Only `page-*.webp` keys pass the
+ * validator, so no original PDF file can ever be retrieved through this route.
+ */
+export const getPublicPdfPageController = async (req, res, next) => {
+  try {
+    const { key } = req.params
+    if (!isPdfPageKey(key)) {
+      return sendError(res, 'Page not found', [], 404)
+    }
+
+    const stored = await readPdfPage(key)
+    if (!stored) {
+      return sendError(res, 'Page not found', [], 404)
+    }
+
+    const buffer = Buffer.from(stored.buffer)
+    res.setHeader('Content-Type', stored.contentType)
+    res.setHeader('X-Content-Type-Options', 'nosniff')
+    res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin')
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable')
+    res.setHeader('Content-Length', String(buffer.length))
+    return res.status(200).end(buffer)
   } catch (error) {
     return next(error)
   }

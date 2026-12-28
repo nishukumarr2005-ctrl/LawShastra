@@ -1,13 +1,14 @@
 import { prisma } from '../config/database.js'
+import { CONTENT_STATUS } from '../config/contentStatus.js'
 
 export const getDashboardMetrics = async () => {
   try {
     const [totalCategories, totalLaws, publishedLaws, draftLaws, reviewLaws] = await Promise.all([
       prisma.category.count(),
       prisma.law.count(),
-      prisma.law.count({ where: { status: 'PUBLISHED' } }),
-      prisma.law.count({ where: { status: 'DRAFT' } }),
-      prisma.law.count({ where: { status: 'REVIEW' } }),
+      prisma.law.count({ where: { status: CONTENT_STATUS.PUBLISHED } }),
+      prisma.law.count({ where: { status: CONTENT_STATUS.DRAFT } }),
+      prisma.law.count({ where: { status: CONTENT_STATUS.REVIEW } }),
     ])
 
     return {

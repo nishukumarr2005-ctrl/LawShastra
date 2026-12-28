@@ -1,5 +1,10 @@
 import { prisma } from '../config/database.js'
-import { deletePdfByKey } from './pdfStorage.service.js'
+import { deletePdfByKey, isPdfKey, isPdfPageKey } from './pdfStorage.service.js'
+import {
+  CONTENT_STATUS,
+  contentStatusToDb,
+  contentStatusToDisplay,
+} from '../config/contentStatus.js'
 
 const slugify = (value = '') =>
   value
@@ -8,19 +13,32 @@ const slugify = (value = '') =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '') || 'law'
 
-const toDisplayStatus = (status) => {
-  if (status === 'PUBLISHED') return 'Published'
-  if (status === 'REVIEW') return 'Review'
-  return 'Draft'
-}
+const toDisplayStatus = contentStatusToDisplay
+const toDbStatus = contentStatusToDb
 
-const toDbStatus = (status) => {
-  if (status === 'Published') return 'PUBLISHED'
-  if (status === 'Review') return 'REVIEW'
-  return 'DRAFT'
-}
+/** Sanitises the rendered page images attached to an uploaded PDF. */
+const normalizePdfPageRows = (pages) => {
+  if (!Array.isArray(pages)) return []
 
-const PDF_KEY_PATTERN = /^[a-z0-9-]{36}\.pdf$/i
+  const seen = new Set()
+  return pages
+    .filter((page) => page && isPdfPageKey(page.key))
+    .filter((page) => {
+      const key = String(page.key)
+      if (seen.has(key)) return false
+      seen.add(key)
+      return true
+    })
+    .map((page) => ({
+      pageNumber: Number(page.pageNumber) > 0 ? Math.floor(Number(page.pageNumber)) : 1,
+      key: String(page.key),
+      width: Number(page.width) > 0 ? Math.floor(Number(page.width)) : 0,
+      height: Number(page.height) > 0 ? Math.floor(Number(page.height)) : 0,
+      size: Number(page.size) > 0 ? Math.floor(Number(page.size)) : 0,
+      text: page.text ? String(page.text).slice(0, 120000) : null,
+    }))
+    .sort((a, b) => a.pageNumber - b.pageNumber)
+}
 
 /** Sanitises the `pdfs` array sent by the admin before it reaches D1. */
 const normalizePdfRows = (pdfs) => {
@@ -28,7 +46,7 @@ const normalizePdfRows = (pdfs) => {
 
   const seen = new Set()
   return pdfs
-    .filter((pdf) => pdf && PDF_KEY_PATTERN.test(String(pdf.key || '')))
+    .filter((pdf) => pdf && isPdfKey(pdf.key))
     .filter((pdf) => {
       const key = String(pdf.key)
       if (seen.has(key)) return false
@@ -42,6 +60,7 @@ const normalizePdfRows = (pdfs) => {
       size: Number(pdf.size) > 0 ? Math.floor(Number(pdf.size)) : 0,
       pageCount: Number(pdf.pageCount) > 0 ? Math.floor(Number(pdf.pageCount)) : null,
       sortOrder: index,
+      pages: normalizePdfPageRows(pdf.pages),
     }))
 }
 
@@ -63,30 +82,68 @@ const ensureCategory = async (categoryName) => {
   })
 }
 
-const normalizeLaw = (law) => ({
-  ...law,
-  category: law.category.name,
-  subcategory: law.subcategories?.[0]?.name || '',
-  subcategoryShortName: law.subcategoryShortName || '',
-  subcategories: law.subcategories.map((subcategory) => subcategory.name),
-  chapters: law.chapters.map((chapter) => ({
-    id: chapter.id,
-    title: chapter.title,
-    content: chapter.content,
-  })),
-  pdfs: Array.isArray(law.pdfs)
-    ? law.pdfs.map((pdf) => ({
-        id: pdf.id,
-        key: pdf.key,
-        fileName: pdf.fileName,
-        label: pdf.label || '',
-        size: pdf.size || 0,
-        pageCount: pdf.pageCount ?? null,
-        url: `/public/pdfs/${pdf.key}`,
-      }))
-    : [],
-  status: toDisplayStatus(law.status),
-})
+const normalizeLaw = (law, { includePdfs = true } = {}) => {
+  // Pull the storage-only fields out of the spread so public responses can
+  // never leak a PDF file reference or an external download link.
+  const { pdfs, pdfUrl, ...rest } = law
+
+  return {
+    ...rest,
+    pdfHtml: rest.pdfHtml || '',
+    category: law.category.name,
+    subcategory: law.subcategories?.[0]?.name || '',
+    subcategoryShortName: law.subcategoryShortName || '',
+    subcategories: law.subcategories.map((subcategory) => subcategory.name),
+    chapters: law.chapters.map((chapter) => ({
+      id: chapter.id,
+      title: chapter.title,
+      content: chapter.content,
+    })),
+    // Stored files are an admin-side source only. Public responses deliberately
+    // omit them so no PDF can be viewed or downloaded from the website. Only
+    // the rendered page images (and their searchable text) are exposed.
+    ...(includePdfs
+      ? {
+          pdfUrl: pdfUrl || '',
+          pdfs: Array.isArray(pdfs)
+            ? pdfs.map((pdf) => ({
+                id: pdf.id,
+                key: pdf.key,
+                fileName: pdf.fileName,
+                label: pdf.label || '',
+                size: pdf.size || 0,
+                pageCount: pdf.pageCount ?? null,
+                url: `/admin/pdfs/${pdf.key}`,
+                pages: Array.isArray(pdf.pages)
+                  ? pdf.pages.map((page) => ({
+                      id: page.id,
+                      pageNumber: page.pageNumber,
+                      key: page.key,
+                      width: page.width || 0,
+                      height: page.height || 0,
+                      size: page.size || 0,
+                      url: `/public/act-pages/${page.key}`,
+                    }))
+                  : [],
+              }))
+            : [],
+        }
+      : {
+          pages: (Array.isArray(pdfs) ? pdfs : [])
+            .flatMap((pdf) => Array.isArray(pdf.pages) ? pdf.pages : [])
+            .sort((a, b) => a.pageNumber - b.pageNumber)
+            .map((page, index) => ({
+              pageNumber: index + 1,
+              key: page.key,
+              imageUrl: `/public/act-pages/${page.key}`,
+              width: page.width || 0,
+              height: page.height || 0,
+              text: page.text || '',
+            })),
+        }),
+    status: toDisplayStatus(law.status),
+  }
+}
 
 export const getAllLaws = async () => {
   const laws = await prisma.law.findMany({
@@ -95,7 +152,7 @@ export const getAllLaws = async () => {
       category: true,
       subcategories: { orderBy: { id: 'asc' } },
       chapters: { orderBy: { id: 'asc' } },
-      pdfs: { orderBy: { sortOrder: 'asc' } },
+      pdfs: { orderBy: { sortOrder: 'asc' }, include: { pages: { orderBy: { pageNumber: 'asc' } } } },
     },
   })
 
@@ -105,17 +162,17 @@ export const getAllLaws = async () => {
 /** Published-only listing for unauthenticated public callers. */
 export const getPublicLaws = async () => {
   const laws = await prisma.law.findMany({
-    where: { status: 'PUBLISHED' },
+    where: { status: CONTENT_STATUS.PUBLISHED },
     orderBy: { id: 'asc' },
     include: {
       category: true,
       subcategories: { orderBy: { id: 'asc' } },
       chapters: { orderBy: { id: 'asc' } },
-      pdfs: { orderBy: { sortOrder: 'asc' } },
+      pdfs: { orderBy: { sortOrder: 'asc' }, include: { pages: { orderBy: { pageNumber: 'asc' } } } },
     },
   })
 
-  return laws.map(normalizeLaw)
+  return laws.map((law) => normalizeLaw(law, { includePdfs: false }))
 }
 
 /**
@@ -141,7 +198,7 @@ export const getLawById = async (id) => {
       category: true,
       subcategories: { orderBy: { id: 'asc' } },
       chapters: { orderBy: { id: 'asc' } },
-      pdfs: { orderBy: { sortOrder: 'asc' } },
+      pdfs: { orderBy: { sortOrder: 'asc' }, include: { pages: { orderBy: { pageNumber: 'asc' } } } },
     },
   })
 
@@ -159,7 +216,7 @@ export const getLawBySlug = async (slug) => {
       category: true,
       subcategories: { orderBy: { id: 'asc' } },
       chapters: { orderBy: { id: 'asc' } },
-      pdfs: { orderBy: { sortOrder: 'asc' } },
+      pdfs: { orderBy: { sortOrder: 'asc' }, include: { pages: { orderBy: { pageNumber: 'asc' } } } },
     },
   })
 
@@ -173,12 +230,12 @@ export const getLawBySlug = async (slug) => {
 /** Published-only lookup for unauthenticated public callers. */
 export const getPublicLawBySlug = async (slug) => {
   const law = await prisma.law.findFirst({
-    where: { slug, status: 'PUBLISHED' },
+    where: { slug, status: CONTENT_STATUS.PUBLISHED },
     include: {
       category: true,
       subcategories: { orderBy: { id: 'asc' } },
       chapters: { orderBy: { id: 'asc' } },
-      pdfs: { orderBy: { sortOrder: 'asc' } },
+      pdfs: { orderBy: { sortOrder: 'asc' }, include: { pages: { orderBy: { pageNumber: 'asc' } } } },
     },
   })
 
@@ -186,7 +243,7 @@ export const getPublicLawBySlug = async (slug) => {
     return null
   }
 
-  return normalizeLaw(law)
+  return normalizeLaw(law, { includePdfs: false })
 }
 
 export const createLaw = async (payload = {}) => {
@@ -209,6 +266,7 @@ export const createLaw = async (payload = {}) => {
       status: toDbStatus(payload.status || 'Draft'),
       pdfUrl: payload.pdfUrl || null,
       pdfExtractedText: payload.pdfExtractedText || null,
+      pdfHtml: payload.pdfHtml || null,
       subcategories: {
         create: legalSubcategories.map((name) => ({ name })),
       },
@@ -218,13 +276,22 @@ export const createLaw = async (payload = {}) => {
           content: chapter.content || '',
         })),
       },
-      ...(legalPdfs.length ? { pdfs: { create: legalPdfs } } : {}),
+      ...(legalPdfs.length
+        ? {
+            pdfs: {
+              create: legalPdfs.map(({ pages, ...pdf }) => ({
+                ...pdf,
+                ...(pages.length ? { pages: { create: pages } } : {}),
+              })),
+            },
+          }
+        : {}),
     },
     include: {
       category: true,
       subcategories: true,
       chapters: true,
-      pdfs: { orderBy: { sortOrder: 'asc' } },
+      pdfs: { orderBy: { sortOrder: 'asc' }, include: { pages: { orderBy: { pageNumber: 'asc' } } } },
     },
   })
 
@@ -253,12 +320,13 @@ export const updateLaw = async (id, payload = {}) => {
       status: payload.status ? toDbStatus(payload.status) : existing.status,
       pdfUrl: payload.pdfUrl ?? existing.pdfUrl,
       pdfExtractedText: payload.pdfExtractedText ?? existing.pdfExtractedText,
+      pdfHtml: payload.pdfHtml ?? existing.pdfHtml,
     },
     include: {
       category: true,
       subcategories: true,
       chapters: true,
-      pdfs: { orderBy: { sortOrder: 'asc' } },
+      pdfs: { orderBy: { sortOrder: 'asc' }, include: { pages: { orderBy: { pageNumber: 'asc' } } } },
     },
   })
 
@@ -284,19 +352,31 @@ export const updateLaw = async (id, payload = {}) => {
 
   if (Array.isArray(payload.pdfs)) {
     const nextPdfs = normalizePdfRows(payload.pdfs)
-    const previousPdfs = await prisma.lawPdf.findMany({ where: { lawId: updated.id } })
+    const previousPdfs = await prisma.lawPdf.findMany({
+      where: { lawId: updated.id },
+      include: { pages: true },
+    })
 
     await prisma.lawPdf.deleteMany({ where: { lawId: updated.id } })
-    if (nextPdfs.length) {
-      await prisma.lawPdf.createMany({
-        data: nextPdfs.map((pdf) => ({ ...pdf, lawId: updated.id })),
+    for (const { pages, ...pdf } of nextPdfs) {
+      await prisma.lawPdf.create({
+        data: {
+          ...pdf,
+          lawId: updated.id,
+          ...(pages.length ? { pages: { create: pages } } : {}),
+        },
       })
     }
 
-    // Drop the stored files that were detached during this save.
+    // Drop stored files and page images detached during this save.
     const keep = new Set(nextPdfs.map((pdf) => pdf.key))
-    const removed = previousPdfs.filter((pdf) => !keep.has(pdf.key)).map((pdf) => pdf.key)
-    await Promise.all(removed.map((key) => deletePdfByKey(key)))
+    const keepPages = new Set(nextPdfs.flatMap((pdf) => pdf.pages.map((page) => page.key)))
+    const removedKeys = previousPdfs.flatMap((pdf) =>
+      keep.has(pdf.key)
+        ? pdf.pages.filter((page) => !keepPages.has(page.key)).map((page) => page.key)
+        : [pdf.key, ...pdf.pages.map((page) => page.key)],
+    )
+    await Promise.all(removedKeys.map((key) => deletePdfByKey(key)))
   }
 
   return getLawById(updated.id)
@@ -306,12 +386,15 @@ export const deleteLaw = async (id) => {
   const numericId = Number(id)
   const existing = await prisma.law.findUnique({
     where: { id: numericId },
-    include: { pdfs: true },
+    include: { pdfs: { include: { pages: true } } },
   })
 
   await prisma.law.delete({ where: { id: numericId } })
 
-  const keys = (existing?.pdfs || []).map((pdf) => pdf.key)
+  const keys = (existing?.pdfs || []).flatMap((pdf) => [
+    pdf.key,
+    ...pdf.pages.map((page) => page.key),
+  ])
   await Promise.all(keys.map((key) => deletePdfByKey(key)))
 
   return true

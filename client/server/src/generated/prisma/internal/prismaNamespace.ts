@@ -402,6 +402,7 @@ export const ModelName = {
   Category: 'Category',
   Law: 'Law',
   LawPdf: 'LawPdf',
+  LawPdfPage: 'LawPdfPage',
   Subcategory: 'Subcategory',
   Chapter: 'Chapter',
   Course: 'Course',
@@ -439,7 +440,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "refreshToken" | "category" | "law" | "lawPdf" | "subcategory" | "chapter" | "course" | "auditLog" | "apiKey" | "cmsSubcategory" | "article" | "page" | "media" | "tag" | "homepageBlock" | "banner" | "menuItem" | "visibilityRule" | "seoEntry" | "adminRole" | "featureFlag" | "siteSetting" | "adminActivityLog" | "notification" | "backup" | "maintenanceTask"
+    modelProps: "user" | "refreshToken" | "category" | "law" | "lawPdf" | "lawPdfPage" | "subcategory" | "chapter" | "course" | "auditLog" | "apiKey" | "cmsSubcategory" | "article" | "page" | "media" | "tag" | "homepageBlock" | "banner" | "menuItem" | "visibilityRule" | "seoEntry" | "adminRole" | "featureFlag" | "siteSetting" | "adminActivityLog" | "notification" | "backup" | "maintenanceTask"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -810,6 +811,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.LawPdfCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.LawPdfCountAggregateOutputType> | number
+        }
+      }
+    }
+    LawPdfPage: {
+      payload: Prisma.$LawPdfPagePayload<ExtArgs>
+      fields: Prisma.LawPdfPageFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.LawPdfPageFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LawPdfPagePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.LawPdfPageFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LawPdfPagePayload>
+        }
+        findFirst: {
+          args: Prisma.LawPdfPageFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LawPdfPagePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.LawPdfPageFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LawPdfPagePayload>
+        }
+        findMany: {
+          args: Prisma.LawPdfPageFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LawPdfPagePayload>[]
+        }
+        create: {
+          args: Prisma.LawPdfPageCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LawPdfPagePayload>
+        }
+        createMany: {
+          args: Prisma.LawPdfPageCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.LawPdfPageCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LawPdfPagePayload>[]
+        }
+        delete: {
+          args: Prisma.LawPdfPageDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LawPdfPagePayload>
+        }
+        update: {
+          args: Prisma.LawPdfPageUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LawPdfPagePayload>
+        }
+        deleteMany: {
+          args: Prisma.LawPdfPageDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.LawPdfPageUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.LawPdfPageUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LawPdfPagePayload>[]
+        }
+        upsert: {
+          args: Prisma.LawPdfPageUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LawPdfPagePayload>
+        }
+        aggregate: {
+          args: Prisma.LawPdfPageAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateLawPdfPage>
+        }
+        groupBy: {
+          args: Prisma.LawPdfPageGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LawPdfPageGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.LawPdfPageCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LawPdfPageCountAggregateOutputType> | number
         }
       }
     }
@@ -2539,6 +2614,7 @@ export const LawScalarFieldEnum = {
   status: 'status',
   pdfUrl: 'pdfUrl',
   pdfExtractedText: 'pdfExtractedText',
+  pdfHtml: 'pdfHtml',
   views: 'views',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -2560,6 +2636,20 @@ export const LawPdfScalarFieldEnum = {
 } as const
 
 export type LawPdfScalarFieldEnum = (typeof LawPdfScalarFieldEnum)[keyof typeof LawPdfScalarFieldEnum]
+
+
+export const LawPdfPageScalarFieldEnum = {
+  id: 'id',
+  lawPdfId: 'lawPdfId',
+  pageNumber: 'pageNumber',
+  key: 'key',
+  width: 'width',
+  height: 'height',
+  size: 'size',
+  text: 'text'
+} as const
+
+export type LawPdfPageScalarFieldEnum = (typeof LawPdfPageScalarFieldEnum)[keyof typeof LawPdfPageScalarFieldEnum]
 
 
 export const SubcategoryScalarFieldEnum = {
@@ -3079,6 +3169,7 @@ export type GlobalOmitConfig = {
   category?: Prisma.CategoryOmit
   law?: Prisma.LawOmit
   lawPdf?: Prisma.LawPdfOmit
+  lawPdfPage?: Prisma.LawPdfPageOmit
   subcategory?: Prisma.SubcategoryOmit
   chapter?: Prisma.ChapterOmit
   course?: Prisma.CourseOmit
