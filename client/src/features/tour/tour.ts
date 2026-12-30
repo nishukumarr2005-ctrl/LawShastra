@@ -97,7 +97,7 @@ const catalogSteps: DriveStep[] = [
       title: 'Popular acts',
       description:
         'Short on time? Jump straight into a popular act. Recently viewed acts appear here too.',
-      side: 'left',
+      side: 'right',
       align: 'start',
     },
   },

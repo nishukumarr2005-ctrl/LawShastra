@@ -333,9 +333,119 @@ export function CategoriesPage() {
           </div>
         )}
 
-        <div className="mt-7 grid gap-7 xl:grid-cols-[minmax(0,1fr)_320px]">
+        <div className="mt-7 grid gap-7 xl:grid-cols-[320px_minmax(0,1fr)]">
+          {/* Sidebar */}
+          <aside className="order-2 space-y-5 xl:order-1 xl:sticky xl:top-[96px] xl:h-fit">
+            {recentActs.length > 0 && (
+              <div className="rounded-[24px] border border-[#EEE4D9] bg-white p-5 shadow-[0_12px_35px_rgba(87,64,26,0.04)]">
+                <div className="flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <div className="grid h-10 w-10 place-items-center rounded-xl bg-[#F1ECFF] text-[#5F42D9]">
+                      <History className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <div className="text-sm font-extrabold text-[#171936]">Recently viewed</div>
+                      <div className="text-[11px] font-semibold text-[#8A8296]">Pick up where you left off</div>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={clearRecentActs}
+                    className="grid h-8 w-8 place-items-center rounded-full border border-[#EFEBE1] bg-white text-[#A39DB2] transition-colors hover:border-[#F0B7A0] hover:text-[#C25413]"
+                    aria-label="Clear recently viewed acts"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+                <div className="mt-4 space-y-1">
+                  {recentActs.map((item) => (
+                    <button
+                      key={item.slug}
+                      type="button"
+                      onClick={() => goLaw(item.slug)}
+                      className="flex w-full items-start gap-3 rounded-xl px-2 py-2.5 text-left transition-colors hover:bg-[#F8F4FF]"
+                    >
+                      <BookOpen className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#B8B1C2]" />
+                      <span className="min-w-0 flex-1">
+                        <span className="line-clamp-2 block text-[13px] font-semibold leading-5 text-[#2C2938]">{item.title}</span>
+                        <span className="mt-0.5 block text-[10px] font-semibold uppercase tracking-[0.08em] text-[#A39DB2]">
+                          {item.category ? `${item.category} · ` : ''}{formatViewedAt(item.viewedAt)}
+                        </span>
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <div data-tour="catalog-popular" className="rounded-[24px] border border-[#EEE4D9] bg-white p-5 shadow-[0_12px_35px_rgba(87,64,26,0.04)]">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="grid h-10 w-10 place-items-center rounded-xl bg-[#FFF3CA] text-[#9A7300]">
+                    <Library className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <div className="text-sm font-extrabold text-[#171936]">Popular acts</div>
+                    <div className="text-[11px] font-semibold text-[#8A8296]">Jump straight in</div>
+                  </div>
+                </div>
+              </div>
+              <div className="mt-4 space-y-1">
+                {loading && popularActs.length === 0 ? (
+                  <div className="space-y-2">{[1, 2, 3, 4, 5].map((i) => <div key={i} className="h-10 animate-pulse rounded-xl bg-[#F3EFE8]" />)}</div>
+                ) : popularActs.length === 0 ? (
+                  <div className="rounded-xl border border-dashed border-[#E8D9C7] bg-[#FFFDF9] p-3 text-xs text-[#7F7A8D]">No published acts yet.</div>
+                ) : (
+                  popularActs.map((item, index) => (
+                    <button
+                      key={item.slug}
+                      type="button"
+                      onClick={() => goLaw(item.slug)}
+                      className="flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-left transition-colors hover:bg-[#F8F4FF]"
+                    >
+                      <span className="grid h-6 w-6 shrink-0 place-items-center rounded-md bg-[#F4F1EA] text-[10px] font-black text-[#8A8296]">{index + 1}</span>
+                      <span className="line-clamp-2 flex-1 text-[13px] font-semibold leading-5 text-[#2C2938]">{item.label}</span>
+                      <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[#B8B1C2]" />
+                    </button>
+                  ))
+                )}
+              </div>
+            </div>
+
+            <div className="overflow-hidden rounded-[24px] border border-[#E9DFF8] bg-gradient-to-br from-[#F6F1FF] via-white to-[#FFF9E5] p-5">
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-white/80 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#7952D9]">
+                <Sparkles className="h-3 w-3" /> Getting started
+              </div>
+              <h3 className="mt-3 text-[17px] font-extrabold leading-6 tracking-[-0.03em] text-[#171936]">
+                Read one chapter at a time
+              </h3>
+              <p className="mt-2 text-xs leading-6 text-[#6E6878]">
+                Open a category, choose an act, then use the chapter list and in-page search to move through the statute.
+              </p>
+              <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+                <button
+                  type="button"
+                  onClick={() => popularActs[0] && goLaw(popularActs[0].slug)}
+                  className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#5F42D9] transition-colors hover:text-[#4325A8]"
+                >
+                  Start with a bare act <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => startSiteTour()}
+                  className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#9A7300] transition-colors hover:text-[#7A5A00]"
+                >
+                  <PlayCircle className="h-3.5 w-3.5" /> Take the tour
+                </button>
+              </div>
+            </div>
+
+            <div className="rounded-[20px] border border-[#EEE4D9] bg-[#FFFDF9] p-4 text-[11px] leading-5 text-[#8A8296]">
+              Categories, subcategories and acts are managed from the Admin Dashboard and update here automatically.
+            </div>
+          </aside>
           {/* Category grid */}
-          <section>
+          <section className="order-1 xl:order-2">
             {loading ? (
               <div className="grid gap-5 md:grid-cols-2">
                 {[1, 2, 3, 4].map((i) => (
@@ -503,117 +613,6 @@ export function CategoriesPage() {
               </div>
             )}
           </section>
-
-          {/* Sidebar */}
-          <aside className="space-y-5 xl:sticky xl:top-[96px] xl:h-fit">
-            {recentActs.length > 0 && (
-              <div className="rounded-[24px] border border-[#EEE4D9] bg-white p-5 shadow-[0_12px_35px_rgba(87,64,26,0.04)]">
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <div className="grid h-10 w-10 place-items-center rounded-xl bg-[#F1ECFF] text-[#5F42D9]">
-                      <History className="h-5 w-5" />
-                    </div>
-                    <div>
-                      <div className="text-sm font-extrabold text-[#171936]">Recently viewed</div>
-                      <div className="text-[11px] font-semibold text-[#8A8296]">Pick up where you left off</div>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={clearRecentActs}
-                    className="grid h-8 w-8 place-items-center rounded-full border border-[#EFEBE1] bg-white text-[#A39DB2] transition-colors hover:border-[#F0B7A0] hover:text-[#C25413]"
-                    aria-label="Clear recently viewed acts"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-                <div className="mt-4 space-y-1">
-                  {recentActs.map((item) => (
-                    <button
-                      key={item.slug}
-                      type="button"
-                      onClick={() => goLaw(item.slug)}
-                      className="flex w-full items-start gap-3 rounded-xl px-2 py-2.5 text-left transition-colors hover:bg-[#F8F4FF]"
-                    >
-                      <BookOpen className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#B8B1C2]" />
-                      <span className="min-w-0 flex-1">
-                        <span className="line-clamp-2 block text-[13px] font-semibold leading-5 text-[#2C2938]">{item.title}</span>
-                        <span className="mt-0.5 block text-[10px] font-semibold uppercase tracking-[0.08em] text-[#A39DB2]">
-                          {item.category ? `${item.category} · ` : ''}{formatViewedAt(item.viewedAt)}
-                        </span>
-                      </span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            <div data-tour="catalog-popular" className="rounded-[24px] border border-[#EEE4D9] bg-white p-5 shadow-[0_12px_35px_rgba(87,64,26,0.04)]">
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <div className="grid h-10 w-10 place-items-center rounded-xl bg-[#FFF3CA] text-[#9A7300]">
-                    <Library className="h-5 w-5" />
-                  </div>
-                  <div>
-                    <div className="text-sm font-extrabold text-[#171936]">Popular acts</div>
-                    <div className="text-[11px] font-semibold text-[#8A8296]">Jump straight in</div>
-                  </div>
-                </div>
-              </div>
-              <div className="mt-4 space-y-1">
-                {loading && popularActs.length === 0 ? (
-                  <div className="space-y-2">{[1, 2, 3, 4, 5].map((i) => <div key={i} className="h-10 animate-pulse rounded-xl bg-[#F3EFE8]" />)}</div>
-                ) : popularActs.length === 0 ? (
-                  <div className="rounded-xl border border-dashed border-[#E8D9C7] bg-[#FFFDF9] p-3 text-xs text-[#7F7A8D]">No published acts yet.</div>
-                ) : (
-                  popularActs.map((item, index) => (
-                    <button
-                      key={item.slug}
-                      type="button"
-                      onClick={() => goLaw(item.slug)}
-                      className="flex w-full items-center gap-3 rounded-xl px-2 py-2.5 text-left transition-colors hover:bg-[#F8F4FF]"
-                    >
-                      <span className="grid h-6 w-6 shrink-0 place-items-center rounded-md bg-[#F4F1EA] text-[10px] font-black text-[#8A8296]">{index + 1}</span>
-                      <span className="line-clamp-2 flex-1 text-[13px] font-semibold leading-5 text-[#2C2938]">{item.label}</span>
-                      <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[#B8B1C2]" />
-                    </button>
-                  ))
-                )}
-              </div>
-            </div>
-
-            <div className="overflow-hidden rounded-[24px] border border-[#E9DFF8] bg-gradient-to-br from-[#F6F1FF] via-white to-[#FFF9E5] p-5">
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-white/80 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-[#7952D9]">
-                <Sparkles className="h-3 w-3" /> Getting started
-              </div>
-              <h3 className="mt-3 text-[17px] font-extrabold leading-6 tracking-[-0.03em] text-[#171936]">
-                Read one chapter at a time
-              </h3>
-              <p className="mt-2 text-xs leading-6 text-[#6E6878]">
-                Open a category, choose an act, then use the chapter list and in-page search to move through the statute.
-              </p>
-              <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-                <button
-                  type="button"
-                  onClick={() => popularActs[0] && goLaw(popularActs[0].slug)}
-                  className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#5F42D9] transition-colors hover:text-[#4325A8]"
-                >
-                  Start with a bare act <ArrowRight className="h-3.5 w-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => startSiteTour()}
-                  className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#9A7300] transition-colors hover:text-[#7A5A00]"
-                >
-                  <PlayCircle className="h-3.5 w-3.5" /> Take the tour
-                </button>
-              </div>
-            </div>
-
-            <div className="rounded-[20px] border border-[#EEE4D9] bg-[#FFFDF9] p-4 text-[11px] leading-5 text-[#8A8296]">
-              Categories, subcategories and acts are managed from the Admin Dashboard and update here automatically.
-            </div>
-          </aside>
         </div>
       </main>
     </div>
