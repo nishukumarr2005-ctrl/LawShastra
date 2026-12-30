@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, CheckCircle2, Globe, Mail, Phone, Scale, Sparkles } from 'lucide-react'
+import { ArrowRight, CheckCircle2, Globe, Mail, Phone, Sparkles } from 'lucide-react'
 import { Container } from '@/components/ui/Container'
 import { Button } from '@/components/ui/Button'
+import { BrandLogo } from '@/components/common/BrandLogo'
 import { getPublicCms, type PublicCms } from '@/services/lawService'
 import { DEFAULT_FOOTER_COLUMNS, DEFAULT_FOOTER_CONFIG } from '@/data/siteDefaults'
-import { splitSiteName } from '@/utils/siteBrand'
 import type { FooterConfig, FooterSocialLink, PublicMenu } from '@/types/site'
 
 const CURRENT_YEAR = new Date().getFullYear()
@@ -106,10 +106,6 @@ function buildFooterGroups(menus: PublicMenu[], useFallback: boolean): FooterLin
   return groups
 }
 
-function splitBrandName(name: string) {
-  return splitSiteName(name)
-}
-
 export function Footer() {
   const [cms, setCms] = useState<PublicCms | null>(null)
   const [email, setEmail] = useState('')
@@ -130,11 +126,8 @@ export function Footer() {
   }, [])
 
   const footer: FooterConfig = cms?.footer ?? cms?.settings?.footer ?? DEFAULT_FOOTER_CONFIG
-  const siteName = cms?.settings?.siteName || 'LexQuora'
-  const tagline = cms?.settings?.tagline || 'Structured legal knowledge for India'
   const supportEmail = cms?.settings?.supportEmail || 'support@lexquora.in'
   const contactPhone = cms?.settings?.contactPhone || ''
-  const brand = splitBrandName(siteName)
   // Use starter columns only until the CMS responds. Once it has, the admin
   // dashboard is the single source of truth (an empty list clears the columns).
   const groups = useMemo(() => buildFooterGroups(cms?.menus || [], cms === null), [cms])
@@ -202,19 +195,8 @@ export function Footer() {
 
         <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-10 mb-16">
           <div className="col-span-2">
-            <Link to="/" className="flex items-center gap-2.5 mb-4 group">
-              <div className="w-10 h-10 rounded-2xl bg-[#FFD84D] flex items-center justify-center text-[#25232B] shadow-xs">
-                <Scale className="w-5 h-5" />
-              </div>
-              <div className="flex flex-col">
-                <span className="text-xl font-extrabold tracking-tight text-[#25232B]">
-                  {brand.lead}
-                  {brand.accent && <span className="text-[#FF8A45]">{brand.accent}</span>}
-                </span>
-                <span className="text-[10px] font-bold text-[#77747F] uppercase tracking-wider -mt-1">
-                  {tagline}
-                </span>
-              </div>
+            <Link to="/" className="flex items-center gap-2.5 mb-4 group" aria-label="LexQuora home">
+              <BrandLogo />
             </Link>
             <p className="text-sm text-[#77747F] leading-relaxed max-w-sm mb-4">
               {footer.brandDescription}

@@ -16,6 +16,14 @@ export function resolveApiUrl(path: string): string {
   return `${API_BASE_URL}${path.startsWith('/') ? path : `/${path}`}`
 }
 
+/** Resolve a CMS-stored asset path; static `/...` files and external URLs stay as-is. */
+export function resolveAssetUrl(path: string): string {
+  if (!path) return ''
+  if (/^https?:\/\//i.test(path)) return path
+  if (path.startsWith('/public/')) return resolveApiUrl(path)
+  return path
+}
+
 export type ApiResponse<T> = {
   success: boolean
   message: string

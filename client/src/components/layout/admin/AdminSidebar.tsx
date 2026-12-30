@@ -1,7 +1,6 @@
 import React from 'react'
 import { NavLink } from 'react-router-dom'
 import {
-  Scale,
   LayoutDashboard,
   BarChart3,
   FolderTree,
@@ -26,6 +25,7 @@ import {
   ChevronRight,
 } from 'lucide-react'
 import { cn } from '@/utils/cn'
+import { resolveAssetUrl } from '@/services/apiClient'
 import { useAdminStore } from '@/features/admin/shared/adminStore'
 
 export interface AdminSidebarProps {
@@ -104,6 +104,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
   className,
 }) => {
   const siteName = useAdminStore((s) => s.settings.siteName)
+  const logoUrl = useAdminStore((s) => s.settings.logoUrl)
 
   return (
     <aside
@@ -117,10 +118,16 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
       {/* Brand Header */}
       <div className="flex h-18 items-center justify-between border-b border-slate-800 px-4">
         <div className="flex items-center gap-3 overflow-hidden">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-tr from-amber-500 to-amber-300 text-slate-950 shadow-md shadow-amber-500/20">
-            <Scale className="h-5 w-5" />
-          </div>
-          {!isCollapsed && (
+          {logoUrl ? (
+            <img
+              src={resolveAssetUrl(logoUrl)}
+              alt={siteName}
+              className="h-10 w-auto max-w-[140px] shrink-0 rounded-lg object-contain"
+            />
+          ) : (
+            <img src="/lexquora-mark.svg" alt="" className="h-10 w-10 shrink-0 rounded-2xl shadow-md shadow-amber-500/10" />
+          )}
+          {!isCollapsed && !logoUrl && (
             <div className="flex flex-col truncate">
               <span className="text-base font-black tracking-tight text-white">{siteName.toUpperCase()}</span>
               <span className="text-[10px] font-bold uppercase tracking-wider text-amber-400">

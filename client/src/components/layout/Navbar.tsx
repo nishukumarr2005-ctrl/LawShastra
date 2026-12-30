@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
-import { Scale, Search, Menu, X, ArrowRight, PlayCircle } from 'lucide-react'
+import { Search, Menu, X, ArrowRight, PlayCircle } from 'lucide-react'
 import { Container } from '@/components/ui/Container'
 import { Button } from '@/components/ui/Button'
+import { BrandLogo } from '@/components/common/BrandLogo'
 import { cn } from '@/utils/cn'
-import { splitSiteName } from '@/utils/siteBrand'
 import { getPublicCms, type PublicMenu } from '@/services/lawService'
 import { startSiteTour } from '@/features/tour/tour'
 import { HelpMenu } from './HelpMenu'
@@ -99,12 +99,8 @@ export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [isScrolled, setIsScrolled] = useState(false)
   const [navLinks, setNavLinks] = useState<NavLinkItem[]>(DEFAULT_NAV_LINKS)
-  const [siteName, setSiteName] = useState('LexQuora')
-  const [tagline, setTagline] = useState('Structured legal knowledge for India')
-  const [logoUrl, setLogoUrl] = useState('')
   const [ctaLabel, setCtaLabel] = useState('Explore laws')
   const [ctaPath, setCtaPath] = useState('/bare-acts')
-  const brand = splitSiteName(siteName)
 
   // Track scroll position to add clean border elevation
   useEffect(() => {
@@ -131,9 +127,6 @@ export function Navbar() {
           setNavLinks(headerMenus)
         }
         if (alive) {
-          if (cms?.settings?.siteName) setSiteName(cms.settings.siteName)
-          if (cms?.settings?.tagline) setTagline(cms.settings.tagline)
-          if (cms?.settings?.logoUrl) setLogoUrl(cms.settings.logoUrl)
           if (cms?.settings?.defaultCtaLabel) setCtaLabel(cms.settings.defaultCtaLabel)
           if (cms?.settings?.defaultCtaPath) setCtaPath(cms.settings.defaultCtaPath)
         }
@@ -158,23 +151,8 @@ export function Navbar() {
       <Container size="full" className="max-w-none">
         <div className="flex items-center justify-between gap-6">
           {/* Brand Logo */}
-          <Link to="/" className="flex items-center gap-2.5 group">
-            {logoUrl ? (
-              <img src={logoUrl} alt={siteName} className="h-10 w-auto max-w-[180px] object-contain" />
-            ) : (
-              <div className="w-10 h-10 rounded-2xl bg-[#FFD84D] flex items-center justify-center text-[#25232B] shadow-xs group-hover:rotate-6 transition-transform">
-                <Scale className="w-5 h-5" />
-              </div>
-            )}
-            <div className="flex flex-col">
-              <span className="text-xl font-extrabold tracking-tight text-[#25232B]">
-                {brand.lead}
-                {brand.accent && <span className="text-[#FF8A45]">{brand.accent}</span>}
-              </span>
-              <span className="text-[10px] font-bold text-[#77747F] uppercase tracking-wider -mt-1">
-                {tagline}
-              </span>
-            </div>
+          <Link to="/" className="flex items-center gap-2.5 group" aria-label="LexQuora home">
+            <BrandLogo />
           </Link>
 
           {/* Desktop Navigation Links */}

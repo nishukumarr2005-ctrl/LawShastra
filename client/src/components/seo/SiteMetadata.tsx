@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 import { usePublicCms } from '@/hooks/usePublicCms'
+import { resolveAssetUrl } from '@/services/apiClient'
 
 function upsertMeta(attribute: 'name' | 'property', key: string, content: string) {
   let element = document.head.querySelector<HTMLMetaElement>(`meta[${attribute}="${key}"]`)
@@ -62,7 +63,11 @@ export function SiteMetadata() {
       upsertMeta('name', 'robots', 'index, follow')
     }
 
-    if (settings?.faviconUrl) upsertLink('icon', settings.faviconUrl)
+    const favicon = resolveAssetUrl(settings?.faviconUrl || settings?.logoUrl || '')
+    upsertLink('icon', favicon || '/favicon.svg')
+    if (!entry?.image && settings?.logoUrl) {
+      upsertMeta('property', 'og:image', resolveAssetUrl(settings.logoUrl))
+    }
   }, [cms, location.pathname])
 
   useEffect(() => {

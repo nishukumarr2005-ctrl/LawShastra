@@ -1,4 +1,4 @@
-import { API_BASE_URL, apiRequest, getAuthToken } from './apiClient'
+import { API_BASE_URL, apiRequest, getAuthToken, resolveApiUrl } from './apiClient'
 import type { PublicArticle, PublicCms, PublicMenu, PublicPage } from '@/types/site'
 
 export type { PublicArticle, PublicCms, PublicMenu, PublicPage }
@@ -168,6 +168,30 @@ export async function uploadLawPdfPage(
     throw new Error(body?.message || `Could not upload page ${meta.pageNumber}`)
   }
   return body.data as LawPdfPage
+}
+
+/** Upload a logo or favicon image for the public website. Returns an API-relative URL. */
+export async function uploadBrandAsset(file: File): Promise<{ key: string; url: string; contentType: string; size: number }> {
+  const token = getAuthToken()
+  const response = await fetch(`${API_BASE_URL}/admin/assets`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: {
+      'Content-Type': file.type || 'image/png',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: file,
+  })
+
+  const body = await response.json().catch(() => null)
+  if (response.status === 401) {
+    throw new Error('Your session expired. Please sign in again before uploading images.')
+  }
+  if (!response.ok || !body?.success) {
+    throw new Error(body?.message || `Could not upload ${file.name}`)
+  }
+  const data = body.data as { key: string; url: string; contentType: string; size: number }
+  return { ...data, url: resolveApiUrl(data.url) }
 }
 
 export type PdfToHtmlResponse = {

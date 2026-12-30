@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none" role="img" aria-label="LexQuora">
+  <title>LexQuora</title>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="#171936"/>
+  <rect x="4" y="4" width="56" height="56" rx="14" stroke="#F5D77C" stroke-opacity="0.55" stroke-width="1.5"/>
+
+  <!-- Scales of justice -->
+  <path d="M32 12v30" stroke="#F5D77C" stroke-width="2.8" stroke-linecap="round"/>
+  <circle cx="32" cy="12.5" r="3" fill="#F5D77C"/>
+  <path d="M15 19h34" stroke="#F5D77C" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M15 19l-5 11h10L15 19Z" fill="#FFD84D" fill-opacity="0.22" stroke="#F5D77C" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M49 19l-5 11h10L49 19Z" fill="#FFD84D" fill-opacity="0.22" stroke="#F5D77C" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M10 30a5 5 0 0 0 10 0M44 30a5 5 0 0 0 10 0" stroke="#F5D77C" stroke-width="1.8" stroke-linecap="round"/>
+
+  <!-- Open law book -->
+  <path d="M32 42c-4.2-3.2-10-4.2-16-3.4v11.8c6-.8 11.8.2 16 3.4 4.2-3.2 10-4.2 16-3.4V38.6c-6-.8-11.8.2-16 3.4Z" fill="#FFFDF8"/>
+  <path d="M32 42v11.8" stroke="#171936" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M20 42.5c3.4-.3 6.4.4 8.6 1.6M36 44.1c2.2-1.2 5.2-1.9 8.6-1.6M20 46.5c3.4-.3 6.4.4 8.6 1.6M36 48.1c2.2-1.2 5.2-1.9 8.6-1.6" stroke="#C8B68A" stroke-width="1.2" stroke-linecap="round"/>
+</svg>

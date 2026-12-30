@@ -32,7 +32,7 @@ import { usePublicCms } from '@/hooks/usePublicCms'
 import { recordRecentAct } from '@/hooks/useRecentlyViewed'
 import { startSiteTour } from '@/features/tour/tour'
 import { getPublicLawBySlug, getPublicLaws, recordLawView, type LawApiItem, type LawPdfPage } from '@/services/lawService'
-import { resolveApiUrl } from '@/services/apiClient'
+import { resolveApiUrl, resolveAssetUrl } from '@/services/apiClient'
 
 type ApiChapter = { id?: number; title: string; content: string }
 
@@ -91,6 +91,7 @@ function LawPageImage({
   total,
   zoom,
   brandName,
+  logoUrl,
 }: {
   page: LawPdfPage
   title: string
@@ -98,6 +99,7 @@ function LawPageImage({
   total: number
   zoom: number
   brandName: string
+  logoUrl: string
 }) {
   const imgRef = useRef<HTMLImageElement | null>(null)
   const [loaded, setLoaded] = useState(false)
@@ -110,7 +112,11 @@ function LawPageImage({
     <figure className="law-page-sheet mx-auto mb-5 last:mb-0" style={{ width: `${Math.round(zoom * 100)}%` }}>
       <div className="no-print mb-1.5 flex items-center justify-between px-1 text-[10px] font-bold text-[#7E7786]">
         <span>Page {index + 1} of {total}</span>
-        <span>{brandName}</span>
+        {logoUrl ? (
+          <img src={logoUrl} alt={brandName} className="h-4 w-auto max-w-[100px] object-contain" />
+        ) : (
+          <span>{brandName}</span>
+        )}
       </div>
       <div className="relative overflow-hidden rounded-[4px] bg-white">
         {!loaded && <Skeleton className="no-print absolute inset-0 z-10 rounded-[4px]" aria-hidden="true" />}
@@ -137,6 +143,7 @@ export function LawDetailPage() {
   const location = useLocation()
   const { cms } = usePublicCms()
   const brandName = cms?.settings?.siteName || 'LexQuora'
+  const brandLogoUrl = resolveAssetUrl(cms?.settings?.logoUrl || '')
   const brandHost = typeof window !== 'undefined' ? window.location.host.replace(/^www\./i, '') : 'lexquora.in'
   const [law, setLaw] = useState<LawApiItem | null>(null)
   const [sidebarLaws, setSidebarLaws] = useState<LawApiItem[]>([])
@@ -393,6 +400,11 @@ export function LawDetailPage() {
     <div className="min-h-screen bg-[#FFFDF8] text-[#171936]">
       <div className="law-print-watermark" aria-hidden="true">
         <div className="law-print-watermark-inner">
+          <img
+            src={brandLogoUrl || '/lexquora-mark.svg'}
+            alt=""
+            className="h-6 w-auto object-contain"
+          />
           <span className="law-print-watermark-brand">{brandName}</span>
           <span className="law-print-watermark-host">{brandHost}</span>
         </div>
@@ -584,6 +596,7 @@ export function LawDetailPage() {
                       total={pages.length}
                       zoom={pageZoom}
                       brandName={brandName}
+                      logoUrl={brandLogoUrl}
                     />
                     {index < pages.length - 1 && (
                       <div className="no-print law-page-break my-4 flex items-center gap-3 px-2 text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#9A93A3]" aria-hidden="true">
