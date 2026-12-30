@@ -22,8 +22,13 @@ export type ApiResponse<T> = {
   data: T
 }
 
-export async function apiRequest<T>(endpoint: string, options: { method?: string; body?: unknown } = {}): Promise<T> {
-  const token = getAuthToken()
+export async function apiRequest<T>(
+  endpoint: string,
+  options: { method?: string; body?: unknown; auth?: boolean } = {},
+): Promise<T> {
+  // Public reads opt out of the admin bearer token so they always receive the
+  // public response shape (rendered page images, no internal PDF references).
+  const token = options.auth === false ? null : getAuthToken()
 
   const response = await fetch(`${API_BASE_URL}${endpoint}`, {
     method: options.method || 'GET',

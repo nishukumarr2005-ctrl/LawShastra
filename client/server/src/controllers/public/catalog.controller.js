@@ -1,6 +1,6 @@
 import { sendSuccess, sendError } from '../../utils/response.js'
 import { getPublicCategories } from '../../services/category.service.js'
-import { getPublicLaws, incrementLawViews } from '../../services/law.service.js'
+import { getPublicLawBySlug, getPublicLaws, incrementLawViews } from '../../services/law.service.js'
 import { listMenus } from '../../services/menu.service.js'
 import { cms } from '../../services/admin/cms.service.js'
 import { getSiteSettings } from '../../services/site.service.js'
@@ -67,6 +67,29 @@ export const getPublicCatalog = async (req, res, next) => {
       }))
 
     return sendSuccess(res, 'Public catalog fetched', { categories, subcategories, laws })
+  } catch (error) {
+    return next(error)
+  }
+}
+
+/**
+ * Published bare acts for the public website. Always returns rendered page
+ * images without any PDF reference, even when an admin token is attached.
+ */
+export const getPublicLawList = async (req, res, next) => {
+  try {
+    const laws = await getPublicLaws()
+    return sendSuccess(res, 'Public laws fetched', laws)
+  } catch (error) {
+    return next(error)
+  }
+}
+
+export const getPublicLawDetail = async (req, res, next) => {
+  try {
+    const law = await getPublicLawBySlug(req.params.slug)
+    if (!law) return sendError(res, 'Law not found', [], 404)
+    return sendSuccess(res, 'Public law fetched', law)
   } catch (error) {
     return next(error)
   }

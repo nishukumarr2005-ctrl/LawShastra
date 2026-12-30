@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState, type ReactNode } from 'react'
+﻿import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import {
   ArrowLeft,
@@ -29,7 +29,7 @@ import {
 import { usePublicCms } from '@/hooks/usePublicCms'
 import { recordRecentAct } from '@/hooks/useRecentlyViewed'
 import { startSiteTour } from '@/features/tour/tour'
-import { getLawBySlug, getLaws, recordLawView, type LawApiItem } from '@/services/lawService'
+import { getPublicLawBySlug, getPublicLaws, recordLawView, type LawApiItem } from '@/services/lawService'
 import { resolveApiUrl } from '@/services/apiClient'
 
 type ApiChapter = { id?: number; title: string; content: string }
@@ -105,7 +105,7 @@ export function LawDetailPage() {
     let alive = true
     ;(async () => {
       try {
-        const all = await getLaws()
+        const all = await getPublicLaws()
         if (alive) setSidebarLaws(all.filter((l) => (l.status || '').toLowerCase() === 'published'))
       } catch {
         // ignore sidebar errors
@@ -128,7 +128,7 @@ export function LawDetailPage() {
     setSearch('')
     ;(async () => {
       try {
-        const data = await getLawBySlug(lawSlug)
+        const data = await getPublicLawBySlug(lawSlug)
         if (!alive) return
         setLaw(data)
         const hasPages = Array.isArray(data.pages) && data.pages.length > 0
@@ -531,23 +531,39 @@ export function LawDetailPage() {
 
             {pages.length > 0 && viewMode === 'pages' ? (
               <div className="law-pages rounded-[24px] border border-[#EEE6DC] bg-[#EEF0F4] p-3 shadow-[0_12px_34px_rgba(48,35,18,0.045)] md:p-6">
+                <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E2E5EC] bg-white/80 px-3 py-2 text-[11px] font-semibold text-[#6E6878]">
+                  <span className="inline-flex items-center gap-2">
+                    <FileText className="h-3.5 w-3.5 text-[#7952D9]" />
+                    Exact uploaded PDF layout — {pages.length} {pages.length === 1 ? 'page' : 'pages'}, with a page break after each page
+                  </span>
+                  <span className="tabular-nums text-[#8A8296]">1 – {pages.length}</span>
+                </div>
                 {pages.map((page, index) => (
-                  <figure key={page.key || `${page.pageNumber}-${index}`} className="law-page-sheet mx-auto mb-5 last:mb-0" style={{ width: `${Math.round(pageZoom * 100)}%` }}>
-                    <div className="no-print mb-1.5 flex items-center justify-between px-1 text-[10px] font-bold text-[#7E7786]">
-                      <span>Page {index + 1} of {pages.length}</span>
-                      <span>{brandName}</span>
-                    </div>
-                    <img
-                      src={resolveApiUrl(page.imageUrl || page.url || '')}
-                      alt={`${law.title} — printed page ${index + 1}`}
-                      width={page.width || undefined}
-                      height={page.height || undefined}
-                      loading={index < 2 ? 'eager' : 'lazy'}
-                      decoding="async"
-                      draggable={false}
-                      className="block h-auto w-full rounded-[4px] bg-white shadow-[0_6px_22px_rgba(23,25,54,0.12)]"
-                    />
-                  </figure>
+                  <Fragment key={page.key || `${page.pageNumber}-${index}`}>
+                    <figure className="law-page-sheet mx-auto mb-5 last:mb-0" style={{ width: `${Math.round(pageZoom * 100)}%` }}>
+                      <div className="no-print mb-1.5 flex items-center justify-between px-1 text-[10px] font-bold text-[#7E7786]">
+                        <span>Page {index + 1} of {pages.length}</span>
+                        <span>{brandName}</span>
+                      </div>
+                      <img
+                        src={resolveApiUrl(page.imageUrl || page.url || '')}
+                        alt={`${law.title} — printed page ${index + 1}`}
+                        width={page.width || undefined}
+                        height={page.height || undefined}
+                        loading={index < 2 ? 'eager' : 'lazy'}
+                        decoding="async"
+                        draggable={false}
+                        className="block h-auto w-full rounded-[4px] bg-white shadow-[0_6px_22px_rgba(23,25,54,0.12)]"
+                      />
+                    </figure>
+                    {index < pages.length - 1 && (
+                      <div className="no-print law-page-break my-4 flex items-center gap-3 px-2 text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#9A93A3]" aria-hidden="true">
+                        <span className="h-px flex-1 bg-[#D3D6DE]" />
+                        <span>Page break</span>
+                        <span className="h-px flex-1 bg-[#D3D6DE]" />
+                      </div>
+                    )}
+                  </Fragment>
                 ))}
               </div>
             ) : pages.length > 0 && viewMode === 'text' ? (
@@ -948,7 +964,7 @@ export function LawDetailPage() {
         .law-print-watermark { display: none; }
         @media print {
           .xl\\:sticky { position: static !important; }
-          aside, nav, footer, .no-print { display: none !important; }
+          aside, nav, footer, .no-print, .law-page-break { display: none !important; }
           header { border: 0 !important; background: #fff !important; }
           .law-pages { border: 0 !important; background: #fff !important; box-shadow: none !important; padding: 0 !important; }
           .law-page-sheet {

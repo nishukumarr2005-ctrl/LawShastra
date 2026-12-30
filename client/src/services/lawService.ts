@@ -242,6 +242,19 @@ export async function getLawBySlug(slug: string): Promise<LawApiItem> {
   return apiRequest<LawApiItem>(`/laws/slug/${encodeURIComponent(slug)}`)
 }
 
+/**
+ * Public act reads always include the exact rendered PDF pages and never send
+ * the admin token, so viewing an act right after uploading in Admin CMS works
+ * identically for staff and anonymous visitors.
+ */
+export async function getPublicLaws(): Promise<LawApiItem[]> {
+  return apiRequest<LawApiItem[]>('/public/laws', { auth: false })
+}
+
+export async function getPublicLawBySlug(slug: string): Promise<LawApiItem> {
+  return apiRequest<LawApiItem>(`/public/laws/slug/${encodeURIComponent(slug)}`, { auth: false })
+}
+
 export async function getCategories(): Promise<CategoryApiItem[]> {
   return apiRequest<CategoryApiItem[]>('/categories')
 }

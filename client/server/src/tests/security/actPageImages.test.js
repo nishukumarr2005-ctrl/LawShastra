@@ -72,6 +72,51 @@ describe('Public bare-act page images never expose the PDF file', () => {
     expect(JSON.stringify(law)).not.toContain('.pdf')
   })
 
+  it('keeps uploaded page order across multiple PDFs and numbers every page', async () => {
+    const pageKey = (n) => `page-${String(n).repeat(8)}-1111-2222-3333-444444444444.webp`
+    const mkPdf = (id, start, count) => ({
+      id,
+      key: `${String(id).repeat(8)}-1111-2222-3333-444444444444.pdf`,
+      fileName: `part-${id}.pdf`,
+      pageCount: count,
+      pages: Array.from({ length: count }, (_, i) => ({
+        id: id * 100 + i,
+        pageNumber: i + 1,
+        key: pageKey(id * 10 + i),
+        width: 1160,
+        height: 1500,
+        text: `PDF ${id} page ${i + 1}`,
+      })),
+    })
+
+    lawFindFirst.mockResolvedValue({
+      id: 2,
+      title: 'Multi PDF Act',
+      slug: 'multi-pdf-act',
+      status: 'PUBLISHED',
+      pdfUrl: 'https://example.com/secret.pdf',
+      pdfExtractedText: 'Text',
+      pdfHtml: '',
+      category: { name: 'Civil Law' },
+      subcategories: [],
+      chapters: [],
+      pdfs: [mkPdf(1, 1, 3), mkPdf(2, 1, 5)],
+    })
+
+    const law = await getPublicLawBySlug('multi-pdf-act')
+
+    expect(law.pdfs).toBeUndefined()
+    expect(law.pdfUrl).toBeUndefined()
+    expect(law.pages).toHaveLength(8)
+    expect(law.pages.map((p) => p.pageNumber)).toEqual([1, 2, 3, 4, 5, 6, 7, 8])
+    expect(law.pages.map((p) => p.text)).toEqual([
+      'PDF 1 page 1', 'PDF 1 page 2', 'PDF 1 page 3',
+      'PDF 2 page 1', 'PDF 2 page 2', 'PDF 2 page 3', 'PDF 2 page 4', 'PDF 2 page 5',
+    ])
+    expect(law.pages.every((p) => p.imageUrl === `/public/act-pages/${p.key}`)).toBe(true)
+    expect(JSON.stringify(law)).not.toContain('.pdf')
+  })
+
   it('keeps private PDF keys and public page keys in separate namespaces', () => {
     expect(isPdfKey('12345678-1234-1234-1234-123456789012.pdf')).toBe(true)
     expect(isPdfPageKey('12345678-1234-1234-1234-123456789012.pdf')).toBe(false)

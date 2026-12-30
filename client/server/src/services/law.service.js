@@ -129,9 +129,11 @@ const normalizeLaw = (law, { includePdfs = true } = {}) => {
             : [],
         }
       : {
+          // Keep the exact uploaded order: PDFs by sortOrder, each PDF's pages
+          // by pageNumber. A global pageNumber sort would interleave pages when
+          // several PDFs are attached to one act.
           pages: (Array.isArray(pdfs) ? pdfs : [])
             .flatMap((pdf) => Array.isArray(pdf.pages) ? pdf.pages : [])
-            .sort((a, b) => a.pageNumber - b.pageNumber)
             .map((page, index) => ({
               pageNumber: index + 1,
               key: page.key,
