@@ -1,4 +1,4 @@
-﻿import { Fragment, useEffect, useMemo, useState, type ReactNode } from 'react'
+﻿import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import {
   ArrowLeft,
@@ -26,10 +26,12 @@ import {
   ZoomIn,
   ZoomOut,
 } from 'lucide-react'
+import { LawDetailPageSkeleton } from '@/components/ui/PageSkeletons'
+import { Skeleton } from '@/components/ui/Skeleton'
 import { usePublicCms } from '@/hooks/usePublicCms'
 import { recordRecentAct } from '@/hooks/useRecentlyViewed'
 import { startSiteTour } from '@/features/tour/tour'
-import { getPublicLawBySlug, getPublicLaws, recordLawView, type LawApiItem } from '@/services/lawService'
+import { getPublicLawBySlug, getPublicLaws, recordLawView, type LawApiItem, type LawPdfPage } from '@/services/lawService'
 import { resolveApiUrl } from '@/services/apiClient'
 
 type ApiChapter = { id?: number; title: string; content: string }
@@ -78,6 +80,55 @@ function MetaChip({ icon, children }: { icon: ReactNode; children: ReactNode }) 
       {icon}
       {children}
     </span>
+  )
+}
+
+/** One faithful PDF page with a shimmer placeholder until its image decodes. */
+function LawPageImage({
+  page,
+  title,
+  index,
+  total,
+  zoom,
+  brandName,
+}: {
+  page: LawPdfPage
+  title: string
+  index: number
+  total: number
+  zoom: number
+  brandName: string
+}) {
+  const imgRef = useRef<HTMLImageElement | null>(null)
+  const [loaded, setLoaded] = useState(false)
+
+  useEffect(() => {
+    if (imgRef.current?.complete && imgRef.current.naturalWidth > 0) setLoaded(true)
+  }, [])
+
+  return (
+    <figure className="law-page-sheet mx-auto mb-5 last:mb-0" style={{ width: `${Math.round(zoom * 100)}%` }}>
+      <div className="no-print mb-1.5 flex items-center justify-between px-1 text-[10px] font-bold text-[#7E7786]">
+        <span>Page {index + 1} of {total}</span>
+        <span>{brandName}</span>
+      </div>
+      <div className="relative overflow-hidden rounded-[4px] bg-white">
+        {!loaded && <Skeleton className="no-print absolute inset-0 z-10 rounded-[4px]" aria-hidden="true" />}
+        <img
+          ref={imgRef}
+          src={resolveApiUrl(page.imageUrl || page.url || '')}
+          alt={`${title} — printed page ${index + 1}`}
+          width={page.width || undefined}
+          height={page.height || undefined}
+          loading={index < 2 ? 'eager' : 'lazy'}
+          decoding="async"
+          draggable={false}
+          onLoad={() => setLoaded(true)}
+          onError={() => setLoaded(true)}
+          className={`block h-auto w-full rounded-[4px] bg-white shadow-[0_6px_22px_rgba(23,25,54,0.12)] transition-opacity duration-300 ${loaded ? 'opacity-100' : 'opacity-0'}`}
+        />
+      </div>
+    </figure>
   )
 }
 
@@ -310,21 +361,7 @@ export function LawDetailPage() {
   const nextLaw = currentIndex >= 0 && currentIndex < sidebarLaws.length - 1 ? sidebarLaws[currentIndex + 1] : null
   const isPublished = (law?.status || '').toLowerCase() === 'published'
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-[#FFFDF8] px-4 py-10">
-        <div className="mx-auto max-w-[1240px]">
-          <div className="h-4 w-56 animate-pulse rounded bg-[#EFE8DB]" />
-          <div className="mt-6 h-10 w-3/4 animate-pulse rounded bg-[#EFE8DB]" />
-          <div className="mt-3 h-4 w-2/3 animate-pulse rounded bg-[#F3EDE3]" />
-          <div className="mt-8 grid gap-5 xl:grid-cols-[minmax(0,1fr)_300px]">
-            <div className="h-96 animate-pulse rounded-[24px] border border-[#EEE6DC] bg-white" />
-            <div className="h-72 animate-pulse rounded-[24px] border border-[#EEE6DC] bg-white" />
-          </div>
-        </div>
-      </div>
-    )
-  }
+  if (loading) return <LawDetailPageSkeleton />
 
   if (error || !law) {
     return (
@@ -540,22 +577,14 @@ export function LawDetailPage() {
                 </div>
                 {pages.map((page, index) => (
                   <Fragment key={page.key || `${page.pageNumber}-${index}`}>
-                    <figure className="law-page-sheet mx-auto mb-5 last:mb-0" style={{ width: `${Math.round(pageZoom * 100)}%` }}>
-                      <div className="no-print mb-1.5 flex items-center justify-between px-1 text-[10px] font-bold text-[#7E7786]">
-                        <span>Page {index + 1} of {pages.length}</span>
-                        <span>{brandName}</span>
-                      </div>
-                      <img
-                        src={resolveApiUrl(page.imageUrl || page.url || '')}
-                        alt={`${law.title} — printed page ${index + 1}`}
-                        width={page.width || undefined}
-                        height={page.height || undefined}
-                        loading={index < 2 ? 'eager' : 'lazy'}
-                        decoding="async"
-                        draggable={false}
-                        className="block h-auto w-full rounded-[4px] bg-white shadow-[0_6px_22px_rgba(23,25,54,0.12)]"
-                      />
-                    </figure>
+                    <LawPageImage
+                      page={page}
+                      title={law.title}
+                      index={index}
+                      total={pages.length}
+                      zoom={pageZoom}
+                      brandName={brandName}
+                    />
                     {index < pages.length - 1 && (
                       <div className="no-print law-page-break my-4 flex items-center gap-3 px-2 text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#9A93A3]" aria-hidden="true">
                         <span className="h-px flex-1 bg-[#D3D6DE]" />

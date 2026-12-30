@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, CalendarDays, Eye, UserRound } from 'lucide-react'
 import { Container } from '@/components/ui/Container'
+import { ArticleDetailSkeleton } from '@/components/ui/PageSkeletons'
 import { getPublicArticle, recordArticleView, type PublicArticle } from '@/services/lawService'
 
 export function ArticleDetailPage() {
@@ -48,13 +49,7 @@ export function ArticleDetailPage() {
     }
   }, [article?.id, article?.slug])
 
-  if (loading) {
-    return (
-      <div className="flex min-h-[55vh] items-center justify-center bg-[#FFF9F2]">
-        <div className="text-sm font-semibold text-[#6E6A7D]">Loading article...</div>
-      </div>
-    )
-  }
+  if (loading) return <ArticleDetailSkeleton />
 
   if (error || !article) {
     return (

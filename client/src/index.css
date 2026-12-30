@@ -123,8 +123,31 @@
 }
 .cms-prose th { background: #fff9e5; font-weight: 700; }
 
+/* LexQuora skeleton shimmer */
+@keyframes lex-skeleton-shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+.lex-skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: #efe9df;
+}
+.lex-skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.68), transparent);
+  animation: lex-skeleton-shimmer 1.5s infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lex-skeleton,
+  .lex-skeleton::after { animation: none; }
+}
+
 @media print {
   .no-print { display: none !important; }
+  .lex-skeleton::after { animation: none; }
   .driver-overlay,
   .driver-popover,
   .driver-active-element { display: none !important; }

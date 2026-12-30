@@ -17,6 +17,13 @@ import {
   Trash2,
   X,
 } from 'lucide-react'
+import { Skeleton } from '@/components/ui/Skeleton'
+import {
+  CategoryCardsSkeleton,
+  CategoryFiltersSkeleton,
+  CategoriesStatsSkeleton,
+  PopularActsSkeleton,
+} from '@/components/ui/PageSkeletons'
 import { getPublicCatalog, type PublicCatalog } from '@/services/lawService'
 import { formatViewedAt, useRecentlyViewed } from '@/hooks/useRecentlyViewed'
 import { startSiteTour } from '@/features/tour/tour'
@@ -258,11 +265,23 @@ export function CategoriesPage() {
           </div>
 
           <div className="mt-7 flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-[#EFE6D8] pt-5">
-            <Stat value={loading ? '…' : totals.categories} label="Categories" />
-            <span className="hidden h-4 w-px bg-[#E5DCCF] sm:block" />
-            <Stat value={loading ? '…' : totals.acts} label="Bare acts" />
-            <span className="hidden h-4 w-px bg-[#E5DCCF] sm:block" />
-            <Stat value={loading ? '…' : totals.subcategories} label="Subcategories" />
+            {loading ? (
+              <>
+                <CategoriesStatsSkeleton />
+                <span className="hidden h-4 w-px bg-[#E5DCCF] sm:block" />
+                <CategoriesStatsSkeleton />
+                <span className="hidden h-4 w-px bg-[#E5DCCF] sm:block" />
+                <CategoriesStatsSkeleton />
+              </>
+            ) : (
+              <>
+                <Stat value={totals.categories} label="Categories" />
+                <span className="hidden h-4 w-px bg-[#E5DCCF] sm:block" />
+                <Stat value={totals.acts} label="Bare acts" />
+                <span className="hidden h-4 w-px bg-[#E5DCCF] sm:block" />
+                <Stat value={totals.subcategories} label="Subcategories" />
+              </>
+            )}
           </div>
         </div>
       </section>
@@ -274,40 +293,50 @@ export function CategoriesPage() {
             <span className="mr-1 hidden items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#8A8296] sm:flex">
               <Compass className="h-3.5 w-3.5" /> Browse
             </span>
-            <button
-              type="button"
-              onClick={() => selectCategory()}
-              className={[
-                'shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-bold transition-all',
-                !activeSlug ? 'border-[#171936] bg-[#171936] text-white' : 'border-[#E6DCCB] bg-white text-[#5D5867] hover:border-[#C9B7FA] hover:text-[#5F42D9]',
-              ].join(' ')}
-            >
-              All categories
-            </button>
-            {sections.map((section) => {
-              const active = activeSlug === slugify(section.slug) || activeSlug === slugify(section.name)
-              return (
+            {loading ? (
+              <CategoryFiltersSkeleton />
+            ) : (
+              <>
                 <button
-                  key={section.id}
                   type="button"
-                  onClick={() => selectCategory(section.slug)}
+                  onClick={() => selectCategory()}
                   className={[
                     'shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-bold transition-all',
-                    active ? 'border-[#7952D9] bg-[#F3EEFC] text-[#5B32BF]' : 'border-[#E6DCCB] bg-white text-[#5D5867] hover:border-[#C9B7FA] hover:text-[#5F42D9]',
+                    !activeSlug ? 'border-[#171936] bg-[#171936] text-white' : 'border-[#E6DCCB] bg-white text-[#5D5867] hover:border-[#C9B7FA] hover:text-[#5F42D9]',
                   ].join(' ')}
                 >
-                  {section.name}
-                  <span className={active ? 'ml-1.5 text-[10px] text-[#8A72C9]' : 'ml-1.5 text-[10px] text-[#A39DB2]'}>{section.acts.length}</span>
+                  All categories
                 </button>
-              )
-            })}
+                {sections.map((section) => {
+                  const active = activeSlug === slugify(section.slug) || activeSlug === slugify(section.name)
+                  return (
+                    <button
+                      key={section.id}
+                      type="button"
+                      onClick={() => selectCategory(section.slug)}
+                      className={[
+                        'shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-bold transition-all',
+                        active ? 'border-[#7952D9] bg-[#F3EEFC] text-[#5B32BF]' : 'border-[#E6DCCB] bg-white text-[#5D5867] hover:border-[#C9B7FA] hover:text-[#5F42D9]',
+                      ].join(' ')}
+                    >
+                      {section.name}
+                      <span className={active ? 'ml-1.5 text-[10px] text-[#8A72C9]' : 'ml-1.5 text-[10px] text-[#A39DB2]'}>{section.acts.length}</span>
+                    </button>
+                  )
+                })}
+              </>
+            )}
           </div>
 
           <div className="flex items-center justify-between gap-3 lg:justify-end">
-            <p className="text-xs font-semibold text-[#8A8296]">
-              {loading ? 'Loading library…' : `${filtered.length} ${filtered.length === 1 ? 'category' : 'categories'}`}
-              {query.trim() && <span> matching “<span className="text-[#171936]">{query.trim()}</span>”</span>}
-            </p>
+            {loading ? (
+              <Skeleton className="h-3.5 w-36" />
+            ) : (
+              <p className="text-xs font-semibold text-[#8A8296]">
+                {`${filtered.length} ${filtered.length === 1 ? 'category' : 'categories'}`}
+                {query.trim() && <span> matching “<span className="text-[#171936]">{query.trim()}</span>”</span>}
+              </p>
+            )}
             {isFiltered && (
               <button
                 type="button"
@@ -392,7 +421,7 @@ export function CategoriesPage() {
               </div>
               <div className="mt-4 space-y-1">
                 {loading && popularActs.length === 0 ? (
-                  <div className="space-y-2">{[1, 2, 3, 4, 5].map((i) => <div key={i} className="h-10 animate-pulse rounded-xl bg-[#F3EFE8]" />)}</div>
+                  <PopularActsSkeleton />
                 ) : popularActs.length === 0 ? (
                   <div className="rounded-xl border border-dashed border-[#E8D9C7] bg-[#FFFDF9] p-3 text-xs text-[#7F7A8D]">No published acts yet.</div>
                 ) : (
@@ -447,11 +476,7 @@ export function CategoriesPage() {
           {/* Category grid */}
           <section className="order-1 xl:order-2">
             {loading ? (
-              <div className="grid gap-5 md:grid-cols-2">
-                {[1, 2, 3, 4].map((i) => (
-                  <div key={i} className="h-72 animate-pulse rounded-[26px] border border-[#EEE4D9] bg-[#FAF7F2]" />
-                ))}
-              </div>
+              <CategoryCardsSkeleton />
             ) : filtered.length === 0 ? (
               <div className="rounded-[26px] border border-dashed border-[#E8D9C7] bg-white p-12 text-center">
                 <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-[#FFF3CA] text-[#9A7300]">

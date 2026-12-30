@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, CalendarDays, Newspaper, UserRound } from 'lucide-react'
 import { Container } from '@/components/ui/Container'
+import { ArticlesListSkeleton } from '@/components/ui/PageSkeletons'
 import { getPublicArticles, type PublicArticle } from '@/services/lawService'
 
 const readableDate = (value?: string) =>
@@ -81,7 +82,7 @@ export function ArticlesListPage() {
           )}
 
           {loading ? (
-            <div className="mt-12 text-sm font-semibold text-[#6E6A7D]">Loading articles...</div>
+            <ArticlesListSkeleton />
           ) : error ? (
             <div className="mt-12 rounded-2xl border border-[#EEDFCB] bg-white p-6 text-sm text-[#6E6A7D]">{error}</div>
           ) : filtered.length === 0 ? (

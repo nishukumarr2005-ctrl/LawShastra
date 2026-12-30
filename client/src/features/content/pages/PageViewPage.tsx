@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, CalendarDays } from 'lucide-react'
 import { Container } from '@/components/ui/Container'
+import { PageViewSkeleton } from '@/components/ui/PageSkeletons'
 import { getPublicPage, type PublicPage } from '@/services/lawService'
 
 type Props = {
@@ -34,13 +35,7 @@ export function PageViewPage({ slug: fixedSlug }: Props) {
     }
   }, [slug])
 
-  if (loading) {
-    return (
-      <div className="flex min-h-[55vh] items-center justify-center bg-[#FFF9F2]">
-        <div className="text-sm font-semibold text-[#6E6A7D]">Loading page...</div>
-      </div>
-    )
-  }
+  if (loading) return <PageViewSkeleton />
 
   if (error || !page) {
     return (

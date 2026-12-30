@@ -9,6 +9,7 @@ import { InstructorsSection } from '../sections/InstructorsSection'
 import { TestimonialsSection } from '../sections/TestimonialsSection'
 import { CTASection } from '../sections/CTASection'
 import { Container } from '@/components/ui/Container'
+import { HomePageSkeleton } from '@/components/ui/PageSkeletons'
 import { getPublicCatalog, getPublicCms, type PublicCatalog } from '@/services/lawService'
 import type { HomepageBlock, PublicBanner, PublicCms } from '@/types/site'
 import { sectionText } from '@/utils/homeContent'
@@ -89,19 +90,16 @@ function CustomBlock({ block }: { block: HomepageBlock }) {
 export function HomePage() {
   const [cms, setCms] = useState<PublicCms | null>(null)
   const [catalog, setCatalog] = useState<PublicCatalog | null>(null)
+  const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     let alive = true
-    getPublicCms()
-      .then((data) => {
-        if (alive) setCms(data)
-      })
-      .catch(() => {})
-    getPublicCatalog()
-      .then((data) => {
-        if (alive) setCatalog(data)
-      })
-      .catch(() => {})
+    Promise.allSettled([getPublicCms(), getPublicCatalog()]).then(([cmsResult, catalogResult]) => {
+      if (!alive) return
+      if (cmsResult.status === 'fulfilled') setCms(cmsResult.value)
+      if (catalogResult.status === 'fulfilled') setCatalog(catalogResult.value)
+      setLoading(false)
+    })
     return () => {
       alive = false
     }
@@ -125,6 +123,8 @@ export function HomePage() {
   const laws = catalog?.laws || []
   const categories = catalog?.categories || []
   const featuredLaw = laws[0] || null
+
+  if (loading) return <HomePageSkeleton />
 
   return (
     <>
