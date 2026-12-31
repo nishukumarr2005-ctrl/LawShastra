@@ -14,6 +14,10 @@ const withTenantWhere = (args, tenantId) => ({
   where: { ...(args?.where || {}), tenantId },
 })
 
+const tenantWhereOnly = (args, tenantId) => ({
+  where: { ...(args?.where || {}), tenantId },
+})
+
 const withTenantData = (args, tenantId) => {
   if (!args) return { data: { tenantId } }
   if (Array.isArray(args.data)) {
@@ -53,9 +57,9 @@ const scopedClient = (base) =>
 
             // findUnique only accepts unique selectors; inject tenant by rewriting to findFirst.
             case 'findUnique':
-              return base[lc(model)].findFirst(withTenantWhere(args, tenantId))
+              return base[lc(model)].findFirst(tenantWhereOnly(args, tenantId))
             case 'findUniqueOrThrow': {
-              const row = await base[lc(model)].findFirst(withTenantWhere(args, tenantId))
+              const row = await base[lc(model)].findFirst(tenantWhereOnly(args, tenantId))
               if (!row) throw notFound(model)
               return row
             }
@@ -69,13 +73,13 @@ const scopedClient = (base) =>
             case 'update':
             case 'delete': {
               // update/delete require a unique where; verify tenant ownership first.
-              const existing = await base[lc(model)].findFirst(withTenantWhere(args, tenantId))
+              const existing = await base[lc(model)].findFirst(tenantWhereOnly(args, tenantId))
               if (!existing) throw notFound(model)
               return query(args)
             }
 
             case 'upsert': {
-              const existing = await base[lc(model)].findFirst(withTenantWhere(args, tenantId))
+              const existing = await base[lc(model)].findFirst(tenantWhereOnly(args, tenantId))
               if (existing) {
                 const update = { ...(args?.update || {}) }
                 delete update.tenantId
