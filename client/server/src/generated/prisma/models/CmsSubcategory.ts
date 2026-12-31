@@ -28,16 +28,19 @@ export type AggregateCmsSubcategory = {
 
 export type CmsSubcategoryAvgAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   categoryId: number | null
 }
 
 export type CmsSubcategorySumAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   categoryId: number | null
 }
 
 export type CmsSubcategoryMinAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   name: string | null
   slug: string | null
   categoryId: number | null
@@ -48,6 +51,7 @@ export type CmsSubcategoryMinAggregateOutputType = {
 
 export type CmsSubcategoryMaxAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   name: string | null
   slug: string | null
   categoryId: number | null
@@ -58,6 +62,7 @@ export type CmsSubcategoryMaxAggregateOutputType = {
 
 export type CmsSubcategoryCountAggregateOutputType = {
   id: number
+  tenantId: number
   name: number
   slug: number
   categoryId: number
@@ -70,16 +75,19 @@ export type CmsSubcategoryCountAggregateOutputType = {
 
 export type CmsSubcategoryAvgAggregateInputType = {
   id?: true
+  tenantId?: true
   categoryId?: true
 }
 
 export type CmsSubcategorySumAggregateInputType = {
   id?: true
+  tenantId?: true
   categoryId?: true
 }
 
 export type CmsSubcategoryMinAggregateInputType = {
   id?: true
+  tenantId?: true
   name?: true
   slug?: true
   categoryId?: true
@@ -90,6 +98,7 @@ export type CmsSubcategoryMinAggregateInputType = {
 
 export type CmsSubcategoryMaxAggregateInputType = {
   id?: true
+  tenantId?: true
   name?: true
   slug?: true
   categoryId?: true
@@ -100,6 +109,7 @@ export type CmsSubcategoryMaxAggregateInputType = {
 
 export type CmsSubcategoryCountAggregateInputType = {
   id?: true
+  tenantId?: true
   name?: true
   slug?: true
   categoryId?: true
@@ -197,6 +207,7 @@ export type CmsSubcategoryGroupByArgs<ExtArgs extends runtime.Types.Extensions.I
 
 export type CmsSubcategoryGroupByOutputType = {
   id: number
+  tenantId: number
   name: string
   slug: string
   categoryId: number | null
@@ -230,6 +241,7 @@ export type CmsSubcategoryWhereInput = {
   OR?: Prisma.CmsSubcategoryWhereInput[]
   NOT?: Prisma.CmsSubcategoryWhereInput | Prisma.CmsSubcategoryWhereInput[]
   id?: Prisma.IntFilter<"CmsSubcategory"> | number
+  tenantId?: Prisma.IntFilter<"CmsSubcategory"> | number
   name?: Prisma.StringFilter<"CmsSubcategory"> | string
   slug?: Prisma.StringFilter<"CmsSubcategory"> | string
   categoryId?: Prisma.IntNullableFilter<"CmsSubcategory"> | number | null
@@ -240,6 +252,7 @@ export type CmsSubcategoryWhereInput = {
 
 export type CmsSubcategoryOrderByWithRelationInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   categoryId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -253,6 +266,7 @@ export type CmsSubcategoryWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.CmsSubcategoryWhereInput | Prisma.CmsSubcategoryWhereInput[]
   OR?: Prisma.CmsSubcategoryWhereInput[]
   NOT?: Prisma.CmsSubcategoryWhereInput | Prisma.CmsSubcategoryWhereInput[]
+  tenantId?: Prisma.IntFilter<"CmsSubcategory"> | number
   name?: Prisma.StringFilter<"CmsSubcategory"> | string
   slug?: Prisma.StringFilter<"CmsSubcategory"> | string
   categoryId?: Prisma.IntNullableFilter<"CmsSubcategory"> | number | null
@@ -263,6 +277,7 @@ export type CmsSubcategoryWhereUniqueInput = Prisma.AtLeast<{
 
 export type CmsSubcategoryOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   categoryId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -281,6 +296,7 @@ export type CmsSubcategoryScalarWhereWithAggregatesInput = {
   OR?: Prisma.CmsSubcategoryScalarWhereWithAggregatesInput[]
   NOT?: Prisma.CmsSubcategoryScalarWhereWithAggregatesInput | Prisma.CmsSubcategoryScalarWhereWithAggregatesInput[]
   id?: Prisma.IntWithAggregatesFilter<"CmsSubcategory"> | number
+  tenantId?: Prisma.IntWithAggregatesFilter<"CmsSubcategory"> | number
   name?: Prisma.StringWithAggregatesFilter<"CmsSubcategory"> | string
   slug?: Prisma.StringWithAggregatesFilter<"CmsSubcategory"> | string
   categoryId?: Prisma.IntNullableWithAggregatesFilter<"CmsSubcategory"> | number | null
@@ -290,6 +306,7 @@ export type CmsSubcategoryScalarWhereWithAggregatesInput = {
 }
 
 export type CmsSubcategoryCreateInput = {
+  tenantId?: number
   name: string
   slug: string
   categoryId?: number | null
@@ -300,6 +317,7 @@ export type CmsSubcategoryCreateInput = {
 
 export type CmsSubcategoryUncheckedCreateInput = {
   id?: number
+  tenantId?: number
   name: string
   slug: string
   categoryId?: number | null
@@ -309,6 +327,7 @@ export type CmsSubcategoryUncheckedCreateInput = {
 }
 
 export type CmsSubcategoryUpdateInput = {
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -319,6 +338,7 @@ export type CmsSubcategoryUpdateInput = {
 
 export type CmsSubcategoryUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -329,6 +349,7 @@ export type CmsSubcategoryUncheckedUpdateInput = {
 
 export type CmsSubcategoryCreateManyInput = {
   id?: number
+  tenantId?: number
   name: string
   slug: string
   categoryId?: number | null
@@ -338,6 +359,7 @@ export type CmsSubcategoryCreateManyInput = {
 }
 
 export type CmsSubcategoryUpdateManyMutationInput = {
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -348,6 +370,7 @@ export type CmsSubcategoryUpdateManyMutationInput = {
 
 export type CmsSubcategoryUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -358,6 +381,7 @@ export type CmsSubcategoryUncheckedUpdateManyInput = {
 
 export type CmsSubcategoryCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
@@ -368,11 +392,13 @@ export type CmsSubcategoryCountOrderByAggregateInput = {
 
 export type CmsSubcategoryAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
 }
 
 export type CmsSubcategoryMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
@@ -383,6 +409,7 @@ export type CmsSubcategoryMaxOrderByAggregateInput = {
 
 export type CmsSubcategoryMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
@@ -393,6 +420,7 @@ export type CmsSubcategoryMinOrderByAggregateInput = {
 
 export type CmsSubcategorySumOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
 }
 
@@ -400,6 +428,7 @@ export type CmsSubcategorySumOrderByAggregateInput = {
 
 export type CmsSubcategorySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   name?: boolean
   slug?: boolean
   categoryId?: boolean
@@ -410,6 +439,7 @@ export type CmsSubcategorySelect<ExtArgs extends runtime.Types.Extensions.Intern
 
 export type CmsSubcategorySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   name?: boolean
   slug?: boolean
   categoryId?: boolean
@@ -420,6 +450,7 @@ export type CmsSubcategorySelectCreateManyAndReturn<ExtArgs extends runtime.Type
 
 export type CmsSubcategorySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   name?: boolean
   slug?: boolean
   categoryId?: boolean
@@ -430,6 +461,7 @@ export type CmsSubcategorySelectUpdateManyAndReturn<ExtArgs extends runtime.Type
 
 export type CmsSubcategorySelectScalar = {
   id?: boolean
+  tenantId?: boolean
   name?: boolean
   slug?: boolean
   categoryId?: boolean
@@ -438,13 +470,14 @@ export type CmsSubcategorySelectScalar = {
   updatedAt?: boolean
 }
 
-export type CmsSubcategoryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "slug" | "categoryId" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["cmsSubcategory"]>
+export type CmsSubcategoryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "name" | "slug" | "categoryId" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["cmsSubcategory"]>
 
 export type $CmsSubcategoryPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "CmsSubcategory"
   objects: {}
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
+    tenantId: number
     name: string
     slug: string
     categoryId: number | null
@@ -875,6 +908,7 @@ export interface Prisma__CmsSubcategoryClient<T, Null = never, ExtArgs extends r
  */
 export interface CmsSubcategoryFieldRefs {
   readonly id: Prisma.FieldRef<"CmsSubcategory", 'Int'>
+  readonly tenantId: Prisma.FieldRef<"CmsSubcategory", 'Int'>
   readonly name: Prisma.FieldRef<"CmsSubcategory", 'String'>
   readonly slug: Prisma.FieldRef<"CmsSubcategory", 'String'>
   readonly categoryId: Prisma.FieldRef<"CmsSubcategory", 'Int'>

@@ -5,6 +5,7 @@ import {
   deletePdfByKey,
   isPdfPageKey,
   isStoredPdfKey,
+  keyBelongsToTenant,
   readPdf,
   readPdfPage,
   savePdf,
@@ -15,6 +16,14 @@ const errorStatus = (code) => {
   if (code === 'PDF_TOO_LARGE' || code === 'PAGE_TOO_LARGE') return 413
   if (code === 'PDF_STORAGE_UNAVAILABLE') return 503
   return 400
+}
+
+const assertTenantKey = (key, res) => {
+  if (!keyBelongsToTenant(key, req.tenant?.id)) {
+    sendError(res, 'File not found', [], 404)
+    return false
+  }
+  return true
 }
 
 export const uploadPdfController = async (req, res, next) => {
@@ -78,6 +87,9 @@ export const deletePdfController = async (req, res, next) => {
     if (!isStoredPdfKey(key)) {
       return sendError(res, 'Invalid PDF reference', [], 400)
     }
+    if (!keyBelongsToTenant(key, req.tenant?.id)) {
+      return sendError(res, 'PDF not found', [], 404)
+    }
 
     const removed = await deletePdfByKey(key)
     if (!removed) {
@@ -120,6 +132,9 @@ const parseRange = (header, size) => {
 export const getPdfController = async (req, res, next) => {
   try {
     const { key } = req.params
+    if (!keyBelongsToTenant(key, req.tenant?.id)) {
+      return sendError(res, 'PDF not found', [], 404)
+    }
     const stored = await readPdf(key)
     if (!stored) {
       return sendError(res, 'PDF not found', [], 404)
@@ -162,6 +177,8 @@ export const getPdfController = async (req, res, next) => {
 export const getPublicPdfPageController = async (req, res, next) => {
   try {
     const { key } = req.params
+    // The key is tenant-namespaced and capability-based (UUID). Public page
+    // images are intentionally readable without tenant headers.
     if (!isPdfPageKey(key)) {
       return sendError(res, 'Page not found', [], 404)
     }

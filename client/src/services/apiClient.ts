@@ -10,6 +10,33 @@ export function getAuthToken(): string | null {
   }
 }
 
+const TENANT_KEY = 'lawshastra_tenant_slug'
+
+export function getTenantSlug(): string | null {
+  try {
+    if (typeof window !== 'undefined') {
+      const fromUrl = new URLSearchParams(window.location.search).get('tenant')
+      if (fromUrl) {
+        localStorage.setItem(TENANT_KEY, fromUrl.trim().toLowerCase())
+        return fromUrl.trim().toLowerCase()
+      }
+    }
+    return localStorage.getItem(TENANT_KEY)
+  } catch {
+    return null
+  }
+}
+
+export function setTenantSlug(slug: string) {
+  try {
+    const clean = (slug || '').trim().toLowerCase()
+    if (clean) localStorage.setItem(TENANT_KEY, clean)
+    else localStorage.removeItem(TENANT_KEY)
+  } catch {
+    // ignore
+  }
+}
+
 /** Resolve an API-relative path (e.g. `/admin/pdfs/...`) to an absolute URL. */
 export function resolveApiUrl(path: string): string {
   if (/^https?:\/\//i.test(path)) return path
@@ -37,6 +64,8 @@ export async function apiRequest<T>(
   // Public reads opt out of the admin bearer token so they always receive the
   // public response shape (rendered page images, no internal PDF references).
   const token = options.auth === false ? null : getAuthToken()
+  const tenantSlug = getTenantSlug()
+  const tenantHost = typeof window !== 'undefined' ? window.location.host : ''
 
   const response = await fetch(`${API_BASE_URL}${endpoint}`, {
     method: options.method || 'GET',
@@ -44,6 +73,8 @@ export async function apiRequest<T>(
     headers: {
       'Content-Type': 'application/json',
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(tenantSlug ? { 'x-tenant-slug': tenantSlug } : {}),
+      ...(tenantHost ? { 'x-tenant-host': tenantHost } : {}),
     },
     body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
   })

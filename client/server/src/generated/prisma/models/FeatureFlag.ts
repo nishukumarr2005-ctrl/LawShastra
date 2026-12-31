@@ -28,14 +28,17 @@ export type AggregateFeatureFlag = {
 
 export type FeatureFlagAvgAggregateOutputType = {
   id: number | null
+  tenantId: number | null
 }
 
 export type FeatureFlagSumAggregateOutputType = {
   id: number | null
+  tenantId: number | null
 }
 
 export type FeatureFlagMinAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   key: string | null
   label: string | null
   enabled: boolean | null
@@ -46,6 +49,7 @@ export type FeatureFlagMinAggregateOutputType = {
 
 export type FeatureFlagMaxAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   key: string | null
   label: string | null
   enabled: boolean | null
@@ -56,6 +60,7 @@ export type FeatureFlagMaxAggregateOutputType = {
 
 export type FeatureFlagCountAggregateOutputType = {
   id: number
+  tenantId: number
   key: number
   label: number
   enabled: number
@@ -68,14 +73,17 @@ export type FeatureFlagCountAggregateOutputType = {
 
 export type FeatureFlagAvgAggregateInputType = {
   id?: true
+  tenantId?: true
 }
 
 export type FeatureFlagSumAggregateInputType = {
   id?: true
+  tenantId?: true
 }
 
 export type FeatureFlagMinAggregateInputType = {
   id?: true
+  tenantId?: true
   key?: true
   label?: true
   enabled?: true
@@ -86,6 +94,7 @@ export type FeatureFlagMinAggregateInputType = {
 
 export type FeatureFlagMaxAggregateInputType = {
   id?: true
+  tenantId?: true
   key?: true
   label?: true
   enabled?: true
@@ -96,6 +105,7 @@ export type FeatureFlagMaxAggregateInputType = {
 
 export type FeatureFlagCountAggregateInputType = {
   id?: true
+  tenantId?: true
   key?: true
   label?: true
   enabled?: true
@@ -193,6 +203,7 @@ export type FeatureFlagGroupByArgs<ExtArgs extends runtime.Types.Extensions.Inte
 
 export type FeatureFlagGroupByOutputType = {
   id: number
+  tenantId: number
   key: string
   label: string
   enabled: boolean
@@ -226,6 +237,7 @@ export type FeatureFlagWhereInput = {
   OR?: Prisma.FeatureFlagWhereInput[]
   NOT?: Prisma.FeatureFlagWhereInput | Prisma.FeatureFlagWhereInput[]
   id?: Prisma.IntFilter<"FeatureFlag"> | number
+  tenantId?: Prisma.IntFilter<"FeatureFlag"> | number
   key?: Prisma.StringFilter<"FeatureFlag"> | string
   label?: Prisma.StringFilter<"FeatureFlag"> | string
   enabled?: Prisma.BoolFilter<"FeatureFlag"> | boolean
@@ -236,6 +248,7 @@ export type FeatureFlagWhereInput = {
 
 export type FeatureFlagOrderByWithRelationInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   key?: Prisma.SortOrder
   label?: Prisma.SortOrder
   enabled?: Prisma.SortOrder
@@ -246,19 +259,22 @@ export type FeatureFlagOrderByWithRelationInput = {
 
 export type FeatureFlagWhereUniqueInput = Prisma.AtLeast<{
   id?: number
-  key?: string
+  tenantId_key?: Prisma.FeatureFlagTenantIdKeyCompoundUniqueInput
   AND?: Prisma.FeatureFlagWhereInput | Prisma.FeatureFlagWhereInput[]
   OR?: Prisma.FeatureFlagWhereInput[]
   NOT?: Prisma.FeatureFlagWhereInput | Prisma.FeatureFlagWhereInput[]
+  tenantId?: Prisma.IntFilter<"FeatureFlag"> | number
+  key?: Prisma.StringFilter<"FeatureFlag"> | string
   label?: Prisma.StringFilter<"FeatureFlag"> | string
   enabled?: Prisma.BoolFilter<"FeatureFlag"> | boolean
   description?: Prisma.StringNullableFilter<"FeatureFlag"> | string | null
   createdAt?: Prisma.DateTimeFilter<"FeatureFlag"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"FeatureFlag"> | Date | string
-}, "id" | "key">
+}, "id" | "tenantId_key">
 
 export type FeatureFlagOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   key?: Prisma.SortOrder
   label?: Prisma.SortOrder
   enabled?: Prisma.SortOrder
@@ -277,6 +293,7 @@ export type FeatureFlagScalarWhereWithAggregatesInput = {
   OR?: Prisma.FeatureFlagScalarWhereWithAggregatesInput[]
   NOT?: Prisma.FeatureFlagScalarWhereWithAggregatesInput | Prisma.FeatureFlagScalarWhereWithAggregatesInput[]
   id?: Prisma.IntWithAggregatesFilter<"FeatureFlag"> | number
+  tenantId?: Prisma.IntWithAggregatesFilter<"FeatureFlag"> | number
   key?: Prisma.StringWithAggregatesFilter<"FeatureFlag"> | string
   label?: Prisma.StringWithAggregatesFilter<"FeatureFlag"> | string
   enabled?: Prisma.BoolWithAggregatesFilter<"FeatureFlag"> | boolean
@@ -286,6 +303,7 @@ export type FeatureFlagScalarWhereWithAggregatesInput = {
 }
 
 export type FeatureFlagCreateInput = {
+  tenantId?: number
   key: string
   label: string
   enabled?: boolean
@@ -296,6 +314,7 @@ export type FeatureFlagCreateInput = {
 
 export type FeatureFlagUncheckedCreateInput = {
   id?: number
+  tenantId?: number
   key: string
   label: string
   enabled?: boolean
@@ -305,6 +324,7 @@ export type FeatureFlagUncheckedCreateInput = {
 }
 
 export type FeatureFlagUpdateInput = {
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   key?: Prisma.StringFieldUpdateOperationsInput | string
   label?: Prisma.StringFieldUpdateOperationsInput | string
   enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -315,6 +335,7 @@ export type FeatureFlagUpdateInput = {
 
 export type FeatureFlagUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   key?: Prisma.StringFieldUpdateOperationsInput | string
   label?: Prisma.StringFieldUpdateOperationsInput | string
   enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -325,6 +346,7 @@ export type FeatureFlagUncheckedUpdateInput = {
 
 export type FeatureFlagCreateManyInput = {
   id?: number
+  tenantId?: number
   key: string
   label: string
   enabled?: boolean
@@ -334,6 +356,7 @@ export type FeatureFlagCreateManyInput = {
 }
 
 export type FeatureFlagUpdateManyMutationInput = {
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   key?: Prisma.StringFieldUpdateOperationsInput | string
   label?: Prisma.StringFieldUpdateOperationsInput | string
   enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -344,6 +367,7 @@ export type FeatureFlagUpdateManyMutationInput = {
 
 export type FeatureFlagUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   key?: Prisma.StringFieldUpdateOperationsInput | string
   label?: Prisma.StringFieldUpdateOperationsInput | string
   enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -352,8 +376,14 @@ export type FeatureFlagUncheckedUpdateManyInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+export type FeatureFlagTenantIdKeyCompoundUniqueInput = {
+  tenantId: number
+  key: string
+}
+
 export type FeatureFlagCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   key?: Prisma.SortOrder
   label?: Prisma.SortOrder
   enabled?: Prisma.SortOrder
@@ -364,10 +394,12 @@ export type FeatureFlagCountOrderByAggregateInput = {
 
 export type FeatureFlagAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
 }
 
 export type FeatureFlagMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   key?: Prisma.SortOrder
   label?: Prisma.SortOrder
   enabled?: Prisma.SortOrder
@@ -378,6 +410,7 @@ export type FeatureFlagMaxOrderByAggregateInput = {
 
 export type FeatureFlagMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   key?: Prisma.SortOrder
   label?: Prisma.SortOrder
   enabled?: Prisma.SortOrder
@@ -388,12 +421,14 @@ export type FeatureFlagMinOrderByAggregateInput = {
 
 export type FeatureFlagSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
 }
 
 
 
 export type FeatureFlagSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   key?: boolean
   label?: boolean
   enabled?: boolean
@@ -404,6 +439,7 @@ export type FeatureFlagSelect<ExtArgs extends runtime.Types.Extensions.InternalA
 
 export type FeatureFlagSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   key?: boolean
   label?: boolean
   enabled?: boolean
@@ -414,6 +450,7 @@ export type FeatureFlagSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
 
 export type FeatureFlagSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   key?: boolean
   label?: boolean
   enabled?: boolean
@@ -424,6 +461,7 @@ export type FeatureFlagSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
 
 export type FeatureFlagSelectScalar = {
   id?: boolean
+  tenantId?: boolean
   key?: boolean
   label?: boolean
   enabled?: boolean
@@ -432,13 +470,14 @@ export type FeatureFlagSelectScalar = {
   updatedAt?: boolean
 }
 
-export type FeatureFlagOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "key" | "label" | "enabled" | "description" | "createdAt" | "updatedAt", ExtArgs["result"]["featureFlag"]>
+export type FeatureFlagOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "key" | "label" | "enabled" | "description" | "createdAt" | "updatedAt", ExtArgs["result"]["featureFlag"]>
 
 export type $FeatureFlagPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "FeatureFlag"
   objects: {}
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
+    tenantId: number
     key: string
     label: string
     enabled: boolean
@@ -869,6 +908,7 @@ export interface Prisma__FeatureFlagClient<T, Null = never, ExtArgs extends runt
  */
 export interface FeatureFlagFieldRefs {
   readonly id: Prisma.FieldRef<"FeatureFlag", 'Int'>
+  readonly tenantId: Prisma.FieldRef<"FeatureFlag", 'Int'>
   readonly key: Prisma.FieldRef<"FeatureFlag", 'String'>
   readonly label: Prisma.FieldRef<"FeatureFlag", 'String'>
   readonly enabled: Prisma.FieldRef<"FeatureFlag", 'Boolean'>

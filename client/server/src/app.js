@@ -7,6 +7,7 @@ import { env } from './config/env.js'
 import { swaggerSpec } from './config/swagger.js'
 import apiRoutes from './routes/index.js'
 import pdfRoutes from './routes/pdf.routes.js'
+import { tenantResolver } from './middlewares/tenant.js'
 import { notFoundHandler } from './middlewares/notFound.js'
 import { errorHandler } from './middlewares/errorHandler.js'
 
@@ -28,7 +29,7 @@ const corsOptions = {
   },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'X-Tenant-Slug', 'X-Tenant-Id', 'X-Tenant-Host'],
 }
 
 app.use(cors(corsOptions))
@@ -110,6 +111,9 @@ const getAuthLimiter = () => {
   }
   return authLimiter
 }
+
+// Resolve tenant for every API request (sets AsyncLocalStorage context).
+app.use('/api', tenantResolver)
 
 // Tighter limit for login attempts to slow down credential brute-forcing.
 app.use('/api/v1/auth', (req, res, next) => getAuthLimiter()(req, res, next))

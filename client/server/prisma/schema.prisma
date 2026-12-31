@@ -8,10 +8,28 @@ datasource db {
   provider = "sqlite"
 }
 
+/**
+ * A tenant is an independent site/workspace with its own branding, users,
+ * content, settings and KV object namespace. All other tables carry tenantId
+ * and are automatically scoped by the database client extension.
+ */
+model Tenant {
+  id        Int      @id @default(autoincrement())
+  name      String
+  slug      String   @unique
+  domain    String?  @unique
+  status    String   @default("ACTIVE")
+  plan      String   @default("STANDARD")
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
 model User {
   id            Int            @id @default(autoincrement())
+  tenantId      Int            @default(1)
   name          String
-  email         String         @unique
+  email         String
   passwordHash  String
   role          String         @default("USER")
   isActive      Boolean        @default(true)
@@ -19,44 +37,56 @@ model User {
   updatedAt     DateTime       @updatedAt
   refreshTokens RefreshToken[]
   auditLogs     AuditLog[]
+
+  @@unique([tenantId, email])
+  @@index([tenantId])
 }
 
 model RefreshToken {
   id        Int      @id @default(autoincrement())
+  tenantId  Int      @default(1)
   token     String   @unique
   userId    Int
   expiresAt DateTime
   revoked   Boolean  @default(false)
   createdAt DateTime @default(now())
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
 }
 
 model Category {
-  id            Int      @id @default(autoincrement())
-  name          String   @unique
-  slug          String   @unique
-  description   String?
-  status        String   @default("LIVE")
-  icon          String?
-  image         String?
-  accentColor   String?
-  displayOrder  Int      @default(0)
-  featured      Boolean  @default(false)
-  showOnWebsite Boolean  @default(true)
-  seoTitle      String?
+  id             Int      @id @default(autoincrement())
+  tenantId       Int      @default(1)
+  name           String
+  slug           String
+  description    String?
+  status         String   @default("LIVE")
+  icon           String?
+  image          String?
+  accentColor    String?
+  displayOrder   Int      @default(0)
+  featured       Boolean  @default(false)
+  showOnWebsite  Boolean  @default(true)
+  seoTitle       String?
   seoDescription String?
-  parentId      Int?
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
-  laws          Law[]
+  parentId       Int?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  laws           Law[]
+
+  @@unique([tenantId, name])
+  @@unique([tenantId, slug])
+  @@index([tenantId])
 }
 
 model Law {
   id                   Int           @id @default(autoincrement())
+  tenantId             Int           @default(1)
   title                String
   shortTitle           String?
   subcategoryShortName String?
-  slug                 String        @unique
+  slug                 String
   categoryId           Int
   category             Category      @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   jurisdiction         String        @default("India")
@@ -73,12 +103,16 @@ model Law {
   subcategories        Subcategory[]
   chapters             Chapter[]
   pdfs                 LawPdf[]
+
+  @@unique([tenantId, slug])
+  @@index([tenantId])
 }
 
 model LawPdf {
   id        Int           @id @default(autoincrement())
+  tenantId  Int           @default(1)
   lawId     Int
-  key       String        @unique
+  key       String
   fileName  String
   label     String?
   size      Int           @default(0)
@@ -88,46 +122,57 @@ model LawPdf {
   law       Law           @relation(fields: [lawId], references: [id], onDelete: Cascade)
   pages     LawPdfPage[]
 
+  @@unique([tenantId, key])
   @@index([lawId])
+  @@index([tenantId])
 }
 
 /** One rendered page image of an uploaded PDF, shown faithfully on the public site. */
 model LawPdfPage {
   id         Int     @id @default(autoincrement())
+  tenantId   Int     @default(1)
   lawPdfId   Int
   pageNumber Int
-  key        String  @unique
+  key        String
   width      Int     @default(0)
   height     Int     @default(0)
   size       Int     @default(0)
   text       String?
   pdf        LawPdf  @relation(fields: [lawPdfId], references: [id], onDelete: Cascade)
 
+  @@unique([tenantId, key])
   @@index([lawPdfId])
+  @@index([tenantId])
 }
 
 model Subcategory {
   id        Int      @id @default(autoincrement())
+  tenantId  Int      @default(1)
   name      String
   lawId     Int
   law       Law      @relation(fields: [lawId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now())
 
   @@unique([lawId, name])
+  @@index([tenantId])
 }
 
 model Chapter {
   id        Int      @id @default(autoincrement())
+  tenantId  Int      @default(1)
   lawId     Int
   title     String
   content   String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   law       Law      @relation(fields: [lawId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
 }
 
 model Course {
   id        Int      @id @default(autoincrement())
+  tenantId  Int      @default(1)
   title     String
   category  String
   level     String   @default("BEGINNER")
@@ -136,10 +181,13 @@ model Course {
   summary   String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@index([tenantId])
 }
 
 model AuditLog {
   id        Int      @id @default(autoincrement())
+  tenantId  Int      @default(1)
   userId    Int?
   action    String
   entity    String
@@ -148,30 +196,40 @@ model AuditLog {
   ipAddress String?
   createdAt DateTime @default(now())
   user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId])
 }
 
 model ApiKey {
   id        Int      @id @default(autoincrement())
+  tenantId  Int      @default(1)
   name      String
-  keyHash   String   @unique
+  keyHash   String
   createdAt DateTime @default(now())
   revoked   Boolean  @default(false)
+
+  @@unique([tenantId, keyHash])
+  @@index([tenantId])
 }
 
 model CmsSubcategory {
   id         Int      @id @default(autoincrement())
+  tenantId   Int      @default(1)
   name       String
   slug       String
   categoryId Int?
   status     String   @default("Draft")
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
+
+  @@index([tenantId])
 }
 
 model Article {
   id         Int      @id @default(autoincrement())
+  tenantId   Int      @default(1)
   title      String
-  slug       String   @unique
+  slug       String
   categoryId Int?
   excerpt    String?
   content    String?
@@ -181,40 +239,56 @@ model Article {
   views      Int      @default(0)
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
+
+  @@unique([tenantId, slug])
+  @@index([tenantId])
 }
 
 model Page {
   id        Int      @id @default(autoincrement())
+  tenantId  Int      @default(1)
   title     String
-  slug      String   @unique
+  slug      String
   status    String   @default("Draft")
   template  String   @default("Standard")
   content   String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@unique([tenantId, slug])
+  @@index([tenantId])
 }
 
 model Media {
   id        Int      @id @default(autoincrement())
+  tenantId  Int      @default(1)
   name      String
   type      String
   url       String
   size      String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@index([tenantId])
 }
 
 model Tag {
   id        Int      @id @default(autoincrement())
-  name      String   @unique
-  slug      String   @unique
+  tenantId  Int      @default(1)
+  name      String
+  slug      String
   usage     Int      @default(0)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@unique([tenantId, name])
+  @@unique([tenantId, slug])
+  @@index([tenantId])
 }
 
 model HomepageBlock {
   id        Int      @id @default(autoincrement())
+  tenantId  Int      @default(1)
   title     String
   type      String
   enabled   Boolean  @default(true)
@@ -222,10 +296,13 @@ model HomepageBlock {
   content   String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@index([tenantId])
 }
 
 model Banner {
   id           Int       @id @default(autoincrement())
+  tenantId     Int       @default(1)
   title        String
   location     String
   status       String    @default("Active")
@@ -238,10 +315,13 @@ model Banner {
   deviceTarget String    @default("All")
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
+
+  @@index([tenantId])
 }
 
 model MenuItem {
   id        Int      @id @default(autoincrement())
+  tenantId  Int      @default(1)
   label     String
   path      String
   location  String   @default("Header")
@@ -250,10 +330,13 @@ model MenuItem {
   order     Int      @default(0)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@index([tenantId])
 }
 
 model VisibilityRule {
   id        Int      @id @default(autoincrement())
+  tenantId  Int      @default(1)
   component String
   desktop   Boolean  @default(true)
   tablet    Boolean  @default(true)
@@ -261,11 +344,14 @@ model VisibilityRule {
   note      String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@index([tenantId])
 }
 
 model SeoEntry {
   id           Int      @id @default(autoincrement())
-  path         String   @unique
+  tenantId     Int      @default(1)
+  path         String
   title        String?
   description  String?
   noindex      Boolean  @default(false)
@@ -274,29 +360,41 @@ model SeoEntry {
   nofollow     Boolean  @default(false)
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
+
+  @@unique([tenantId, path])
+  @@index([tenantId])
 }
 
 model AdminRole {
   id          Int      @id @default(autoincrement())
-  name        String   @unique
+  tenantId    Int      @default(1)
+  name        String
   description String?
   permissions String   @default("[]")
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+
+  @@unique([tenantId, name])
+  @@index([tenantId])
 }
 
 model FeatureFlag {
   id          Int      @id @default(autoincrement())
-  key         String   @unique
+  tenantId    Int      @default(1)
+  key         String
   label       String
   enabled     Boolean  @default(false)
   description String?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+
+  @@unique([tenantId, key])
+  @@index([tenantId])
 }
 
 model SiteSetting {
-  id                 Int      @id @default(1)
+  id                 Int      @id @default(autoincrement())
+  tenantId           Int      @unique @default(1)
   siteName           String   @default("LexQuora")
   tagline            String?
   supportEmail       String?
@@ -312,40 +410,54 @@ model SiteSetting {
   defaultCtaLabel    String?
   defaultCtaPath     String?
   updatedAt          DateTime @updatedAt
+
+  @@index([tenantId])
 }
 
 model AdminActivityLog {
   id        Int      @id @default(autoincrement())
+  tenantId  Int      @default(1)
   actor     String?
   action    String
   target    String?
   level     String   @default("info")
   createdAt DateTime @default(now())
+
+  @@index([tenantId])
 }
 
 model Notification {
   id        Int      @id @default(autoincrement())
+  tenantId  Int      @default(1)
   title     String
   message   String
   channel   String   @default("In_App")
   read      Boolean  @default(false)
   createdAt DateTime @default(now())
+
+  @@index([tenantId])
 }
 
 model Backup {
   id        Int      @id @default(autoincrement())
+  tenantId  Int      @default(1)
   label     String
   size      String?
   status    String   @default("Completed")
   createdAt DateTime @default(now())
+
+  @@index([tenantId])
 }
 
 model MaintenanceTask {
   id        Int       @id @default(autoincrement())
+  tenantId  Int       @default(1)
   name      String
   schedule  String?
   lastRun   DateTime?
   enabled   Boolean   @default(false)
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
+
+  @@index([tenantId])
 }

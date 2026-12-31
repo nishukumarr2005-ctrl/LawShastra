@@ -28,16 +28,19 @@ export type AggregateTag = {
 
 export type TagAvgAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   usage: number | null
 }
 
 export type TagSumAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   usage: number | null
 }
 
 export type TagMinAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   name: string | null
   slug: string | null
   usage: number | null
@@ -47,6 +50,7 @@ export type TagMinAggregateOutputType = {
 
 export type TagMaxAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   name: string | null
   slug: string | null
   usage: number | null
@@ -56,6 +60,7 @@ export type TagMaxAggregateOutputType = {
 
 export type TagCountAggregateOutputType = {
   id: number
+  tenantId: number
   name: number
   slug: number
   usage: number
@@ -67,16 +72,19 @@ export type TagCountAggregateOutputType = {
 
 export type TagAvgAggregateInputType = {
   id?: true
+  tenantId?: true
   usage?: true
 }
 
 export type TagSumAggregateInputType = {
   id?: true
+  tenantId?: true
   usage?: true
 }
 
 export type TagMinAggregateInputType = {
   id?: true
+  tenantId?: true
   name?: true
   slug?: true
   usage?: true
@@ -86,6 +94,7 @@ export type TagMinAggregateInputType = {
 
 export type TagMaxAggregateInputType = {
   id?: true
+  tenantId?: true
   name?: true
   slug?: true
   usage?: true
@@ -95,6 +104,7 @@ export type TagMaxAggregateInputType = {
 
 export type TagCountAggregateInputType = {
   id?: true
+  tenantId?: true
   name?: true
   slug?: true
   usage?: true
@@ -191,6 +201,7 @@ export type TagGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs
 
 export type TagGroupByOutputType = {
   id: number
+  tenantId: number
   name: string
   slug: string
   usage: number
@@ -223,6 +234,7 @@ export type TagWhereInput = {
   OR?: Prisma.TagWhereInput[]
   NOT?: Prisma.TagWhereInput | Prisma.TagWhereInput[]
   id?: Prisma.IntFilter<"Tag"> | number
+  tenantId?: Prisma.IntFilter<"Tag"> | number
   name?: Prisma.StringFilter<"Tag"> | string
   slug?: Prisma.StringFilter<"Tag"> | string
   usage?: Prisma.IntFilter<"Tag"> | number
@@ -232,6 +244,7 @@ export type TagWhereInput = {
 
 export type TagOrderByWithRelationInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   usage?: Prisma.SortOrder
@@ -241,18 +254,22 @@ export type TagOrderByWithRelationInput = {
 
 export type TagWhereUniqueInput = Prisma.AtLeast<{
   id?: number
-  name?: string
-  slug?: string
+  tenantId_name?: Prisma.TagTenantIdNameCompoundUniqueInput
+  tenantId_slug?: Prisma.TagTenantIdSlugCompoundUniqueInput
   AND?: Prisma.TagWhereInput | Prisma.TagWhereInput[]
   OR?: Prisma.TagWhereInput[]
   NOT?: Prisma.TagWhereInput | Prisma.TagWhereInput[]
+  tenantId?: Prisma.IntFilter<"Tag"> | number
+  name?: Prisma.StringFilter<"Tag"> | string
+  slug?: Prisma.StringFilter<"Tag"> | string
   usage?: Prisma.IntFilter<"Tag"> | number
   createdAt?: Prisma.DateTimeFilter<"Tag"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Tag"> | Date | string
-}, "id" | "name" | "slug">
+}, "id" | "tenantId_name" | "tenantId_slug">
 
 export type TagOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   usage?: Prisma.SortOrder
@@ -270,6 +287,7 @@ export type TagScalarWhereWithAggregatesInput = {
   OR?: Prisma.TagScalarWhereWithAggregatesInput[]
   NOT?: Prisma.TagScalarWhereWithAggregatesInput | Prisma.TagScalarWhereWithAggregatesInput[]
   id?: Prisma.IntWithAggregatesFilter<"Tag"> | number
+  tenantId?: Prisma.IntWithAggregatesFilter<"Tag"> | number
   name?: Prisma.StringWithAggregatesFilter<"Tag"> | string
   slug?: Prisma.StringWithAggregatesFilter<"Tag"> | string
   usage?: Prisma.IntWithAggregatesFilter<"Tag"> | number
@@ -278,6 +296,7 @@ export type TagScalarWhereWithAggregatesInput = {
 }
 
 export type TagCreateInput = {
+  tenantId?: number
   name: string
   slug: string
   usage?: number
@@ -287,6 +306,7 @@ export type TagCreateInput = {
 
 export type TagUncheckedCreateInput = {
   id?: number
+  tenantId?: number
   name: string
   slug: string
   usage?: number
@@ -295,6 +315,7 @@ export type TagUncheckedCreateInput = {
 }
 
 export type TagUpdateInput = {
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   usage?: Prisma.IntFieldUpdateOperationsInput | number
@@ -304,6 +325,7 @@ export type TagUpdateInput = {
 
 export type TagUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   usage?: Prisma.IntFieldUpdateOperationsInput | number
@@ -313,6 +335,7 @@ export type TagUncheckedUpdateInput = {
 
 export type TagCreateManyInput = {
   id?: number
+  tenantId?: number
   name: string
   slug: string
   usage?: number
@@ -321,6 +344,7 @@ export type TagCreateManyInput = {
 }
 
 export type TagUpdateManyMutationInput = {
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   usage?: Prisma.IntFieldUpdateOperationsInput | number
@@ -330,6 +354,7 @@ export type TagUpdateManyMutationInput = {
 
 export type TagUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   usage?: Prisma.IntFieldUpdateOperationsInput | number
@@ -337,8 +362,19 @@ export type TagUncheckedUpdateManyInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+export type TagTenantIdNameCompoundUniqueInput = {
+  tenantId: number
+  name: string
+}
+
+export type TagTenantIdSlugCompoundUniqueInput = {
+  tenantId: number
+  slug: string
+}
+
 export type TagCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   usage?: Prisma.SortOrder
@@ -348,11 +384,13 @@ export type TagCountOrderByAggregateInput = {
 
 export type TagAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   usage?: Prisma.SortOrder
 }
 
 export type TagMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   usage?: Prisma.SortOrder
@@ -362,6 +400,7 @@ export type TagMaxOrderByAggregateInput = {
 
 export type TagMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   usage?: Prisma.SortOrder
@@ -371,6 +410,7 @@ export type TagMinOrderByAggregateInput = {
 
 export type TagSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   usage?: Prisma.SortOrder
 }
 
@@ -378,6 +418,7 @@ export type TagSumOrderByAggregateInput = {
 
 export type TagSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   name?: boolean
   slug?: boolean
   usage?: boolean
@@ -387,6 +428,7 @@ export type TagSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = ru
 
 export type TagSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   name?: boolean
   slug?: boolean
   usage?: boolean
@@ -396,6 +438,7 @@ export type TagSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extension
 
 export type TagSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   name?: boolean
   slug?: boolean
   usage?: boolean
@@ -405,6 +448,7 @@ export type TagSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extension
 
 export type TagSelectScalar = {
   id?: boolean
+  tenantId?: boolean
   name?: boolean
   slug?: boolean
   usage?: boolean
@@ -412,13 +456,14 @@ export type TagSelectScalar = {
   updatedAt?: boolean
 }
 
-export type TagOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "slug" | "usage" | "createdAt" | "updatedAt", ExtArgs["result"]["tag"]>
+export type TagOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "name" | "slug" | "usage" | "createdAt" | "updatedAt", ExtArgs["result"]["tag"]>
 
 export type $TagPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Tag"
   objects: {}
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
+    tenantId: number
     name: string
     slug: string
     usage: number
@@ -848,6 +893,7 @@ export interface Prisma__TagClient<T, Null = never, ExtArgs extends runtime.Type
  */
 export interface TagFieldRefs {
   readonly id: Prisma.FieldRef<"Tag", 'Int'>
+  readonly tenantId: Prisma.FieldRef<"Tag", 'Int'>
   readonly name: Prisma.FieldRef<"Tag", 'String'>
   readonly slug: Prisma.FieldRef<"Tag", 'String'>
   readonly usage: Prisma.FieldRef<"Tag", 'Int'>

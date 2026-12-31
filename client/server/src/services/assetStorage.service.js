@@ -1,16 +1,18 @@
 import { getPdfBucket } from '../config/storage.js'
+import { getTenantContext } from '../config/tenantContext.js'
 
 /**
  * Public brand assets (logo / favicon) stored in the same Workers KV bucket as
- * the rendered PDF pages, under a dedicated key namespace:
- *   logo-<uuid>.<png|jpg|jpeg|webp|svg>
- * The public read route only accepts this namespace, so private PDF keys can
- * never be served through it.
+ * the rendered PDF pages, under a dedicated tenant-namespaced key:
+ *   t<tenantId>:logo-<uuid>.<png|jpg|jpeg|webp|svg>
+ * Legacy tenant-1 keys (logo-*.ext) remain readable. The public read route only
+ * accepts this namespace, so private PDF keys can never be served through it.
  */
 export const MAX_ASSET_BYTES = 5 * 1024 * 1024
 export const MAX_SVG_BYTES = 256 * 1024
 
-const ASSET_KEY_PATTERN = /^logo-[a-z0-9-]{36}\.(png|jpe?g|webp|svg)$/i
+const LEGACY_ASSET_KEY_PATTERN = /^logo-[a-z0-9-]{36}\.(png|jpe?g|webp|svg)$/i
+const TENANT_ASSET_KEY_PATTERN = /^t(\d+):logo-[a-z0-9-]{36}\.(png|jpe?g|webp|svg)$/i
 
 const MIME_BY_EXT = {
   png: 'image/png',
@@ -57,9 +59,28 @@ const isSafeSvg = (bytes) => {
   return true
 }
 
-export const isAssetKey = (key) => ASSET_KEY_PATTERN.test(String(key || ''))
+const keyTenantId = (key) => {
+  const s = String(key || '')
+  const m = s.match(TENANT_ASSET_KEY_PATTERN)
+  if (m) return Number(m[1])
+  if (LEGACY_ASSET_KEY_PATTERN.test(s)) return 1
+  return null
+}
 
-export const saveBrandAsset = async ({ buffer, contentType }) => {
+const activeTenantId = () => {
+  const { tenantId } = getTenantContext()
+  return tenantId === null || tenantId === undefined ? 1 : Number(tenantId)
+}
+
+export const isAssetKey = (key) =>
+  LEGACY_ASSET_KEY_PATTERN.test(String(key || '')) || TENANT_ASSET_KEY_PATTERN.test(String(key || ''))
+
+export const keyBelongsToTenant = (key, tenantId = activeTenantId()) => {
+  const owner = keyTenantId(key)
+  return owner !== null && owner === Number(tenantId)
+}
+
+export const saveBrandAsset = async ({ buffer, contentType, tenantId = activeTenantId() }) => {
   const bytes = toUint8Array(buffer)
   if (!bytes || bytes.length === 0) {
     const error = new Error('The uploaded image is empty')
@@ -94,8 +115,9 @@ export const saveBrandAsset = async ({ buffer, contentType }) => {
     throw error
   }
 
-  const key = `logo-${crypto.randomUUID()}.${ext}`
+  const key = `t${Number(tenantId)}:logo-${crypto.randomUUID()}.${ext}`
   const metadata = {
+    tenantId: Number(tenantId),
     contentType: MIME_BY_EXT[ext],
     size: bytes.length,
     uploadedAt: new Date().toISOString(),

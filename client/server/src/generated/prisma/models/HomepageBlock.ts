@@ -28,16 +28,19 @@ export type AggregateHomepageBlock = {
 
 export type HomepageBlockAvgAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   order: number | null
 }
 
 export type HomepageBlockSumAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   order: number | null
 }
 
 export type HomepageBlockMinAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   title: string | null
   type: string | null
   enabled: boolean | null
@@ -49,6 +52,7 @@ export type HomepageBlockMinAggregateOutputType = {
 
 export type HomepageBlockMaxAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   title: string | null
   type: string | null
   enabled: boolean | null
@@ -60,6 +64,7 @@ export type HomepageBlockMaxAggregateOutputType = {
 
 export type HomepageBlockCountAggregateOutputType = {
   id: number
+  tenantId: number
   title: number
   type: number
   enabled: number
@@ -73,16 +78,19 @@ export type HomepageBlockCountAggregateOutputType = {
 
 export type HomepageBlockAvgAggregateInputType = {
   id?: true
+  tenantId?: true
   order?: true
 }
 
 export type HomepageBlockSumAggregateInputType = {
   id?: true
+  tenantId?: true
   order?: true
 }
 
 export type HomepageBlockMinAggregateInputType = {
   id?: true
+  tenantId?: true
   title?: true
   type?: true
   enabled?: true
@@ -94,6 +102,7 @@ export type HomepageBlockMinAggregateInputType = {
 
 export type HomepageBlockMaxAggregateInputType = {
   id?: true
+  tenantId?: true
   title?: true
   type?: true
   enabled?: true
@@ -105,6 +114,7 @@ export type HomepageBlockMaxAggregateInputType = {
 
 export type HomepageBlockCountAggregateInputType = {
   id?: true
+  tenantId?: true
   title?: true
   type?: true
   enabled?: true
@@ -203,6 +213,7 @@ export type HomepageBlockGroupByArgs<ExtArgs extends runtime.Types.Extensions.In
 
 export type HomepageBlockGroupByOutputType = {
   id: number
+  tenantId: number
   title: string
   type: string
   enabled: boolean
@@ -237,6 +248,7 @@ export type HomepageBlockWhereInput = {
   OR?: Prisma.HomepageBlockWhereInput[]
   NOT?: Prisma.HomepageBlockWhereInput | Prisma.HomepageBlockWhereInput[]
   id?: Prisma.IntFilter<"HomepageBlock"> | number
+  tenantId?: Prisma.IntFilter<"HomepageBlock"> | number
   title?: Prisma.StringFilter<"HomepageBlock"> | string
   type?: Prisma.StringFilter<"HomepageBlock"> | string
   enabled?: Prisma.BoolFilter<"HomepageBlock"> | boolean
@@ -248,6 +260,7 @@ export type HomepageBlockWhereInput = {
 
 export type HomepageBlockOrderByWithRelationInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   type?: Prisma.SortOrder
   enabled?: Prisma.SortOrder
@@ -262,6 +275,7 @@ export type HomepageBlockWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.HomepageBlockWhereInput | Prisma.HomepageBlockWhereInput[]
   OR?: Prisma.HomepageBlockWhereInput[]
   NOT?: Prisma.HomepageBlockWhereInput | Prisma.HomepageBlockWhereInput[]
+  tenantId?: Prisma.IntFilter<"HomepageBlock"> | number
   title?: Prisma.StringFilter<"HomepageBlock"> | string
   type?: Prisma.StringFilter<"HomepageBlock"> | string
   enabled?: Prisma.BoolFilter<"HomepageBlock"> | boolean
@@ -273,6 +287,7 @@ export type HomepageBlockWhereUniqueInput = Prisma.AtLeast<{
 
 export type HomepageBlockOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   type?: Prisma.SortOrder
   enabled?: Prisma.SortOrder
@@ -292,6 +307,7 @@ export type HomepageBlockScalarWhereWithAggregatesInput = {
   OR?: Prisma.HomepageBlockScalarWhereWithAggregatesInput[]
   NOT?: Prisma.HomepageBlockScalarWhereWithAggregatesInput | Prisma.HomepageBlockScalarWhereWithAggregatesInput[]
   id?: Prisma.IntWithAggregatesFilter<"HomepageBlock"> | number
+  tenantId?: Prisma.IntWithAggregatesFilter<"HomepageBlock"> | number
   title?: Prisma.StringWithAggregatesFilter<"HomepageBlock"> | string
   type?: Prisma.StringWithAggregatesFilter<"HomepageBlock"> | string
   enabled?: Prisma.BoolWithAggregatesFilter<"HomepageBlock"> | boolean
@@ -302,6 +318,7 @@ export type HomepageBlockScalarWhereWithAggregatesInput = {
 }
 
 export type HomepageBlockCreateInput = {
+  tenantId?: number
   title: string
   type: string
   enabled?: boolean
@@ -313,6 +330,7 @@ export type HomepageBlockCreateInput = {
 
 export type HomepageBlockUncheckedCreateInput = {
   id?: number
+  tenantId?: number
   title: string
   type: string
   enabled?: boolean
@@ -323,6 +341,7 @@ export type HomepageBlockUncheckedCreateInput = {
 }
 
 export type HomepageBlockUpdateInput = {
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.StringFieldUpdateOperationsInput | string
   enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -334,6 +353,7 @@ export type HomepageBlockUpdateInput = {
 
 export type HomepageBlockUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.StringFieldUpdateOperationsInput | string
   enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -345,6 +365,7 @@ export type HomepageBlockUncheckedUpdateInput = {
 
 export type HomepageBlockCreateManyInput = {
   id?: number
+  tenantId?: number
   title: string
   type: string
   enabled?: boolean
@@ -355,6 +376,7 @@ export type HomepageBlockCreateManyInput = {
 }
 
 export type HomepageBlockUpdateManyMutationInput = {
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.StringFieldUpdateOperationsInput | string
   enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -366,6 +388,7 @@ export type HomepageBlockUpdateManyMutationInput = {
 
 export type HomepageBlockUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.StringFieldUpdateOperationsInput | string
   enabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -377,6 +400,7 @@ export type HomepageBlockUncheckedUpdateManyInput = {
 
 export type HomepageBlockCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   type?: Prisma.SortOrder
   enabled?: Prisma.SortOrder
@@ -388,11 +412,13 @@ export type HomepageBlockCountOrderByAggregateInput = {
 
 export type HomepageBlockAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   order?: Prisma.SortOrder
 }
 
 export type HomepageBlockMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   type?: Prisma.SortOrder
   enabled?: Prisma.SortOrder
@@ -404,6 +430,7 @@ export type HomepageBlockMaxOrderByAggregateInput = {
 
 export type HomepageBlockMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   type?: Prisma.SortOrder
   enabled?: Prisma.SortOrder
@@ -415,6 +442,7 @@ export type HomepageBlockMinOrderByAggregateInput = {
 
 export type HomepageBlockSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   order?: Prisma.SortOrder
 }
 
@@ -422,6 +450,7 @@ export type HomepageBlockSumOrderByAggregateInput = {
 
 export type HomepageBlockSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   title?: boolean
   type?: boolean
   enabled?: boolean
@@ -433,6 +462,7 @@ export type HomepageBlockSelect<ExtArgs extends runtime.Types.Extensions.Interna
 
 export type HomepageBlockSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   title?: boolean
   type?: boolean
   enabled?: boolean
@@ -444,6 +474,7 @@ export type HomepageBlockSelectCreateManyAndReturn<ExtArgs extends runtime.Types
 
 export type HomepageBlockSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   title?: boolean
   type?: boolean
   enabled?: boolean
@@ -455,6 +486,7 @@ export type HomepageBlockSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
 
 export type HomepageBlockSelectScalar = {
   id?: boolean
+  tenantId?: boolean
   title?: boolean
   type?: boolean
   enabled?: boolean
@@ -464,13 +496,14 @@ export type HomepageBlockSelectScalar = {
   updatedAt?: boolean
 }
 
-export type HomepageBlockOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "type" | "enabled" | "order" | "content" | "createdAt" | "updatedAt", ExtArgs["result"]["homepageBlock"]>
+export type HomepageBlockOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "title" | "type" | "enabled" | "order" | "content" | "createdAt" | "updatedAt", ExtArgs["result"]["homepageBlock"]>
 
 export type $HomepageBlockPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "HomepageBlock"
   objects: {}
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
+    tenantId: number
     title: string
     type: string
     enabled: boolean
@@ -902,6 +935,7 @@ export interface Prisma__HomepageBlockClient<T, Null = never, ExtArgs extends ru
  */
 export interface HomepageBlockFieldRefs {
   readonly id: Prisma.FieldRef<"HomepageBlock", 'Int'>
+  readonly tenantId: Prisma.FieldRef<"HomepageBlock", 'Int'>
   readonly title: Prisma.FieldRef<"HomepageBlock", 'String'>
   readonly type: Prisma.FieldRef<"HomepageBlock", 'String'>
   readonly enabled: Prisma.FieldRef<"HomepageBlock", 'Boolean'>

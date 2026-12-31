@@ -28,16 +28,19 @@ export type AggregateBanner = {
 
 export type BannerAvgAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   order: number | null
 }
 
 export type BannerSumAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   order: number | null
 }
 
 export type BannerMinAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   title: string | null
   location: string | null
   status: string | null
@@ -54,6 +57,7 @@ export type BannerMinAggregateOutputType = {
 
 export type BannerMaxAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   title: string | null
   location: string | null
   status: string | null
@@ -70,6 +74,7 @@ export type BannerMaxAggregateOutputType = {
 
 export type BannerCountAggregateOutputType = {
   id: number
+  tenantId: number
   title: number
   location: number
   status: number
@@ -88,16 +93,19 @@ export type BannerCountAggregateOutputType = {
 
 export type BannerAvgAggregateInputType = {
   id?: true
+  tenantId?: true
   order?: true
 }
 
 export type BannerSumAggregateInputType = {
   id?: true
+  tenantId?: true
   order?: true
 }
 
 export type BannerMinAggregateInputType = {
   id?: true
+  tenantId?: true
   title?: true
   location?: true
   status?: true
@@ -114,6 +122,7 @@ export type BannerMinAggregateInputType = {
 
 export type BannerMaxAggregateInputType = {
   id?: true
+  tenantId?: true
   title?: true
   location?: true
   status?: true
@@ -130,6 +139,7 @@ export type BannerMaxAggregateInputType = {
 
 export type BannerCountAggregateInputType = {
   id?: true
+  tenantId?: true
   title?: true
   location?: true
   status?: true
@@ -233,6 +243,7 @@ export type BannerGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalA
 
 export type BannerGroupByOutputType = {
   id: number
+  tenantId: number
   title: string
   location: string
   status: string
@@ -272,6 +283,7 @@ export type BannerWhereInput = {
   OR?: Prisma.BannerWhereInput[]
   NOT?: Prisma.BannerWhereInput | Prisma.BannerWhereInput[]
   id?: Prisma.IntFilter<"Banner"> | number
+  tenantId?: Prisma.IntFilter<"Banner"> | number
   title?: Prisma.StringFilter<"Banner"> | string
   location?: Prisma.StringFilter<"Banner"> | string
   status?: Prisma.StringFilter<"Banner"> | string
@@ -288,6 +300,7 @@ export type BannerWhereInput = {
 
 export type BannerOrderByWithRelationInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   location?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -307,6 +320,7 @@ export type BannerWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.BannerWhereInput | Prisma.BannerWhereInput[]
   OR?: Prisma.BannerWhereInput[]
   NOT?: Prisma.BannerWhereInput | Prisma.BannerWhereInput[]
+  tenantId?: Prisma.IntFilter<"Banner"> | number
   title?: Prisma.StringFilter<"Banner"> | string
   location?: Prisma.StringFilter<"Banner"> | string
   status?: Prisma.StringFilter<"Banner"> | string
@@ -323,6 +337,7 @@ export type BannerWhereUniqueInput = Prisma.AtLeast<{
 
 export type BannerOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   location?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -347,6 +362,7 @@ export type BannerScalarWhereWithAggregatesInput = {
   OR?: Prisma.BannerScalarWhereWithAggregatesInput[]
   NOT?: Prisma.BannerScalarWhereWithAggregatesInput | Prisma.BannerScalarWhereWithAggregatesInput[]
   id?: Prisma.IntWithAggregatesFilter<"Banner"> | number
+  tenantId?: Prisma.IntWithAggregatesFilter<"Banner"> | number
   title?: Prisma.StringWithAggregatesFilter<"Banner"> | string
   location?: Prisma.StringWithAggregatesFilter<"Banner"> | string
   status?: Prisma.StringWithAggregatesFilter<"Banner"> | string
@@ -362,6 +378,7 @@ export type BannerScalarWhereWithAggregatesInput = {
 }
 
 export type BannerCreateInput = {
+  tenantId?: number
   title: string
   location: string
   status?: string
@@ -378,6 +395,7 @@ export type BannerCreateInput = {
 
 export type BannerUncheckedCreateInput = {
   id?: number
+  tenantId?: number
   title: string
   location: string
   status?: string
@@ -393,6 +411,7 @@ export type BannerUncheckedCreateInput = {
 }
 
 export type BannerUpdateInput = {
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   location?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -409,6 +428,7 @@ export type BannerUpdateInput = {
 
 export type BannerUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   location?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -425,6 +445,7 @@ export type BannerUncheckedUpdateInput = {
 
 export type BannerCreateManyInput = {
   id?: number
+  tenantId?: number
   title: string
   location: string
   status?: string
@@ -440,6 +461,7 @@ export type BannerCreateManyInput = {
 }
 
 export type BannerUpdateManyMutationInput = {
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   location?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -456,6 +478,7 @@ export type BannerUpdateManyMutationInput = {
 
 export type BannerUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   location?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -472,6 +495,7 @@ export type BannerUncheckedUpdateManyInput = {
 
 export type BannerCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   location?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -488,11 +512,13 @@ export type BannerCountOrderByAggregateInput = {
 
 export type BannerAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   order?: Prisma.SortOrder
 }
 
 export type BannerMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   location?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -509,6 +535,7 @@ export type BannerMaxOrderByAggregateInput = {
 
 export type BannerMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   location?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -525,6 +552,7 @@ export type BannerMinOrderByAggregateInput = {
 
 export type BannerSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   order?: Prisma.SortOrder
 }
 
@@ -536,6 +564,7 @@ export type NullableDateTimeFieldUpdateOperationsInput = {
 
 export type BannerSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   title?: boolean
   location?: boolean
   status?: boolean
@@ -552,6 +581,7 @@ export type BannerSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
 
 export type BannerSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   title?: boolean
   location?: boolean
   status?: boolean
@@ -568,6 +598,7 @@ export type BannerSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
 
 export type BannerSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   title?: boolean
   location?: boolean
   status?: boolean
@@ -584,6 +615,7 @@ export type BannerSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
 
 export type BannerSelectScalar = {
   id?: boolean
+  tenantId?: boolean
   title?: boolean
   location?: boolean
   status?: boolean
@@ -598,13 +630,14 @@ export type BannerSelectScalar = {
   updatedAt?: boolean
 }
 
-export type BannerOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "location" | "status" | "link" | "image" | "content" | "order" | "startAt" | "endAt" | "deviceTarget" | "createdAt" | "updatedAt", ExtArgs["result"]["banner"]>
+export type BannerOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "title" | "location" | "status" | "link" | "image" | "content" | "order" | "startAt" | "endAt" | "deviceTarget" | "createdAt" | "updatedAt", ExtArgs["result"]["banner"]>
 
 export type $BannerPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Banner"
   objects: {}
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
+    tenantId: number
     title: string
     location: string
     status: string
@@ -1041,6 +1074,7 @@ export interface Prisma__BannerClient<T, Null = never, ExtArgs extends runtime.T
  */
 export interface BannerFieldRefs {
   readonly id: Prisma.FieldRef<"Banner", 'Int'>
+  readonly tenantId: Prisma.FieldRef<"Banner", 'Int'>
   readonly title: Prisma.FieldRef<"Banner", 'String'>
   readonly location: Prisma.FieldRef<"Banner", 'String'>
   readonly status: Prisma.FieldRef<"Banner", 'String'>

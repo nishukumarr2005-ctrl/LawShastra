@@ -6,12 +6,14 @@ import courseRoutes from './course.routes.js'
 import userRoutes from './user.routes.js'
 import adminCategoryRoutes from './admin/categories.routes.js'
 import adminCmsRoutes from './admin/cms.routes.js'
+import adminTenantRoutes from './admin/tenant.routes.js'
 import publicCategoryRoutes from './public/categories.routes.js'
 import publicCatalogRoutes from './public/catalog.routes.js'
 import { adminPdfRoutes, publicPageRoutes } from './pdfStorage.routes.js'
 import { adminAssetRoutes, publicAssetRoutes } from './assetStorage.routes.js'
 import pdfRoutes from './pdf.routes.js'
 import { getDashboardController } from '../controllers/dashboard.controller.js'
+import { currentTenantController } from '../controllers/tenant.controller.js'
 import { authenticate } from '../middlewares/auth.js'
 
 const router = Router()
@@ -23,6 +25,7 @@ router.use('/auth', authRoutes)
 router.get('/admin/dashboard', authenticate, getDashboardController)
 router.use('/admin/users', userRoutes)
 router.use('/admin/categories', adminCategoryRoutes)
+router.use('/admin/tenants', adminTenantRoutes)
 // Mount PDF storage before the generic /admin CMS router so uploads keep
 // their own binary body parser and permission checks.
 router.use('/admin/pdfs', adminPdfRoutes)
@@ -31,6 +34,7 @@ router.use('/pdf', pdfRoutes)
 router.use('/admin', adminCmsRoutes)
 
 // Public API
+router.get('/public/tenant', currentTenantController)
 router.use('/public/categories', publicCategoryRoutes)
 // Rendered PDF page images only; no route exposes the original PDF file.
 router.use('/public/act-pages', publicPageRoutes)

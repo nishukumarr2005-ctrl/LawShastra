@@ -28,14 +28,17 @@ export type AggregateSiteSetting = {
 
 export type SiteSettingAvgAggregateOutputType = {
   id: number | null
+  tenantId: number | null
 }
 
 export type SiteSettingSumAggregateOutputType = {
   id: number | null
+  tenantId: number | null
 }
 
 export type SiteSettingMinAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   siteName: string | null
   tagline: string | null
   supportEmail: string | null
@@ -55,6 +58,7 @@ export type SiteSettingMinAggregateOutputType = {
 
 export type SiteSettingMaxAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   siteName: string | null
   tagline: string | null
   supportEmail: string | null
@@ -74,6 +78,7 @@ export type SiteSettingMaxAggregateOutputType = {
 
 export type SiteSettingCountAggregateOutputType = {
   id: number
+  tenantId: number
   siteName: number
   tagline: number
   supportEmail: number
@@ -95,14 +100,17 @@ export type SiteSettingCountAggregateOutputType = {
 
 export type SiteSettingAvgAggregateInputType = {
   id?: true
+  tenantId?: true
 }
 
 export type SiteSettingSumAggregateInputType = {
   id?: true
+  tenantId?: true
 }
 
 export type SiteSettingMinAggregateInputType = {
   id?: true
+  tenantId?: true
   siteName?: true
   tagline?: true
   supportEmail?: true
@@ -122,6 +130,7 @@ export type SiteSettingMinAggregateInputType = {
 
 export type SiteSettingMaxAggregateInputType = {
   id?: true
+  tenantId?: true
   siteName?: true
   tagline?: true
   supportEmail?: true
@@ -141,6 +150,7 @@ export type SiteSettingMaxAggregateInputType = {
 
 export type SiteSettingCountAggregateInputType = {
   id?: true
+  tenantId?: true
   siteName?: true
   tagline?: true
   supportEmail?: true
@@ -247,6 +257,7 @@ export type SiteSettingGroupByArgs<ExtArgs extends runtime.Types.Extensions.Inte
 
 export type SiteSettingGroupByOutputType = {
   id: number
+  tenantId: number
   siteName: string
   tagline: string | null
   supportEmail: string | null
@@ -289,6 +300,7 @@ export type SiteSettingWhereInput = {
   OR?: Prisma.SiteSettingWhereInput[]
   NOT?: Prisma.SiteSettingWhereInput | Prisma.SiteSettingWhereInput[]
   id?: Prisma.IntFilter<"SiteSetting"> | number
+  tenantId?: Prisma.IntFilter<"SiteSetting"> | number
   siteName?: Prisma.StringFilter<"SiteSetting"> | string
   tagline?: Prisma.StringNullableFilter<"SiteSetting"> | string | null
   supportEmail?: Prisma.StringNullableFilter<"SiteSetting"> | string | null
@@ -308,6 +320,7 @@ export type SiteSettingWhereInput = {
 
 export type SiteSettingOrderByWithRelationInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   siteName?: Prisma.SortOrder
   tagline?: Prisma.SortOrderInput | Prisma.SortOrder
   supportEmail?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -327,6 +340,7 @@ export type SiteSettingOrderByWithRelationInput = {
 
 export type SiteSettingWhereUniqueInput = Prisma.AtLeast<{
   id?: number
+  tenantId?: number
   AND?: Prisma.SiteSettingWhereInput | Prisma.SiteSettingWhereInput[]
   OR?: Prisma.SiteSettingWhereInput[]
   NOT?: Prisma.SiteSettingWhereInput | Prisma.SiteSettingWhereInput[]
@@ -345,10 +359,11 @@ export type SiteSettingWhereUniqueInput = Prisma.AtLeast<{
   defaultCtaLabel?: Prisma.StringNullableFilter<"SiteSetting"> | string | null
   defaultCtaPath?: Prisma.StringNullableFilter<"SiteSetting"> | string | null
   updatedAt?: Prisma.DateTimeFilter<"SiteSetting"> | Date | string
-}, "id">
+}, "id" | "tenantId">
 
 export type SiteSettingOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   siteName?: Prisma.SortOrder
   tagline?: Prisma.SortOrderInput | Prisma.SortOrder
   supportEmail?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -376,6 +391,7 @@ export type SiteSettingScalarWhereWithAggregatesInput = {
   OR?: Prisma.SiteSettingScalarWhereWithAggregatesInput[]
   NOT?: Prisma.SiteSettingScalarWhereWithAggregatesInput | Prisma.SiteSettingScalarWhereWithAggregatesInput[]
   id?: Prisma.IntWithAggregatesFilter<"SiteSetting"> | number
+  tenantId?: Prisma.IntWithAggregatesFilter<"SiteSetting"> | number
   siteName?: Prisma.StringWithAggregatesFilter<"SiteSetting"> | string
   tagline?: Prisma.StringNullableWithAggregatesFilter<"SiteSetting"> | string | null
   supportEmail?: Prisma.StringNullableWithAggregatesFilter<"SiteSetting"> | string | null
@@ -394,7 +410,7 @@ export type SiteSettingScalarWhereWithAggregatesInput = {
 }
 
 export type SiteSettingCreateInput = {
-  id?: number
+  tenantId?: number
   siteName?: string
   tagline?: string | null
   supportEmail?: string | null
@@ -414,6 +430,7 @@ export type SiteSettingCreateInput = {
 
 export type SiteSettingUncheckedCreateInput = {
   id?: number
+  tenantId?: number
   siteName?: string
   tagline?: string | null
   supportEmail?: string | null
@@ -432,7 +449,7 @@ export type SiteSettingUncheckedCreateInput = {
 }
 
 export type SiteSettingUpdateInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   siteName?: Prisma.StringFieldUpdateOperationsInput | string
   tagline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   supportEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -452,6 +469,7 @@ export type SiteSettingUpdateInput = {
 
 export type SiteSettingUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   siteName?: Prisma.StringFieldUpdateOperationsInput | string
   tagline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   supportEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -471,6 +489,7 @@ export type SiteSettingUncheckedUpdateInput = {
 
 export type SiteSettingCreateManyInput = {
   id?: number
+  tenantId?: number
   siteName?: string
   tagline?: string | null
   supportEmail?: string | null
@@ -489,7 +508,7 @@ export type SiteSettingCreateManyInput = {
 }
 
 export type SiteSettingUpdateManyMutationInput = {
-  id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   siteName?: Prisma.StringFieldUpdateOperationsInput | string
   tagline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   supportEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -509,6 +528,7 @@ export type SiteSettingUpdateManyMutationInput = {
 
 export type SiteSettingUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   siteName?: Prisma.StringFieldUpdateOperationsInput | string
   tagline?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   supportEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -528,6 +548,7 @@ export type SiteSettingUncheckedUpdateManyInput = {
 
 export type SiteSettingCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   siteName?: Prisma.SortOrder
   tagline?: Prisma.SortOrder
   supportEmail?: Prisma.SortOrder
@@ -547,10 +568,12 @@ export type SiteSettingCountOrderByAggregateInput = {
 
 export type SiteSettingAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
 }
 
 export type SiteSettingMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   siteName?: Prisma.SortOrder
   tagline?: Prisma.SortOrder
   supportEmail?: Prisma.SortOrder
@@ -570,6 +593,7 @@ export type SiteSettingMaxOrderByAggregateInput = {
 
 export type SiteSettingMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   siteName?: Prisma.SortOrder
   tagline?: Prisma.SortOrder
   supportEmail?: Prisma.SortOrder
@@ -589,12 +613,14 @@ export type SiteSettingMinOrderByAggregateInput = {
 
 export type SiteSettingSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
 }
 
 
 
 export type SiteSettingSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   siteName?: boolean
   tagline?: boolean
   supportEmail?: boolean
@@ -614,6 +640,7 @@ export type SiteSettingSelect<ExtArgs extends runtime.Types.Extensions.InternalA
 
 export type SiteSettingSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   siteName?: boolean
   tagline?: boolean
   supportEmail?: boolean
@@ -633,6 +660,7 @@ export type SiteSettingSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
 
 export type SiteSettingSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   siteName?: boolean
   tagline?: boolean
   supportEmail?: boolean
@@ -652,6 +680,7 @@ export type SiteSettingSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
 
 export type SiteSettingSelectScalar = {
   id?: boolean
+  tenantId?: boolean
   siteName?: boolean
   tagline?: boolean
   supportEmail?: boolean
@@ -669,13 +698,14 @@ export type SiteSettingSelectScalar = {
   updatedAt?: boolean
 }
 
-export type SiteSettingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "siteName" | "tagline" | "supportEmail" | "contactPhone" | "maintenanceMode" | "defaultTheme" | "footerConfig" | "logoUrl" | "faviconUrl" | "address" | "analyticsId" | "maintenanceMessage" | "defaultCtaLabel" | "defaultCtaPath" | "updatedAt", ExtArgs["result"]["siteSetting"]>
+export type SiteSettingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "siteName" | "tagline" | "supportEmail" | "contactPhone" | "maintenanceMode" | "defaultTheme" | "footerConfig" | "logoUrl" | "faviconUrl" | "address" | "analyticsId" | "maintenanceMessage" | "defaultCtaLabel" | "defaultCtaPath" | "updatedAt", ExtArgs["result"]["siteSetting"]>
 
 export type $SiteSettingPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "SiteSetting"
   objects: {}
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
+    tenantId: number
     siteName: string
     tagline: string | null
     supportEmail: string | null
@@ -1115,6 +1145,7 @@ export interface Prisma__SiteSettingClient<T, Null = never, ExtArgs extends runt
  */
 export interface SiteSettingFieldRefs {
   readonly id: Prisma.FieldRef<"SiteSetting", 'Int'>
+  readonly tenantId: Prisma.FieldRef<"SiteSetting", 'Int'>
   readonly siteName: Prisma.FieldRef<"SiteSetting", 'String'>
   readonly tagline: Prisma.FieldRef<"SiteSetting", 'String'>
   readonly supportEmail: Prisma.FieldRef<"SiteSetting", 'String'>

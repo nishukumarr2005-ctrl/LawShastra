@@ -28,14 +28,17 @@ export type AggregateMaintenanceTask = {
 
 export type MaintenanceTaskAvgAggregateOutputType = {
   id: number | null
+  tenantId: number | null
 }
 
 export type MaintenanceTaskSumAggregateOutputType = {
   id: number | null
+  tenantId: number | null
 }
 
 export type MaintenanceTaskMinAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   name: string | null
   schedule: string | null
   lastRun: Date | null
@@ -46,6 +49,7 @@ export type MaintenanceTaskMinAggregateOutputType = {
 
 export type MaintenanceTaskMaxAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   name: string | null
   schedule: string | null
   lastRun: Date | null
@@ -56,6 +60,7 @@ export type MaintenanceTaskMaxAggregateOutputType = {
 
 export type MaintenanceTaskCountAggregateOutputType = {
   id: number
+  tenantId: number
   name: number
   schedule: number
   lastRun: number
@@ -68,14 +73,17 @@ export type MaintenanceTaskCountAggregateOutputType = {
 
 export type MaintenanceTaskAvgAggregateInputType = {
   id?: true
+  tenantId?: true
 }
 
 export type MaintenanceTaskSumAggregateInputType = {
   id?: true
+  tenantId?: true
 }
 
 export type MaintenanceTaskMinAggregateInputType = {
   id?: true
+  tenantId?: true
   name?: true
   schedule?: true
   lastRun?: true
@@ -86,6 +94,7 @@ export type MaintenanceTaskMinAggregateInputType = {
 
 export type MaintenanceTaskMaxAggregateInputType = {
   id?: true
+  tenantId?: true
   name?: true
   schedule?: true
   lastRun?: true
@@ -96,6 +105,7 @@ export type MaintenanceTaskMaxAggregateInputType = {
 
 export type MaintenanceTaskCountAggregateInputType = {
   id?: true
+  tenantId?: true
   name?: true
   schedule?: true
   lastRun?: true
@@ -193,6 +203,7 @@ export type MaintenanceTaskGroupByArgs<ExtArgs extends runtime.Types.Extensions.
 
 export type MaintenanceTaskGroupByOutputType = {
   id: number
+  tenantId: number
   name: string
   schedule: string | null
   lastRun: Date | null
@@ -226,6 +237,7 @@ export type MaintenanceTaskWhereInput = {
   OR?: Prisma.MaintenanceTaskWhereInput[]
   NOT?: Prisma.MaintenanceTaskWhereInput | Prisma.MaintenanceTaskWhereInput[]
   id?: Prisma.IntFilter<"MaintenanceTask"> | number
+  tenantId?: Prisma.IntFilter<"MaintenanceTask"> | number
   name?: Prisma.StringFilter<"MaintenanceTask"> | string
   schedule?: Prisma.StringNullableFilter<"MaintenanceTask"> | string | null
   lastRun?: Prisma.DateTimeNullableFilter<"MaintenanceTask"> | Date | string | null
@@ -236,6 +248,7 @@ export type MaintenanceTaskWhereInput = {
 
 export type MaintenanceTaskOrderByWithRelationInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   schedule?: Prisma.SortOrderInput | Prisma.SortOrder
   lastRun?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -249,6 +262,7 @@ export type MaintenanceTaskWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.MaintenanceTaskWhereInput | Prisma.MaintenanceTaskWhereInput[]
   OR?: Prisma.MaintenanceTaskWhereInput[]
   NOT?: Prisma.MaintenanceTaskWhereInput | Prisma.MaintenanceTaskWhereInput[]
+  tenantId?: Prisma.IntFilter<"MaintenanceTask"> | number
   name?: Prisma.StringFilter<"MaintenanceTask"> | string
   schedule?: Prisma.StringNullableFilter<"MaintenanceTask"> | string | null
   lastRun?: Prisma.DateTimeNullableFilter<"MaintenanceTask"> | Date | string | null
@@ -259,6 +273,7 @@ export type MaintenanceTaskWhereUniqueInput = Prisma.AtLeast<{
 
 export type MaintenanceTaskOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   schedule?: Prisma.SortOrderInput | Prisma.SortOrder
   lastRun?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -277,6 +292,7 @@ export type MaintenanceTaskScalarWhereWithAggregatesInput = {
   OR?: Prisma.MaintenanceTaskScalarWhereWithAggregatesInput[]
   NOT?: Prisma.MaintenanceTaskScalarWhereWithAggregatesInput | Prisma.MaintenanceTaskScalarWhereWithAggregatesInput[]
   id?: Prisma.IntWithAggregatesFilter<"MaintenanceTask"> | number
+  tenantId?: Prisma.IntWithAggregatesFilter<"MaintenanceTask"> | number
   name?: Prisma.StringWithAggregatesFilter<"MaintenanceTask"> | string
   schedule?: Prisma.StringNullableWithAggregatesFilter<"MaintenanceTask"> | string | null
   lastRun?: Prisma.DateTimeNullableWithAggregatesFilter<"MaintenanceTask"> | Date | string | null
@@ -286,6 +302,7 @@ export type MaintenanceTaskScalarWhereWithAggregatesInput = {
 }
 
 export type MaintenanceTaskCreateInput = {
+  tenantId?: number
   name: string
   schedule?: string | null
   lastRun?: Date | string | null
@@ -296,6 +313,7 @@ export type MaintenanceTaskCreateInput = {
 
 export type MaintenanceTaskUncheckedCreateInput = {
   id?: number
+  tenantId?: number
   name: string
   schedule?: string | null
   lastRun?: Date | string | null
@@ -305,6 +323,7 @@ export type MaintenanceTaskUncheckedCreateInput = {
 }
 
 export type MaintenanceTaskUpdateInput = {
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   schedule?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastRun?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -315,6 +334,7 @@ export type MaintenanceTaskUpdateInput = {
 
 export type MaintenanceTaskUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   schedule?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastRun?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -325,6 +345,7 @@ export type MaintenanceTaskUncheckedUpdateInput = {
 
 export type MaintenanceTaskCreateManyInput = {
   id?: number
+  tenantId?: number
   name: string
   schedule?: string | null
   lastRun?: Date | string | null
@@ -334,6 +355,7 @@ export type MaintenanceTaskCreateManyInput = {
 }
 
 export type MaintenanceTaskUpdateManyMutationInput = {
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   schedule?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastRun?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -344,6 +366,7 @@ export type MaintenanceTaskUpdateManyMutationInput = {
 
 export type MaintenanceTaskUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   schedule?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   lastRun?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -354,6 +377,7 @@ export type MaintenanceTaskUncheckedUpdateManyInput = {
 
 export type MaintenanceTaskCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   schedule?: Prisma.SortOrder
   lastRun?: Prisma.SortOrder
@@ -364,10 +388,12 @@ export type MaintenanceTaskCountOrderByAggregateInput = {
 
 export type MaintenanceTaskAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
 }
 
 export type MaintenanceTaskMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   schedule?: Prisma.SortOrder
   lastRun?: Prisma.SortOrder
@@ -378,6 +404,7 @@ export type MaintenanceTaskMaxOrderByAggregateInput = {
 
 export type MaintenanceTaskMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   schedule?: Prisma.SortOrder
   lastRun?: Prisma.SortOrder
@@ -388,12 +415,14 @@ export type MaintenanceTaskMinOrderByAggregateInput = {
 
 export type MaintenanceTaskSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
 }
 
 
 
 export type MaintenanceTaskSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   name?: boolean
   schedule?: boolean
   lastRun?: boolean
@@ -404,6 +433,7 @@ export type MaintenanceTaskSelect<ExtArgs extends runtime.Types.Extensions.Inter
 
 export type MaintenanceTaskSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   name?: boolean
   schedule?: boolean
   lastRun?: boolean
@@ -414,6 +444,7 @@ export type MaintenanceTaskSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
 
 export type MaintenanceTaskSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   name?: boolean
   schedule?: boolean
   lastRun?: boolean
@@ -424,6 +455,7 @@ export type MaintenanceTaskSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
 
 export type MaintenanceTaskSelectScalar = {
   id?: boolean
+  tenantId?: boolean
   name?: boolean
   schedule?: boolean
   lastRun?: boolean
@@ -432,13 +464,14 @@ export type MaintenanceTaskSelectScalar = {
   updatedAt?: boolean
 }
 
-export type MaintenanceTaskOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "schedule" | "lastRun" | "enabled" | "createdAt" | "updatedAt", ExtArgs["result"]["maintenanceTask"]>
+export type MaintenanceTaskOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "name" | "schedule" | "lastRun" | "enabled" | "createdAt" | "updatedAt", ExtArgs["result"]["maintenanceTask"]>
 
 export type $MaintenanceTaskPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "MaintenanceTask"
   objects: {}
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
+    tenantId: number
     name: string
     schedule: string | null
     lastRun: Date | null
@@ -869,6 +902,7 @@ export interface Prisma__MaintenanceTaskClient<T, Null = never, ExtArgs extends 
  */
 export interface MaintenanceTaskFieldRefs {
   readonly id: Prisma.FieldRef<"MaintenanceTask", 'Int'>
+  readonly tenantId: Prisma.FieldRef<"MaintenanceTask", 'Int'>
   readonly name: Prisma.FieldRef<"MaintenanceTask", 'String'>
   readonly schedule: Prisma.FieldRef<"MaintenanceTask", 'String'>
   readonly lastRun: Prisma.FieldRef<"MaintenanceTask", 'DateTime'>

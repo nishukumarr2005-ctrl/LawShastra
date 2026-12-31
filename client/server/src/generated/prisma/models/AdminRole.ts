@@ -28,14 +28,17 @@ export type AggregateAdminRole = {
 
 export type AdminRoleAvgAggregateOutputType = {
   id: number | null
+  tenantId: number | null
 }
 
 export type AdminRoleSumAggregateOutputType = {
   id: number | null
+  tenantId: number | null
 }
 
 export type AdminRoleMinAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   name: string | null
   description: string | null
   permissions: string | null
@@ -45,6 +48,7 @@ export type AdminRoleMinAggregateOutputType = {
 
 export type AdminRoleMaxAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   name: string | null
   description: string | null
   permissions: string | null
@@ -54,6 +58,7 @@ export type AdminRoleMaxAggregateOutputType = {
 
 export type AdminRoleCountAggregateOutputType = {
   id: number
+  tenantId: number
   name: number
   description: number
   permissions: number
@@ -65,14 +70,17 @@ export type AdminRoleCountAggregateOutputType = {
 
 export type AdminRoleAvgAggregateInputType = {
   id?: true
+  tenantId?: true
 }
 
 export type AdminRoleSumAggregateInputType = {
   id?: true
+  tenantId?: true
 }
 
 export type AdminRoleMinAggregateInputType = {
   id?: true
+  tenantId?: true
   name?: true
   description?: true
   permissions?: true
@@ -82,6 +90,7 @@ export type AdminRoleMinAggregateInputType = {
 
 export type AdminRoleMaxAggregateInputType = {
   id?: true
+  tenantId?: true
   name?: true
   description?: true
   permissions?: true
@@ -91,6 +100,7 @@ export type AdminRoleMaxAggregateInputType = {
 
 export type AdminRoleCountAggregateInputType = {
   id?: true
+  tenantId?: true
   name?: true
   description?: true
   permissions?: true
@@ -187,6 +197,7 @@ export type AdminRoleGroupByArgs<ExtArgs extends runtime.Types.Extensions.Intern
 
 export type AdminRoleGroupByOutputType = {
   id: number
+  tenantId: number
   name: string
   description: string | null
   permissions: string
@@ -219,6 +230,7 @@ export type AdminRoleWhereInput = {
   OR?: Prisma.AdminRoleWhereInput[]
   NOT?: Prisma.AdminRoleWhereInput | Prisma.AdminRoleWhereInput[]
   id?: Prisma.IntFilter<"AdminRole"> | number
+  tenantId?: Prisma.IntFilter<"AdminRole"> | number
   name?: Prisma.StringFilter<"AdminRole"> | string
   description?: Prisma.StringNullableFilter<"AdminRole"> | string | null
   permissions?: Prisma.StringFilter<"AdminRole"> | string
@@ -228,6 +240,7 @@ export type AdminRoleWhereInput = {
 
 export type AdminRoleOrderByWithRelationInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   permissions?: Prisma.SortOrder
@@ -237,18 +250,21 @@ export type AdminRoleOrderByWithRelationInput = {
 
 export type AdminRoleWhereUniqueInput = Prisma.AtLeast<{
   id?: number
-  name?: string
+  tenantId_name?: Prisma.AdminRoleTenantIdNameCompoundUniqueInput
   AND?: Prisma.AdminRoleWhereInput | Prisma.AdminRoleWhereInput[]
   OR?: Prisma.AdminRoleWhereInput[]
   NOT?: Prisma.AdminRoleWhereInput | Prisma.AdminRoleWhereInput[]
+  tenantId?: Prisma.IntFilter<"AdminRole"> | number
+  name?: Prisma.StringFilter<"AdminRole"> | string
   description?: Prisma.StringNullableFilter<"AdminRole"> | string | null
   permissions?: Prisma.StringFilter<"AdminRole"> | string
   createdAt?: Prisma.DateTimeFilter<"AdminRole"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"AdminRole"> | Date | string
-}, "id" | "name">
+}, "id" | "tenantId_name">
 
 export type AdminRoleOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   permissions?: Prisma.SortOrder
@@ -266,6 +282,7 @@ export type AdminRoleScalarWhereWithAggregatesInput = {
   OR?: Prisma.AdminRoleScalarWhereWithAggregatesInput[]
   NOT?: Prisma.AdminRoleScalarWhereWithAggregatesInput | Prisma.AdminRoleScalarWhereWithAggregatesInput[]
   id?: Prisma.IntWithAggregatesFilter<"AdminRole"> | number
+  tenantId?: Prisma.IntWithAggregatesFilter<"AdminRole"> | number
   name?: Prisma.StringWithAggregatesFilter<"AdminRole"> | string
   description?: Prisma.StringNullableWithAggregatesFilter<"AdminRole"> | string | null
   permissions?: Prisma.StringWithAggregatesFilter<"AdminRole"> | string
@@ -274,6 +291,7 @@ export type AdminRoleScalarWhereWithAggregatesInput = {
 }
 
 export type AdminRoleCreateInput = {
+  tenantId?: number
   name: string
   description?: string | null
   permissions?: string
@@ -283,6 +301,7 @@ export type AdminRoleCreateInput = {
 
 export type AdminRoleUncheckedCreateInput = {
   id?: number
+  tenantId?: number
   name: string
   description?: string | null
   permissions?: string
@@ -291,6 +310,7 @@ export type AdminRoleUncheckedCreateInput = {
 }
 
 export type AdminRoleUpdateInput = {
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   permissions?: Prisma.StringFieldUpdateOperationsInput | string
@@ -300,6 +320,7 @@ export type AdminRoleUpdateInput = {
 
 export type AdminRoleUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   permissions?: Prisma.StringFieldUpdateOperationsInput | string
@@ -309,6 +330,7 @@ export type AdminRoleUncheckedUpdateInput = {
 
 export type AdminRoleCreateManyInput = {
   id?: number
+  tenantId?: number
   name: string
   description?: string | null
   permissions?: string
@@ -317,6 +339,7 @@ export type AdminRoleCreateManyInput = {
 }
 
 export type AdminRoleUpdateManyMutationInput = {
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   permissions?: Prisma.StringFieldUpdateOperationsInput | string
@@ -326,6 +349,7 @@ export type AdminRoleUpdateManyMutationInput = {
 
 export type AdminRoleUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   permissions?: Prisma.StringFieldUpdateOperationsInput | string
@@ -333,8 +357,14 @@ export type AdminRoleUncheckedUpdateManyInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+export type AdminRoleTenantIdNameCompoundUniqueInput = {
+  tenantId: number
+  name: string
+}
+
 export type AdminRoleCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
   permissions?: Prisma.SortOrder
@@ -344,10 +374,12 @@ export type AdminRoleCountOrderByAggregateInput = {
 
 export type AdminRoleAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
 }
 
 export type AdminRoleMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
   permissions?: Prisma.SortOrder
@@ -357,6 +389,7 @@ export type AdminRoleMaxOrderByAggregateInput = {
 
 export type AdminRoleMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
   permissions?: Prisma.SortOrder
@@ -366,12 +399,14 @@ export type AdminRoleMinOrderByAggregateInput = {
 
 export type AdminRoleSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
 }
 
 
 
 export type AdminRoleSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   name?: boolean
   description?: boolean
   permissions?: boolean
@@ -381,6 +416,7 @@ export type AdminRoleSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
 
 export type AdminRoleSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   name?: boolean
   description?: boolean
   permissions?: boolean
@@ -390,6 +426,7 @@ export type AdminRoleSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
 
 export type AdminRoleSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   name?: boolean
   description?: boolean
   permissions?: boolean
@@ -399,6 +436,7 @@ export type AdminRoleSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
 
 export type AdminRoleSelectScalar = {
   id?: boolean
+  tenantId?: boolean
   name?: boolean
   description?: boolean
   permissions?: boolean
@@ -406,13 +444,14 @@ export type AdminRoleSelectScalar = {
   updatedAt?: boolean
 }
 
-export type AdminRoleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "description" | "permissions" | "createdAt" | "updatedAt", ExtArgs["result"]["adminRole"]>
+export type AdminRoleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "name" | "description" | "permissions" | "createdAt" | "updatedAt", ExtArgs["result"]["adminRole"]>
 
 export type $AdminRolePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "AdminRole"
   objects: {}
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
+    tenantId: number
     name: string
     description: string | null
     permissions: string
@@ -842,6 +881,7 @@ export interface Prisma__AdminRoleClient<T, Null = never, ExtArgs extends runtim
  */
 export interface AdminRoleFieldRefs {
   readonly id: Prisma.FieldRef<"AdminRole", 'Int'>
+  readonly tenantId: Prisma.FieldRef<"AdminRole", 'Int'>
   readonly name: Prisma.FieldRef<"AdminRole", 'String'>
   readonly description: Prisma.FieldRef<"AdminRole", 'String'>
   readonly permissions: Prisma.FieldRef<"AdminRole", 'String'>

@@ -28,18 +28,21 @@ export type AggregateArticle = {
 
 export type ArticleAvgAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   categoryId: number | null
   views: number | null
 }
 
 export type ArticleSumAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   categoryId: number | null
   views: number | null
 }
 
 export type ArticleMinAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   title: string | null
   slug: string | null
   categoryId: number | null
@@ -55,6 +58,7 @@ export type ArticleMinAggregateOutputType = {
 
 export type ArticleMaxAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   title: string | null
   slug: string | null
   categoryId: number | null
@@ -70,6 +74,7 @@ export type ArticleMaxAggregateOutputType = {
 
 export type ArticleCountAggregateOutputType = {
   id: number
+  tenantId: number
   title: number
   slug: number
   categoryId: number
@@ -87,18 +92,21 @@ export type ArticleCountAggregateOutputType = {
 
 export type ArticleAvgAggregateInputType = {
   id?: true
+  tenantId?: true
   categoryId?: true
   views?: true
 }
 
 export type ArticleSumAggregateInputType = {
   id?: true
+  tenantId?: true
   categoryId?: true
   views?: true
 }
 
 export type ArticleMinAggregateInputType = {
   id?: true
+  tenantId?: true
   title?: true
   slug?: true
   categoryId?: true
@@ -114,6 +122,7 @@ export type ArticleMinAggregateInputType = {
 
 export type ArticleMaxAggregateInputType = {
   id?: true
+  tenantId?: true
   title?: true
   slug?: true
   categoryId?: true
@@ -129,6 +138,7 @@ export type ArticleMaxAggregateInputType = {
 
 export type ArticleCountAggregateInputType = {
   id?: true
+  tenantId?: true
   title?: true
   slug?: true
   categoryId?: true
@@ -231,6 +241,7 @@ export type ArticleGroupByArgs<ExtArgs extends runtime.Types.Extensions.Internal
 
 export type ArticleGroupByOutputType = {
   id: number
+  tenantId: number
   title: string
   slug: string
   categoryId: number | null
@@ -269,6 +280,7 @@ export type ArticleWhereInput = {
   OR?: Prisma.ArticleWhereInput[]
   NOT?: Prisma.ArticleWhereInput | Prisma.ArticleWhereInput[]
   id?: Prisma.IntFilter<"Article"> | number
+  tenantId?: Prisma.IntFilter<"Article"> | number
   title?: Prisma.StringFilter<"Article"> | string
   slug?: Prisma.StringFilter<"Article"> | string
   categoryId?: Prisma.IntNullableFilter<"Article"> | number | null
@@ -284,6 +296,7 @@ export type ArticleWhereInput = {
 
 export type ArticleOrderByWithRelationInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   categoryId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -299,11 +312,13 @@ export type ArticleOrderByWithRelationInput = {
 
 export type ArticleWhereUniqueInput = Prisma.AtLeast<{
   id?: number
-  slug?: string
+  tenantId_slug?: Prisma.ArticleTenantIdSlugCompoundUniqueInput
   AND?: Prisma.ArticleWhereInput | Prisma.ArticleWhereInput[]
   OR?: Prisma.ArticleWhereInput[]
   NOT?: Prisma.ArticleWhereInput | Prisma.ArticleWhereInput[]
+  tenantId?: Prisma.IntFilter<"Article"> | number
   title?: Prisma.StringFilter<"Article"> | string
+  slug?: Prisma.StringFilter<"Article"> | string
   categoryId?: Prisma.IntNullableFilter<"Article"> | number | null
   excerpt?: Prisma.StringNullableFilter<"Article"> | string | null
   content?: Prisma.StringNullableFilter<"Article"> | string | null
@@ -313,10 +328,11 @@ export type ArticleWhereUniqueInput = Prisma.AtLeast<{
   views?: Prisma.IntFilter<"Article"> | number
   createdAt?: Prisma.DateTimeFilter<"Article"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Article"> | Date | string
-}, "id" | "slug">
+}, "id" | "tenantId_slug">
 
 export type ArticleOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   categoryId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -340,6 +356,7 @@ export type ArticleScalarWhereWithAggregatesInput = {
   OR?: Prisma.ArticleScalarWhereWithAggregatesInput[]
   NOT?: Prisma.ArticleScalarWhereWithAggregatesInput | Prisma.ArticleScalarWhereWithAggregatesInput[]
   id?: Prisma.IntWithAggregatesFilter<"Article"> | number
+  tenantId?: Prisma.IntWithAggregatesFilter<"Article"> | number
   title?: Prisma.StringWithAggregatesFilter<"Article"> | string
   slug?: Prisma.StringWithAggregatesFilter<"Article"> | string
   categoryId?: Prisma.IntNullableWithAggregatesFilter<"Article"> | number | null
@@ -354,6 +371,7 @@ export type ArticleScalarWhereWithAggregatesInput = {
 }
 
 export type ArticleCreateInput = {
+  tenantId?: number
   title: string
   slug: string
   categoryId?: number | null
@@ -369,6 +387,7 @@ export type ArticleCreateInput = {
 
 export type ArticleUncheckedCreateInput = {
   id?: number
+  tenantId?: number
   title: string
   slug: string
   categoryId?: number | null
@@ -383,6 +402,7 @@ export type ArticleUncheckedCreateInput = {
 }
 
 export type ArticleUpdateInput = {
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -398,6 +418,7 @@ export type ArticleUpdateInput = {
 
 export type ArticleUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -413,6 +434,7 @@ export type ArticleUncheckedUpdateInput = {
 
 export type ArticleCreateManyInput = {
   id?: number
+  tenantId?: number
   title: string
   slug: string
   categoryId?: number | null
@@ -427,6 +449,7 @@ export type ArticleCreateManyInput = {
 }
 
 export type ArticleUpdateManyMutationInput = {
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -442,6 +465,7 @@ export type ArticleUpdateManyMutationInput = {
 
 export type ArticleUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   categoryId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -455,8 +479,14 @@ export type ArticleUncheckedUpdateManyInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+export type ArticleTenantIdSlugCompoundUniqueInput = {
+  tenantId: number
+  slug: string
+}
+
 export type ArticleCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
@@ -472,12 +502,14 @@ export type ArticleCountOrderByAggregateInput = {
 
 export type ArticleAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
   views?: Prisma.SortOrder
 }
 
 export type ArticleMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
@@ -493,6 +525,7 @@ export type ArticleMaxOrderByAggregateInput = {
 
 export type ArticleMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
@@ -508,6 +541,7 @@ export type ArticleMinOrderByAggregateInput = {
 
 export type ArticleSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
   views?: Prisma.SortOrder
 }
@@ -516,6 +550,7 @@ export type ArticleSumOrderByAggregateInput = {
 
 export type ArticleSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   title?: boolean
   slug?: boolean
   categoryId?: boolean
@@ -531,6 +566,7 @@ export type ArticleSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
 
 export type ArticleSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   title?: boolean
   slug?: boolean
   categoryId?: boolean
@@ -546,6 +582,7 @@ export type ArticleSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
 
 export type ArticleSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   title?: boolean
   slug?: boolean
   categoryId?: boolean
@@ -561,6 +598,7 @@ export type ArticleSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
 
 export type ArticleSelectScalar = {
   id?: boolean
+  tenantId?: boolean
   title?: boolean
   slug?: boolean
   categoryId?: boolean
@@ -574,13 +612,14 @@ export type ArticleSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ArticleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "slug" | "categoryId" | "excerpt" | "content" | "status" | "author" | "tags" | "views" | "createdAt" | "updatedAt", ExtArgs["result"]["article"]>
+export type ArticleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "title" | "slug" | "categoryId" | "excerpt" | "content" | "status" | "author" | "tags" | "views" | "createdAt" | "updatedAt", ExtArgs["result"]["article"]>
 
 export type $ArticlePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Article"
   objects: {}
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
+    tenantId: number
     title: string
     slug: string
     categoryId: number | null
@@ -1016,6 +1055,7 @@ export interface Prisma__ArticleClient<T, Null = never, ExtArgs extends runtime.
  */
 export interface ArticleFieldRefs {
   readonly id: Prisma.FieldRef<"Article", 'Int'>
+  readonly tenantId: Prisma.FieldRef<"Article", 'Int'>
   readonly title: Prisma.FieldRef<"Article", 'String'>
   readonly slug: Prisma.FieldRef<"Article", 'String'>
   readonly categoryId: Prisma.FieldRef<"Article", 'Int'>

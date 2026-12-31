@@ -28,14 +28,17 @@ export type AggregateBackup = {
 
 export type BackupAvgAggregateOutputType = {
   id: number | null
+  tenantId: number | null
 }
 
 export type BackupSumAggregateOutputType = {
   id: number | null
+  tenantId: number | null
 }
 
 export type BackupMinAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   label: string | null
   size: string | null
   status: string | null
@@ -44,6 +47,7 @@ export type BackupMinAggregateOutputType = {
 
 export type BackupMaxAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   label: string | null
   size: string | null
   status: string | null
@@ -52,6 +56,7 @@ export type BackupMaxAggregateOutputType = {
 
 export type BackupCountAggregateOutputType = {
   id: number
+  tenantId: number
   label: number
   size: number
   status: number
@@ -62,14 +67,17 @@ export type BackupCountAggregateOutputType = {
 
 export type BackupAvgAggregateInputType = {
   id?: true
+  tenantId?: true
 }
 
 export type BackupSumAggregateInputType = {
   id?: true
+  tenantId?: true
 }
 
 export type BackupMinAggregateInputType = {
   id?: true
+  tenantId?: true
   label?: true
   size?: true
   status?: true
@@ -78,6 +86,7 @@ export type BackupMinAggregateInputType = {
 
 export type BackupMaxAggregateInputType = {
   id?: true
+  tenantId?: true
   label?: true
   size?: true
   status?: true
@@ -86,6 +95,7 @@ export type BackupMaxAggregateInputType = {
 
 export type BackupCountAggregateInputType = {
   id?: true
+  tenantId?: true
   label?: true
   size?: true
   status?: true
@@ -181,6 +191,7 @@ export type BackupGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalA
 
 export type BackupGroupByOutputType = {
   id: number
+  tenantId: number
   label: string
   size: string | null
   status: string
@@ -212,6 +223,7 @@ export type BackupWhereInput = {
   OR?: Prisma.BackupWhereInput[]
   NOT?: Prisma.BackupWhereInput | Prisma.BackupWhereInput[]
   id?: Prisma.IntFilter<"Backup"> | number
+  tenantId?: Prisma.IntFilter<"Backup"> | number
   label?: Prisma.StringFilter<"Backup"> | string
   size?: Prisma.StringNullableFilter<"Backup"> | string | null
   status?: Prisma.StringFilter<"Backup"> | string
@@ -220,6 +232,7 @@ export type BackupWhereInput = {
 
 export type BackupOrderByWithRelationInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   label?: Prisma.SortOrder
   size?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -231,6 +244,7 @@ export type BackupWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.BackupWhereInput | Prisma.BackupWhereInput[]
   OR?: Prisma.BackupWhereInput[]
   NOT?: Prisma.BackupWhereInput | Prisma.BackupWhereInput[]
+  tenantId?: Prisma.IntFilter<"Backup"> | number
   label?: Prisma.StringFilter<"Backup"> | string
   size?: Prisma.StringNullableFilter<"Backup"> | string | null
   status?: Prisma.StringFilter<"Backup"> | string
@@ -239,6 +253,7 @@ export type BackupWhereUniqueInput = Prisma.AtLeast<{
 
 export type BackupOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   label?: Prisma.SortOrder
   size?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -255,6 +270,7 @@ export type BackupScalarWhereWithAggregatesInput = {
   OR?: Prisma.BackupScalarWhereWithAggregatesInput[]
   NOT?: Prisma.BackupScalarWhereWithAggregatesInput | Prisma.BackupScalarWhereWithAggregatesInput[]
   id?: Prisma.IntWithAggregatesFilter<"Backup"> | number
+  tenantId?: Prisma.IntWithAggregatesFilter<"Backup"> | number
   label?: Prisma.StringWithAggregatesFilter<"Backup"> | string
   size?: Prisma.StringNullableWithAggregatesFilter<"Backup"> | string | null
   status?: Prisma.StringWithAggregatesFilter<"Backup"> | string
@@ -262,6 +278,7 @@ export type BackupScalarWhereWithAggregatesInput = {
 }
 
 export type BackupCreateInput = {
+  tenantId?: number
   label: string
   size?: string | null
   status?: string
@@ -270,6 +287,7 @@ export type BackupCreateInput = {
 
 export type BackupUncheckedCreateInput = {
   id?: number
+  tenantId?: number
   label: string
   size?: string | null
   status?: string
@@ -277,6 +295,7 @@ export type BackupUncheckedCreateInput = {
 }
 
 export type BackupUpdateInput = {
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   label?: Prisma.StringFieldUpdateOperationsInput | string
   size?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -285,6 +304,7 @@ export type BackupUpdateInput = {
 
 export type BackupUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   label?: Prisma.StringFieldUpdateOperationsInput | string
   size?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -293,6 +313,7 @@ export type BackupUncheckedUpdateInput = {
 
 export type BackupCreateManyInput = {
   id?: number
+  tenantId?: number
   label: string
   size?: string | null
   status?: string
@@ -300,6 +321,7 @@ export type BackupCreateManyInput = {
 }
 
 export type BackupUpdateManyMutationInput = {
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   label?: Prisma.StringFieldUpdateOperationsInput | string
   size?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -308,6 +330,7 @@ export type BackupUpdateManyMutationInput = {
 
 export type BackupUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   label?: Prisma.StringFieldUpdateOperationsInput | string
   size?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -316,6 +339,7 @@ export type BackupUncheckedUpdateManyInput = {
 
 export type BackupCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   label?: Prisma.SortOrder
   size?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -324,10 +348,12 @@ export type BackupCountOrderByAggregateInput = {
 
 export type BackupAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
 }
 
 export type BackupMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   label?: Prisma.SortOrder
   size?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -336,6 +362,7 @@ export type BackupMaxOrderByAggregateInput = {
 
 export type BackupMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   label?: Prisma.SortOrder
   size?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -344,12 +371,14 @@ export type BackupMinOrderByAggregateInput = {
 
 export type BackupSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
 }
 
 
 
 export type BackupSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   label?: boolean
   size?: boolean
   status?: boolean
@@ -358,6 +387,7 @@ export type BackupSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
 
 export type BackupSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   label?: boolean
   size?: boolean
   status?: boolean
@@ -366,6 +396,7 @@ export type BackupSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
 
 export type BackupSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   label?: boolean
   size?: boolean
   status?: boolean
@@ -374,19 +405,21 @@ export type BackupSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
 
 export type BackupSelectScalar = {
   id?: boolean
+  tenantId?: boolean
   label?: boolean
   size?: boolean
   status?: boolean
   createdAt?: boolean
 }
 
-export type BackupOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "label" | "size" | "status" | "createdAt", ExtArgs["result"]["backup"]>
+export type BackupOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "label" | "size" | "status" | "createdAt", ExtArgs["result"]["backup"]>
 
 export type $BackupPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Backup"
   objects: {}
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
+    tenantId: number
     label: string
     size: string | null
     status: string
@@ -815,6 +848,7 @@ export interface Prisma__BackupClient<T, Null = never, ExtArgs extends runtime.T
  */
 export interface BackupFieldRefs {
   readonly id: Prisma.FieldRef<"Backup", 'Int'>
+  readonly tenantId: Prisma.FieldRef<"Backup", 'Int'>
   readonly label: Prisma.FieldRef<"Backup", 'String'>
   readonly size: Prisma.FieldRef<"Backup", 'String'>
   readonly status: Prisma.FieldRef<"Backup", 'String'>

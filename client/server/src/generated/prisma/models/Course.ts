@@ -28,14 +28,17 @@ export type AggregateCourse = {
 
 export type CourseAvgAggregateOutputType = {
   id: number | null
+  tenantId: number | null
 }
 
 export type CourseSumAggregateOutputType = {
   id: number | null
+  tenantId: number | null
 }
 
 export type CourseMinAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   title: string | null
   category: string | null
   level: string | null
@@ -48,6 +51,7 @@ export type CourseMinAggregateOutputType = {
 
 export type CourseMaxAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   title: string | null
   category: string | null
   level: string | null
@@ -60,6 +64,7 @@ export type CourseMaxAggregateOutputType = {
 
 export type CourseCountAggregateOutputType = {
   id: number
+  tenantId: number
   title: number
   category: number
   level: number
@@ -74,14 +79,17 @@ export type CourseCountAggregateOutputType = {
 
 export type CourseAvgAggregateInputType = {
   id?: true
+  tenantId?: true
 }
 
 export type CourseSumAggregateInputType = {
   id?: true
+  tenantId?: true
 }
 
 export type CourseMinAggregateInputType = {
   id?: true
+  tenantId?: true
   title?: true
   category?: true
   level?: true
@@ -94,6 +102,7 @@ export type CourseMinAggregateInputType = {
 
 export type CourseMaxAggregateInputType = {
   id?: true
+  tenantId?: true
   title?: true
   category?: true
   level?: true
@@ -106,6 +115,7 @@ export type CourseMaxAggregateInputType = {
 
 export type CourseCountAggregateInputType = {
   id?: true
+  tenantId?: true
   title?: true
   category?: true
   level?: true
@@ -205,6 +215,7 @@ export type CourseGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalA
 
 export type CourseGroupByOutputType = {
   id: number
+  tenantId: number
   title: string
   category: string
   level: string
@@ -240,6 +251,7 @@ export type CourseWhereInput = {
   OR?: Prisma.CourseWhereInput[]
   NOT?: Prisma.CourseWhereInput | Prisma.CourseWhereInput[]
   id?: Prisma.IntFilter<"Course"> | number
+  tenantId?: Prisma.IntFilter<"Course"> | number
   title?: Prisma.StringFilter<"Course"> | string
   category?: Prisma.StringFilter<"Course"> | string
   level?: Prisma.StringFilter<"Course"> | string
@@ -252,6 +264,7 @@ export type CourseWhereInput = {
 
 export type CourseOrderByWithRelationInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   category?: Prisma.SortOrder
   level?: Prisma.SortOrder
@@ -267,6 +280,7 @@ export type CourseWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.CourseWhereInput | Prisma.CourseWhereInput[]
   OR?: Prisma.CourseWhereInput[]
   NOT?: Prisma.CourseWhereInput | Prisma.CourseWhereInput[]
+  tenantId?: Prisma.IntFilter<"Course"> | number
   title?: Prisma.StringFilter<"Course"> | string
   category?: Prisma.StringFilter<"Course"> | string
   level?: Prisma.StringFilter<"Course"> | string
@@ -279,6 +293,7 @@ export type CourseWhereUniqueInput = Prisma.AtLeast<{
 
 export type CourseOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   category?: Prisma.SortOrder
   level?: Prisma.SortOrder
@@ -299,6 +314,7 @@ export type CourseScalarWhereWithAggregatesInput = {
   OR?: Prisma.CourseScalarWhereWithAggregatesInput[]
   NOT?: Prisma.CourseScalarWhereWithAggregatesInput | Prisma.CourseScalarWhereWithAggregatesInput[]
   id?: Prisma.IntWithAggregatesFilter<"Course"> | number
+  tenantId?: Prisma.IntWithAggregatesFilter<"Course"> | number
   title?: Prisma.StringWithAggregatesFilter<"Course"> | string
   category?: Prisma.StringWithAggregatesFilter<"Course"> | string
   level?: Prisma.StringWithAggregatesFilter<"Course"> | string
@@ -310,6 +326,7 @@ export type CourseScalarWhereWithAggregatesInput = {
 }
 
 export type CourseCreateInput = {
+  tenantId?: number
   title: string
   category: string
   level?: string
@@ -322,6 +339,7 @@ export type CourseCreateInput = {
 
 export type CourseUncheckedCreateInput = {
   id?: number
+  tenantId?: number
   title: string
   category: string
   level?: string
@@ -333,6 +351,7 @@ export type CourseUncheckedCreateInput = {
 }
 
 export type CourseUpdateInput = {
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.StringFieldUpdateOperationsInput | string
   level?: Prisma.StringFieldUpdateOperationsInput | string
@@ -345,6 +364,7 @@ export type CourseUpdateInput = {
 
 export type CourseUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.StringFieldUpdateOperationsInput | string
   level?: Prisma.StringFieldUpdateOperationsInput | string
@@ -357,6 +377,7 @@ export type CourseUncheckedUpdateInput = {
 
 export type CourseCreateManyInput = {
   id?: number
+  tenantId?: number
   title: string
   category: string
   level?: string
@@ -368,6 +389,7 @@ export type CourseCreateManyInput = {
 }
 
 export type CourseUpdateManyMutationInput = {
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.StringFieldUpdateOperationsInput | string
   level?: Prisma.StringFieldUpdateOperationsInput | string
@@ -380,6 +402,7 @@ export type CourseUpdateManyMutationInput = {
 
 export type CourseUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   category?: Prisma.StringFieldUpdateOperationsInput | string
   level?: Prisma.StringFieldUpdateOperationsInput | string
@@ -392,6 +415,7 @@ export type CourseUncheckedUpdateManyInput = {
 
 export type CourseCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   category?: Prisma.SortOrder
   level?: Prisma.SortOrder
@@ -404,10 +428,12 @@ export type CourseCountOrderByAggregateInput = {
 
 export type CourseAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
 }
 
 export type CourseMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   category?: Prisma.SortOrder
   level?: Prisma.SortOrder
@@ -420,6 +446,7 @@ export type CourseMaxOrderByAggregateInput = {
 
 export type CourseMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   category?: Prisma.SortOrder
   level?: Prisma.SortOrder
@@ -432,12 +459,14 @@ export type CourseMinOrderByAggregateInput = {
 
 export type CourseSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
 }
 
 
 
 export type CourseSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   title?: boolean
   category?: boolean
   level?: boolean
@@ -450,6 +479,7 @@ export type CourseSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
 
 export type CourseSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   title?: boolean
   category?: boolean
   level?: boolean
@@ -462,6 +492,7 @@ export type CourseSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
 
 export type CourseSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   title?: boolean
   category?: boolean
   level?: boolean
@@ -474,6 +505,7 @@ export type CourseSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
 
 export type CourseSelectScalar = {
   id?: boolean
+  tenantId?: boolean
   title?: boolean
   category?: boolean
   level?: boolean
@@ -484,13 +516,14 @@ export type CourseSelectScalar = {
   updatedAt?: boolean
 }
 
-export type CourseOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "category" | "level" | "duration" | "status" | "summary" | "createdAt" | "updatedAt", ExtArgs["result"]["course"]>
+export type CourseOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "title" | "category" | "level" | "duration" | "status" | "summary" | "createdAt" | "updatedAt", ExtArgs["result"]["course"]>
 
 export type $CoursePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Course"
   objects: {}
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
+    tenantId: number
     title: string
     category: string
     level: string
@@ -923,6 +956,7 @@ export interface Prisma__CourseClient<T, Null = never, ExtArgs extends runtime.T
  */
 export interface CourseFieldRefs {
   readonly id: Prisma.FieldRef<"Course", 'Int'>
+  readonly tenantId: Prisma.FieldRef<"Course", 'Int'>
   readonly title: Prisma.FieldRef<"Course", 'String'>
   readonly category: Prisma.FieldRef<"Course", 'String'>
   readonly level: Prisma.FieldRef<"Course", 'String'>

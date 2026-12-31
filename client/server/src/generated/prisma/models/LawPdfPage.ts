@@ -28,6 +28,7 @@ export type AggregateLawPdfPage = {
 
 export type LawPdfPageAvgAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   lawPdfId: number | null
   pageNumber: number | null
   width: number | null
@@ -37,6 +38,7 @@ export type LawPdfPageAvgAggregateOutputType = {
 
 export type LawPdfPageSumAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   lawPdfId: number | null
   pageNumber: number | null
   width: number | null
@@ -46,6 +48,7 @@ export type LawPdfPageSumAggregateOutputType = {
 
 export type LawPdfPageMinAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   lawPdfId: number | null
   pageNumber: number | null
   key: string | null
@@ -57,6 +60,7 @@ export type LawPdfPageMinAggregateOutputType = {
 
 export type LawPdfPageMaxAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   lawPdfId: number | null
   pageNumber: number | null
   key: string | null
@@ -68,6 +72,7 @@ export type LawPdfPageMaxAggregateOutputType = {
 
 export type LawPdfPageCountAggregateOutputType = {
   id: number
+  tenantId: number
   lawPdfId: number
   pageNumber: number
   key: number
@@ -81,6 +86,7 @@ export type LawPdfPageCountAggregateOutputType = {
 
 export type LawPdfPageAvgAggregateInputType = {
   id?: true
+  tenantId?: true
   lawPdfId?: true
   pageNumber?: true
   width?: true
@@ -90,6 +96,7 @@ export type LawPdfPageAvgAggregateInputType = {
 
 export type LawPdfPageSumAggregateInputType = {
   id?: true
+  tenantId?: true
   lawPdfId?: true
   pageNumber?: true
   width?: true
@@ -99,6 +106,7 @@ export type LawPdfPageSumAggregateInputType = {
 
 export type LawPdfPageMinAggregateInputType = {
   id?: true
+  tenantId?: true
   lawPdfId?: true
   pageNumber?: true
   key?: true
@@ -110,6 +118,7 @@ export type LawPdfPageMinAggregateInputType = {
 
 export type LawPdfPageMaxAggregateInputType = {
   id?: true
+  tenantId?: true
   lawPdfId?: true
   pageNumber?: true
   key?: true
@@ -121,6 +130,7 @@ export type LawPdfPageMaxAggregateInputType = {
 
 export type LawPdfPageCountAggregateInputType = {
   id?: true
+  tenantId?: true
   lawPdfId?: true
   pageNumber?: true
   key?: true
@@ -219,6 +229,7 @@ export type LawPdfPageGroupByArgs<ExtArgs extends runtime.Types.Extensions.Inter
 
 export type LawPdfPageGroupByOutputType = {
   id: number
+  tenantId: number
   lawPdfId: number
   pageNumber: number
   key: string
@@ -253,6 +264,7 @@ export type LawPdfPageWhereInput = {
   OR?: Prisma.LawPdfPageWhereInput[]
   NOT?: Prisma.LawPdfPageWhereInput | Prisma.LawPdfPageWhereInput[]
   id?: Prisma.IntFilter<"LawPdfPage"> | number
+  tenantId?: Prisma.IntFilter<"LawPdfPage"> | number
   lawPdfId?: Prisma.IntFilter<"LawPdfPage"> | number
   pageNumber?: Prisma.IntFilter<"LawPdfPage"> | number
   key?: Prisma.StringFilter<"LawPdfPage"> | string
@@ -265,6 +277,7 @@ export type LawPdfPageWhereInput = {
 
 export type LawPdfPageOrderByWithRelationInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   lawPdfId?: Prisma.SortOrder
   pageNumber?: Prisma.SortOrder
   key?: Prisma.SortOrder
@@ -277,21 +290,24 @@ export type LawPdfPageOrderByWithRelationInput = {
 
 export type LawPdfPageWhereUniqueInput = Prisma.AtLeast<{
   id?: number
-  key?: string
+  tenantId_key?: Prisma.LawPdfPageTenantIdKeyCompoundUniqueInput
   AND?: Prisma.LawPdfPageWhereInput | Prisma.LawPdfPageWhereInput[]
   OR?: Prisma.LawPdfPageWhereInput[]
   NOT?: Prisma.LawPdfPageWhereInput | Prisma.LawPdfPageWhereInput[]
+  tenantId?: Prisma.IntFilter<"LawPdfPage"> | number
   lawPdfId?: Prisma.IntFilter<"LawPdfPage"> | number
   pageNumber?: Prisma.IntFilter<"LawPdfPage"> | number
+  key?: Prisma.StringFilter<"LawPdfPage"> | string
   width?: Prisma.IntFilter<"LawPdfPage"> | number
   height?: Prisma.IntFilter<"LawPdfPage"> | number
   size?: Prisma.IntFilter<"LawPdfPage"> | number
   text?: Prisma.StringNullableFilter<"LawPdfPage"> | string | null
   pdf?: Prisma.XOR<Prisma.LawPdfScalarRelationFilter, Prisma.LawPdfWhereInput>
-}, "id" | "key">
+}, "id" | "tenantId_key">
 
 export type LawPdfPageOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   lawPdfId?: Prisma.SortOrder
   pageNumber?: Prisma.SortOrder
   key?: Prisma.SortOrder
@@ -311,6 +327,7 @@ export type LawPdfPageScalarWhereWithAggregatesInput = {
   OR?: Prisma.LawPdfPageScalarWhereWithAggregatesInput[]
   NOT?: Prisma.LawPdfPageScalarWhereWithAggregatesInput | Prisma.LawPdfPageScalarWhereWithAggregatesInput[]
   id?: Prisma.IntWithAggregatesFilter<"LawPdfPage"> | number
+  tenantId?: Prisma.IntWithAggregatesFilter<"LawPdfPage"> | number
   lawPdfId?: Prisma.IntWithAggregatesFilter<"LawPdfPage"> | number
   pageNumber?: Prisma.IntWithAggregatesFilter<"LawPdfPage"> | number
   key?: Prisma.StringWithAggregatesFilter<"LawPdfPage"> | string
@@ -321,6 +338,7 @@ export type LawPdfPageScalarWhereWithAggregatesInput = {
 }
 
 export type LawPdfPageCreateInput = {
+  tenantId?: number
   pageNumber: number
   key: string
   width?: number
@@ -332,6 +350,7 @@ export type LawPdfPageCreateInput = {
 
 export type LawPdfPageUncheckedCreateInput = {
   id?: number
+  tenantId?: number
   lawPdfId: number
   pageNumber: number
   key: string
@@ -342,6 +361,7 @@ export type LawPdfPageUncheckedCreateInput = {
 }
 
 export type LawPdfPageUpdateInput = {
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   pageNumber?: Prisma.IntFieldUpdateOperationsInput | number
   key?: Prisma.StringFieldUpdateOperationsInput | string
   width?: Prisma.IntFieldUpdateOperationsInput | number
@@ -353,6 +373,7 @@ export type LawPdfPageUpdateInput = {
 
 export type LawPdfPageUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   lawPdfId?: Prisma.IntFieldUpdateOperationsInput | number
   pageNumber?: Prisma.IntFieldUpdateOperationsInput | number
   key?: Prisma.StringFieldUpdateOperationsInput | string
@@ -364,6 +385,7 @@ export type LawPdfPageUncheckedUpdateInput = {
 
 export type LawPdfPageCreateManyInput = {
   id?: number
+  tenantId?: number
   lawPdfId: number
   pageNumber: number
   key: string
@@ -374,6 +396,7 @@ export type LawPdfPageCreateManyInput = {
 }
 
 export type LawPdfPageUpdateManyMutationInput = {
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   pageNumber?: Prisma.IntFieldUpdateOperationsInput | number
   key?: Prisma.StringFieldUpdateOperationsInput | string
   width?: Prisma.IntFieldUpdateOperationsInput | number
@@ -384,6 +407,7 @@ export type LawPdfPageUpdateManyMutationInput = {
 
 export type LawPdfPageUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   lawPdfId?: Prisma.IntFieldUpdateOperationsInput | number
   pageNumber?: Prisma.IntFieldUpdateOperationsInput | number
   key?: Prisma.StringFieldUpdateOperationsInput | string
@@ -403,8 +427,14 @@ export type LawPdfPageOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type LawPdfPageTenantIdKeyCompoundUniqueInput = {
+  tenantId: number
+  key: string
+}
+
 export type LawPdfPageCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   lawPdfId?: Prisma.SortOrder
   pageNumber?: Prisma.SortOrder
   key?: Prisma.SortOrder
@@ -416,6 +446,7 @@ export type LawPdfPageCountOrderByAggregateInput = {
 
 export type LawPdfPageAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   lawPdfId?: Prisma.SortOrder
   pageNumber?: Prisma.SortOrder
   width?: Prisma.SortOrder
@@ -425,6 +456,7 @@ export type LawPdfPageAvgOrderByAggregateInput = {
 
 export type LawPdfPageMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   lawPdfId?: Prisma.SortOrder
   pageNumber?: Prisma.SortOrder
   key?: Prisma.SortOrder
@@ -436,6 +468,7 @@ export type LawPdfPageMaxOrderByAggregateInput = {
 
 export type LawPdfPageMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   lawPdfId?: Prisma.SortOrder
   pageNumber?: Prisma.SortOrder
   key?: Prisma.SortOrder
@@ -447,6 +480,7 @@ export type LawPdfPageMinOrderByAggregateInput = {
 
 export type LawPdfPageSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   lawPdfId?: Prisma.SortOrder
   pageNumber?: Prisma.SortOrder
   width?: Prisma.SortOrder
@@ -497,6 +531,7 @@ export type LawPdfPageUncheckedUpdateManyWithoutPdfNestedInput = {
 }
 
 export type LawPdfPageCreateWithoutPdfInput = {
+  tenantId?: number
   pageNumber: number
   key: string
   width?: number
@@ -507,6 +542,7 @@ export type LawPdfPageCreateWithoutPdfInput = {
 
 export type LawPdfPageUncheckedCreateWithoutPdfInput = {
   id?: number
+  tenantId?: number
   pageNumber: number
   key: string
   width?: number
@@ -545,6 +581,7 @@ export type LawPdfPageScalarWhereInput = {
   OR?: Prisma.LawPdfPageScalarWhereInput[]
   NOT?: Prisma.LawPdfPageScalarWhereInput | Prisma.LawPdfPageScalarWhereInput[]
   id?: Prisma.IntFilter<"LawPdfPage"> | number
+  tenantId?: Prisma.IntFilter<"LawPdfPage"> | number
   lawPdfId?: Prisma.IntFilter<"LawPdfPage"> | number
   pageNumber?: Prisma.IntFilter<"LawPdfPage"> | number
   key?: Prisma.StringFilter<"LawPdfPage"> | string
@@ -556,6 +593,7 @@ export type LawPdfPageScalarWhereInput = {
 
 export type LawPdfPageCreateManyPdfInput = {
   id?: number
+  tenantId?: number
   pageNumber: number
   key: string
   width?: number
@@ -565,6 +603,7 @@ export type LawPdfPageCreateManyPdfInput = {
 }
 
 export type LawPdfPageUpdateWithoutPdfInput = {
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   pageNumber?: Prisma.IntFieldUpdateOperationsInput | number
   key?: Prisma.StringFieldUpdateOperationsInput | string
   width?: Prisma.IntFieldUpdateOperationsInput | number
@@ -575,6 +614,7 @@ export type LawPdfPageUpdateWithoutPdfInput = {
 
 export type LawPdfPageUncheckedUpdateWithoutPdfInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   pageNumber?: Prisma.IntFieldUpdateOperationsInput | number
   key?: Prisma.StringFieldUpdateOperationsInput | string
   width?: Prisma.IntFieldUpdateOperationsInput | number
@@ -585,6 +625,7 @@ export type LawPdfPageUncheckedUpdateWithoutPdfInput = {
 
 export type LawPdfPageUncheckedUpdateManyWithoutPdfInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   pageNumber?: Prisma.IntFieldUpdateOperationsInput | number
   key?: Prisma.StringFieldUpdateOperationsInput | string
   width?: Prisma.IntFieldUpdateOperationsInput | number
@@ -597,6 +638,7 @@ export type LawPdfPageUncheckedUpdateManyWithoutPdfInput = {
 
 export type LawPdfPageSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   lawPdfId?: boolean
   pageNumber?: boolean
   key?: boolean
@@ -609,6 +651,7 @@ export type LawPdfPageSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
 
 export type LawPdfPageSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   lawPdfId?: boolean
   pageNumber?: boolean
   key?: boolean
@@ -621,6 +664,7 @@ export type LawPdfPageSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
 
 export type LawPdfPageSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   lawPdfId?: boolean
   pageNumber?: boolean
   key?: boolean
@@ -633,6 +677,7 @@ export type LawPdfPageSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
 
 export type LawPdfPageSelectScalar = {
   id?: boolean
+  tenantId?: boolean
   lawPdfId?: boolean
   pageNumber?: boolean
   key?: boolean
@@ -642,7 +687,7 @@ export type LawPdfPageSelectScalar = {
   text?: boolean
 }
 
-export type LawPdfPageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "lawPdfId" | "pageNumber" | "key" | "width" | "height" | "size" | "text", ExtArgs["result"]["lawPdfPage"]>
+export type LawPdfPageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "lawPdfId" | "pageNumber" | "key" | "width" | "height" | "size" | "text", ExtArgs["result"]["lawPdfPage"]>
 export type LawPdfPageInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   pdf?: boolean | Prisma.LawPdfDefaultArgs<ExtArgs>
 }
@@ -660,6 +705,7 @@ export type $LawPdfPagePayload<ExtArgs extends runtime.Types.Extensions.Internal
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
+    tenantId: number
     lawPdfId: number
     pageNumber: number
     key: string
@@ -1092,6 +1138,7 @@ export interface Prisma__LawPdfPageClient<T, Null = never, ExtArgs extends runti
  */
 export interface LawPdfPageFieldRefs {
   readonly id: Prisma.FieldRef<"LawPdfPage", 'Int'>
+  readonly tenantId: Prisma.FieldRef<"LawPdfPage", 'Int'>
   readonly lawPdfId: Prisma.FieldRef<"LawPdfPage", 'Int'>
   readonly pageNumber: Prisma.FieldRef<"LawPdfPage", 'Int'>
   readonly key: Prisma.FieldRef<"LawPdfPage", 'String'>

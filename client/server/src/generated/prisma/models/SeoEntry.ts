@@ -28,14 +28,17 @@ export type AggregateSeoEntry = {
 
 export type SeoEntryAvgAggregateOutputType = {
   id: number | null
+  tenantId: number | null
 }
 
 export type SeoEntrySumAggregateOutputType = {
   id: number | null
+  tenantId: number | null
 }
 
 export type SeoEntryMinAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   path: string | null
   title: string | null
   description: string | null
@@ -49,6 +52,7 @@ export type SeoEntryMinAggregateOutputType = {
 
 export type SeoEntryMaxAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   path: string | null
   title: string | null
   description: string | null
@@ -62,6 +66,7 @@ export type SeoEntryMaxAggregateOutputType = {
 
 export type SeoEntryCountAggregateOutputType = {
   id: number
+  tenantId: number
   path: number
   title: number
   description: number
@@ -77,14 +82,17 @@ export type SeoEntryCountAggregateOutputType = {
 
 export type SeoEntryAvgAggregateInputType = {
   id?: true
+  tenantId?: true
 }
 
 export type SeoEntrySumAggregateInputType = {
   id?: true
+  tenantId?: true
 }
 
 export type SeoEntryMinAggregateInputType = {
   id?: true
+  tenantId?: true
   path?: true
   title?: true
   description?: true
@@ -98,6 +106,7 @@ export type SeoEntryMinAggregateInputType = {
 
 export type SeoEntryMaxAggregateInputType = {
   id?: true
+  tenantId?: true
   path?: true
   title?: true
   description?: true
@@ -111,6 +120,7 @@ export type SeoEntryMaxAggregateInputType = {
 
 export type SeoEntryCountAggregateInputType = {
   id?: true
+  tenantId?: true
   path?: true
   title?: true
   description?: true
@@ -211,6 +221,7 @@ export type SeoEntryGroupByArgs<ExtArgs extends runtime.Types.Extensions.Interna
 
 export type SeoEntryGroupByOutputType = {
   id: number
+  tenantId: number
   path: string
   title: string | null
   description: string | null
@@ -247,6 +258,7 @@ export type SeoEntryWhereInput = {
   OR?: Prisma.SeoEntryWhereInput[]
   NOT?: Prisma.SeoEntryWhereInput | Prisma.SeoEntryWhereInput[]
   id?: Prisma.IntFilter<"SeoEntry"> | number
+  tenantId?: Prisma.IntFilter<"SeoEntry"> | number
   path?: Prisma.StringFilter<"SeoEntry"> | string
   title?: Prisma.StringNullableFilter<"SeoEntry"> | string | null
   description?: Prisma.StringNullableFilter<"SeoEntry"> | string | null
@@ -260,6 +272,7 @@ export type SeoEntryWhereInput = {
 
 export type SeoEntryOrderByWithRelationInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   path?: Prisma.SortOrder
   title?: Prisma.SortOrderInput | Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -273,10 +286,12 @@ export type SeoEntryOrderByWithRelationInput = {
 
 export type SeoEntryWhereUniqueInput = Prisma.AtLeast<{
   id?: number
-  path?: string
+  tenantId_path?: Prisma.SeoEntryTenantIdPathCompoundUniqueInput
   AND?: Prisma.SeoEntryWhereInput | Prisma.SeoEntryWhereInput[]
   OR?: Prisma.SeoEntryWhereInput[]
   NOT?: Prisma.SeoEntryWhereInput | Prisma.SeoEntryWhereInput[]
+  tenantId?: Prisma.IntFilter<"SeoEntry"> | number
+  path?: Prisma.StringFilter<"SeoEntry"> | string
   title?: Prisma.StringNullableFilter<"SeoEntry"> | string | null
   description?: Prisma.StringNullableFilter<"SeoEntry"> | string | null
   noindex?: Prisma.BoolFilter<"SeoEntry"> | boolean
@@ -285,10 +300,11 @@ export type SeoEntryWhereUniqueInput = Prisma.AtLeast<{
   nofollow?: Prisma.BoolFilter<"SeoEntry"> | boolean
   createdAt?: Prisma.DateTimeFilter<"SeoEntry"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"SeoEntry"> | Date | string
-}, "id" | "path">
+}, "id" | "tenantId_path">
 
 export type SeoEntryOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   path?: Prisma.SortOrder
   title?: Prisma.SortOrderInput | Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -310,6 +326,7 @@ export type SeoEntryScalarWhereWithAggregatesInput = {
   OR?: Prisma.SeoEntryScalarWhereWithAggregatesInput[]
   NOT?: Prisma.SeoEntryScalarWhereWithAggregatesInput | Prisma.SeoEntryScalarWhereWithAggregatesInput[]
   id?: Prisma.IntWithAggregatesFilter<"SeoEntry"> | number
+  tenantId?: Prisma.IntWithAggregatesFilter<"SeoEntry"> | number
   path?: Prisma.StringWithAggregatesFilter<"SeoEntry"> | string
   title?: Prisma.StringNullableWithAggregatesFilter<"SeoEntry"> | string | null
   description?: Prisma.StringNullableWithAggregatesFilter<"SeoEntry"> | string | null
@@ -322,6 +339,7 @@ export type SeoEntryScalarWhereWithAggregatesInput = {
 }
 
 export type SeoEntryCreateInput = {
+  tenantId?: number
   path: string
   title?: string | null
   description?: string | null
@@ -335,6 +353,7 @@ export type SeoEntryCreateInput = {
 
 export type SeoEntryUncheckedCreateInput = {
   id?: number
+  tenantId?: number
   path: string
   title?: string | null
   description?: string | null
@@ -347,6 +366,7 @@ export type SeoEntryUncheckedCreateInput = {
 }
 
 export type SeoEntryUpdateInput = {
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   path?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -360,6 +380,7 @@ export type SeoEntryUpdateInput = {
 
 export type SeoEntryUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   path?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -373,6 +394,7 @@ export type SeoEntryUncheckedUpdateInput = {
 
 export type SeoEntryCreateManyInput = {
   id?: number
+  tenantId?: number
   path: string
   title?: string | null
   description?: string | null
@@ -385,6 +407,7 @@ export type SeoEntryCreateManyInput = {
 }
 
 export type SeoEntryUpdateManyMutationInput = {
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   path?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -398,6 +421,7 @@ export type SeoEntryUpdateManyMutationInput = {
 
 export type SeoEntryUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   path?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -409,8 +433,14 @@ export type SeoEntryUncheckedUpdateManyInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+export type SeoEntryTenantIdPathCompoundUniqueInput = {
+  tenantId: number
+  path: string
+}
+
 export type SeoEntryCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   path?: Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
@@ -424,10 +454,12 @@ export type SeoEntryCountOrderByAggregateInput = {
 
 export type SeoEntryAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
 }
 
 export type SeoEntryMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   path?: Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
@@ -441,6 +473,7 @@ export type SeoEntryMaxOrderByAggregateInput = {
 
 export type SeoEntryMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   path?: Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
@@ -454,12 +487,14 @@ export type SeoEntryMinOrderByAggregateInput = {
 
 export type SeoEntrySumOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
 }
 
 
 
 export type SeoEntrySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   path?: boolean
   title?: boolean
   description?: boolean
@@ -473,6 +508,7 @@ export type SeoEntrySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
 
 export type SeoEntrySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   path?: boolean
   title?: boolean
   description?: boolean
@@ -486,6 +522,7 @@ export type SeoEntrySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
 
 export type SeoEntrySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   path?: boolean
   title?: boolean
   description?: boolean
@@ -499,6 +536,7 @@ export type SeoEntrySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
 
 export type SeoEntrySelectScalar = {
   id?: boolean
+  tenantId?: boolean
   path?: boolean
   title?: boolean
   description?: boolean
@@ -510,13 +548,14 @@ export type SeoEntrySelectScalar = {
   updatedAt?: boolean
 }
 
-export type SeoEntryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "path" | "title" | "description" | "noindex" | "image" | "canonicalUrl" | "nofollow" | "createdAt" | "updatedAt", ExtArgs["result"]["seoEntry"]>
+export type SeoEntryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "path" | "title" | "description" | "noindex" | "image" | "canonicalUrl" | "nofollow" | "createdAt" | "updatedAt", ExtArgs["result"]["seoEntry"]>
 
 export type $SeoEntryPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "SeoEntry"
   objects: {}
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
+    tenantId: number
     path: string
     title: string | null
     description: string | null
@@ -950,6 +989,7 @@ export interface Prisma__SeoEntryClient<T, Null = never, ExtArgs extends runtime
  */
 export interface SeoEntryFieldRefs {
   readonly id: Prisma.FieldRef<"SeoEntry", 'Int'>
+  readonly tenantId: Prisma.FieldRef<"SeoEntry", 'Int'>
   readonly path: Prisma.FieldRef<"SeoEntry", 'String'>
   readonly title: Prisma.FieldRef<"SeoEntry", 'String'>
   readonly description: Prisma.FieldRef<"SeoEntry", 'String'>

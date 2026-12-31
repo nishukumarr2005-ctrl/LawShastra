@@ -1,21 +1,24 @@
 import { getPdfBucket } from '../config/storage.js'
+import { getTenantContext } from '../config/tenantContext.js'
 
 /**
  * Cloudflare Workers KV stores one value per key and caps a value at 25 MiB.
  * Keeping the limits here lets the API reject oversized uploads with a clear
  * message instead of failing deep inside the storage call.
  *
- * Two distinct key namespaces are enforced:
- *   <uuid>.pdf          — private original file, staff-only
- *   page-<uuid>.webp    — one rendered page image, public read-only
- * This separation makes it impossible for the public image route to return a
- * PDF file, even if someone guesses or obtains a private key.
+ * Keys are tenant-namespaced:
+ *   t<tenantId>:<uuid>.pdf       — private original file, staff-only
+ *   t<tenantId>:page-<uuid>.webp — one rendered page image, public read-only
+ * Legacy (tenant 1) keys without prefix remain readable for backwards
+ * compatibility: <uuid>.pdf and page-<uuid>.webp.
  */
 export const MAX_PDF_BYTES = 25 * 1024 * 1024
 export const MAX_PAGE_BYTES = 10 * 1024 * 1024
 
-const PDF_KEY_PATTERN = /^[a-z0-9-]{36}\.pdf$/i
-const PAGE_KEY_PATTERN = /^page-[a-z0-9-]{36}\.webp$/i
+const LEGACY_PDF_KEY_PATTERN = /^[a-z0-9-]{36}\.pdf$/i
+const LEGACY_PAGE_KEY_PATTERN = /^page-[a-z0-9-]{36}\.webp$/i
+const TENANT_PDF_KEY_PATTERN = /^t(\d+):([a-z0-9-]{36}\.pdf)$/i
+const TENANT_PAGE_KEY_PATTERN = /^t(\d+):(page-[a-z0-9-]{36}\.webp)$/i
 const PDF_MAGIC = '%PDF-'
 
 const IMAGE_TYPES = new Set(['image/webp', 'image/png', 'image/jpeg'])
@@ -48,9 +51,35 @@ const cleanFileName = (value) =>
 
 const cleanLabel = (value) => String(value || '').replace(/\s+/g, ' ').trim().slice(0, 160)
 
-export const isPdfKey = (key) => PDF_KEY_PATTERN.test(String(key || ''))
-export const isPdfPageKey = (key) => PAGE_KEY_PATTERN.test(String(key || ''))
+const keyTenantId = (key) => {
+  const s = String(key || '')
+  const pdf = s.match(TENANT_PDF_KEY_PATTERN)
+  if (pdf) return Number(pdf[1])
+  const page = s.match(TENANT_PAGE_KEY_PATTERN)
+  if (page) return Number(page[1])
+  // Legacy unprefixed keys belong to the original default tenant.
+  if (LEGACY_PDF_KEY_PATTERN.test(s) || LEGACY_PAGE_KEY_PATTERN.test(s)) return 1
+  return null
+}
+
+const activeTenantId = () => {
+  const { tenantId } = getTenantContext()
+  return tenantId === null || tenantId === undefined ? 1 : Number(tenantId)
+}
+
+export const isPdfKey = (key) =>
+  LEGACY_PDF_KEY_PATTERN.test(String(key || '')) || TENANT_PDF_KEY_PATTERN.test(String(key || ''))
+
+export const isPdfPageKey = (key) =>
+  LEGACY_PAGE_KEY_PATTERN.test(String(key || '')) || TENANT_PAGE_KEY_PATTERN.test(String(key || ''))
+
 export const isStoredPdfKey = (key) => isPdfKey(key) || isPdfPageKey(key)
+
+/** Prevent cross-tenant reads when a tenant context is active. */
+export const keyBelongsToTenant = (key, tenantId = activeTenantId()) => {
+  const owner = keyTenantId(key)
+  return owner !== null && owner === Number(tenantId)
+}
 
 export const isPdfBuffer = (bytes) => {
   if (!bytes || bytes.length < PDF_MAGIC.length) return false
@@ -78,7 +107,7 @@ export const detectPageImageType = (bytes) => {
 const toPayload = (bytes) =>
   bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)
 
-export const savePdf = async ({ buffer, fileName, label, pageCount, size }) => {
+export const savePdf = async ({ buffer, fileName, label, pageCount, size, tenantId = activeTenantId() }) => {
   const bytes = toUint8Array(buffer)
   if (!bytes || bytes.length === 0) {
     const error = new Error('The uploaded file is empty')
@@ -97,10 +126,11 @@ export const savePdf = async ({ buffer, fileName, label, pageCount, size }) => {
   }
 
   const bucket = getBucket()
-  const key = `${crypto.randomUUID()}.pdf`
+  const key = `t${Number(tenantId)}:${crypto.randomUUID()}.pdf`
   const normalizedSize = Number(size) > 0 ? Number(size) : bytes.length
   const cleanPages = Number(pageCount) > 0 ? Math.floor(Number(pageCount)) : null
   const metadata = {
+    tenantId: Number(tenantId),
     fileName: cleanFileName(fileName),
     label: cleanLabel(label),
     size: normalizedSize,
@@ -108,8 +138,6 @@ export const savePdf = async ({ buffer, fileName, label, pageCount, size }) => {
     uploadedAt: new Date().toISOString(),
   }
 
-  // KV accepts an ArrayBuffer. Slice to the exact byte range so pooled buffers
-  // do not leak unrelated bytes into storage.
   await bucket.put(key, toPayload(bytes), { metadata })
 
   return {
@@ -134,7 +162,7 @@ export const readPdf = async (key) => {
 }
 
 /** Store one rendered page image in its own KV value so large acts stay under 25 MiB. */
-export const savePdfPage = async ({ buffer, pageNumber, width, height, size }) => {
+export const savePdfPage = async ({ buffer, pageNumber, width, height, size, tenantId = activeTenantId() }) => {
   const bytes = toUint8Array(buffer)
   if (!bytes || bytes.length === 0) {
     const error = new Error('The uploaded page image is empty')
@@ -162,10 +190,11 @@ export const savePdfPage = async ({ buffer, pageNumber, width, height, size }) =
   }
 
   const bucket = getBucket()
-  const key = `page-${crypto.randomUUID()}.webp`
+  const key = `t${Number(tenantId)}:page-${crypto.randomUUID()}.webp`
   const normalizedWidth = Math.max(0, Math.min(10000, Math.floor(Number(width) || 0)))
   const normalizedHeight = Math.max(0, Math.min(10000, Math.floor(Number(height) || 0)))
   const metadata = {
+    tenantId: Number(tenantId),
     contentType,
     pageNumber: page,
     width: normalizedWidth,

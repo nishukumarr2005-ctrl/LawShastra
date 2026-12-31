@@ -28,16 +28,19 @@ export type AggregateMenuItem = {
 
 export type MenuItemAvgAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   order: number | null
 }
 
 export type MenuItemSumAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   order: number | null
 }
 
 export type MenuItemMinAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   label: string | null
   path: string | null
   location: string | null
@@ -50,6 +53,7 @@ export type MenuItemMinAggregateOutputType = {
 
 export type MenuItemMaxAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   label: string | null
   path: string | null
   location: string | null
@@ -62,6 +66,7 @@ export type MenuItemMaxAggregateOutputType = {
 
 export type MenuItemCountAggregateOutputType = {
   id: number
+  tenantId: number
   label: number
   path: number
   location: number
@@ -76,16 +81,19 @@ export type MenuItemCountAggregateOutputType = {
 
 export type MenuItemAvgAggregateInputType = {
   id?: true
+  tenantId?: true
   order?: true
 }
 
 export type MenuItemSumAggregateInputType = {
   id?: true
+  tenantId?: true
   order?: true
 }
 
 export type MenuItemMinAggregateInputType = {
   id?: true
+  tenantId?: true
   label?: true
   path?: true
   location?: true
@@ -98,6 +106,7 @@ export type MenuItemMinAggregateInputType = {
 
 export type MenuItemMaxAggregateInputType = {
   id?: true
+  tenantId?: true
   label?: true
   path?: true
   location?: true
@@ -110,6 +119,7 @@ export type MenuItemMaxAggregateInputType = {
 
 export type MenuItemCountAggregateInputType = {
   id?: true
+  tenantId?: true
   label?: true
   path?: true
   location?: true
@@ -209,6 +219,7 @@ export type MenuItemGroupByArgs<ExtArgs extends runtime.Types.Extensions.Interna
 
 export type MenuItemGroupByOutputType = {
   id: number
+  tenantId: number
   label: string
   path: string
   location: string
@@ -244,6 +255,7 @@ export type MenuItemWhereInput = {
   OR?: Prisma.MenuItemWhereInput[]
   NOT?: Prisma.MenuItemWhereInput | Prisma.MenuItemWhereInput[]
   id?: Prisma.IntFilter<"MenuItem"> | number
+  tenantId?: Prisma.IntFilter<"MenuItem"> | number
   label?: Prisma.StringFilter<"MenuItem"> | string
   path?: Prisma.StringFilter<"MenuItem"> | string
   location?: Prisma.StringFilter<"MenuItem"> | string
@@ -256,6 +268,7 @@ export type MenuItemWhereInput = {
 
 export type MenuItemOrderByWithRelationInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   label?: Prisma.SortOrder
   path?: Prisma.SortOrder
   location?: Prisma.SortOrder
@@ -271,6 +284,7 @@ export type MenuItemWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.MenuItemWhereInput | Prisma.MenuItemWhereInput[]
   OR?: Prisma.MenuItemWhereInput[]
   NOT?: Prisma.MenuItemWhereInput | Prisma.MenuItemWhereInput[]
+  tenantId?: Prisma.IntFilter<"MenuItem"> | number
   label?: Prisma.StringFilter<"MenuItem"> | string
   path?: Prisma.StringFilter<"MenuItem"> | string
   location?: Prisma.StringFilter<"MenuItem"> | string
@@ -283,6 +297,7 @@ export type MenuItemWhereUniqueInput = Prisma.AtLeast<{
 
 export type MenuItemOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   label?: Prisma.SortOrder
   path?: Prisma.SortOrder
   location?: Prisma.SortOrder
@@ -303,6 +318,7 @@ export type MenuItemScalarWhereWithAggregatesInput = {
   OR?: Prisma.MenuItemScalarWhereWithAggregatesInput[]
   NOT?: Prisma.MenuItemScalarWhereWithAggregatesInput | Prisma.MenuItemScalarWhereWithAggregatesInput[]
   id?: Prisma.IntWithAggregatesFilter<"MenuItem"> | number
+  tenantId?: Prisma.IntWithAggregatesFilter<"MenuItem"> | number
   label?: Prisma.StringWithAggregatesFilter<"MenuItem"> | string
   path?: Prisma.StringWithAggregatesFilter<"MenuItem"> | string
   location?: Prisma.StringWithAggregatesFilter<"MenuItem"> | string
@@ -314,6 +330,7 @@ export type MenuItemScalarWhereWithAggregatesInput = {
 }
 
 export type MenuItemCreateInput = {
+  tenantId?: number
   label: string
   path: string
   location?: string
@@ -326,6 +343,7 @@ export type MenuItemCreateInput = {
 
 export type MenuItemUncheckedCreateInput = {
   id?: number
+  tenantId?: number
   label: string
   path: string
   location?: string
@@ -337,6 +355,7 @@ export type MenuItemUncheckedCreateInput = {
 }
 
 export type MenuItemUpdateInput = {
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   label?: Prisma.StringFieldUpdateOperationsInput | string
   path?: Prisma.StringFieldUpdateOperationsInput | string
   location?: Prisma.StringFieldUpdateOperationsInput | string
@@ -349,6 +368,7 @@ export type MenuItemUpdateInput = {
 
 export type MenuItemUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   label?: Prisma.StringFieldUpdateOperationsInput | string
   path?: Prisma.StringFieldUpdateOperationsInput | string
   location?: Prisma.StringFieldUpdateOperationsInput | string
@@ -361,6 +381,7 @@ export type MenuItemUncheckedUpdateInput = {
 
 export type MenuItemCreateManyInput = {
   id?: number
+  tenantId?: number
   label: string
   path: string
   location?: string
@@ -372,6 +393,7 @@ export type MenuItemCreateManyInput = {
 }
 
 export type MenuItemUpdateManyMutationInput = {
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   label?: Prisma.StringFieldUpdateOperationsInput | string
   path?: Prisma.StringFieldUpdateOperationsInput | string
   location?: Prisma.StringFieldUpdateOperationsInput | string
@@ -384,6 +406,7 @@ export type MenuItemUpdateManyMutationInput = {
 
 export type MenuItemUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   label?: Prisma.StringFieldUpdateOperationsInput | string
   path?: Prisma.StringFieldUpdateOperationsInput | string
   location?: Prisma.StringFieldUpdateOperationsInput | string
@@ -396,6 +419,7 @@ export type MenuItemUncheckedUpdateManyInput = {
 
 export type MenuItemCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   label?: Prisma.SortOrder
   path?: Prisma.SortOrder
   location?: Prisma.SortOrder
@@ -408,11 +432,13 @@ export type MenuItemCountOrderByAggregateInput = {
 
 export type MenuItemAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   order?: Prisma.SortOrder
 }
 
 export type MenuItemMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   label?: Prisma.SortOrder
   path?: Prisma.SortOrder
   location?: Prisma.SortOrder
@@ -425,6 +451,7 @@ export type MenuItemMaxOrderByAggregateInput = {
 
 export type MenuItemMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   label?: Prisma.SortOrder
   path?: Prisma.SortOrder
   location?: Prisma.SortOrder
@@ -437,6 +464,7 @@ export type MenuItemMinOrderByAggregateInput = {
 
 export type MenuItemSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   order?: Prisma.SortOrder
 }
 
@@ -444,6 +472,7 @@ export type MenuItemSumOrderByAggregateInput = {
 
 export type MenuItemSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   label?: boolean
   path?: boolean
   location?: boolean
@@ -456,6 +485,7 @@ export type MenuItemSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
 
 export type MenuItemSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   label?: boolean
   path?: boolean
   location?: boolean
@@ -468,6 +498,7 @@ export type MenuItemSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
 
 export type MenuItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   label?: boolean
   path?: boolean
   location?: boolean
@@ -480,6 +511,7 @@ export type MenuItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
 
 export type MenuItemSelectScalar = {
   id?: boolean
+  tenantId?: boolean
   label?: boolean
   path?: boolean
   location?: boolean
@@ -490,13 +522,14 @@ export type MenuItemSelectScalar = {
   updatedAt?: boolean
 }
 
-export type MenuItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "label" | "path" | "location" | "section" | "visible" | "order" | "createdAt" | "updatedAt", ExtArgs["result"]["menuItem"]>
+export type MenuItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "label" | "path" | "location" | "section" | "visible" | "order" | "createdAt" | "updatedAt", ExtArgs["result"]["menuItem"]>
 
 export type $MenuItemPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "MenuItem"
   objects: {}
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
+    tenantId: number
     label: string
     path: string
     location: string
@@ -929,6 +962,7 @@ export interface Prisma__MenuItemClient<T, Null = never, ExtArgs extends runtime
  */
 export interface MenuItemFieldRefs {
   readonly id: Prisma.FieldRef<"MenuItem", 'Int'>
+  readonly tenantId: Prisma.FieldRef<"MenuItem", 'Int'>
   readonly label: Prisma.FieldRef<"MenuItem", 'String'>
   readonly path: Prisma.FieldRef<"MenuItem", 'String'>
   readonly location: Prisma.FieldRef<"MenuItem", 'String'>

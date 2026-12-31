@@ -28,14 +28,17 @@ export type AggregateMedia = {
 
 export type MediaAvgAggregateOutputType = {
   id: number | null
+  tenantId: number | null
 }
 
 export type MediaSumAggregateOutputType = {
   id: number | null
+  tenantId: number | null
 }
 
 export type MediaMinAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   name: string | null
   type: string | null
   url: string | null
@@ -46,6 +49,7 @@ export type MediaMinAggregateOutputType = {
 
 export type MediaMaxAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   name: string | null
   type: string | null
   url: string | null
@@ -56,6 +60,7 @@ export type MediaMaxAggregateOutputType = {
 
 export type MediaCountAggregateOutputType = {
   id: number
+  tenantId: number
   name: number
   type: number
   url: number
@@ -68,14 +73,17 @@ export type MediaCountAggregateOutputType = {
 
 export type MediaAvgAggregateInputType = {
   id?: true
+  tenantId?: true
 }
 
 export type MediaSumAggregateInputType = {
   id?: true
+  tenantId?: true
 }
 
 export type MediaMinAggregateInputType = {
   id?: true
+  tenantId?: true
   name?: true
   type?: true
   url?: true
@@ -86,6 +94,7 @@ export type MediaMinAggregateInputType = {
 
 export type MediaMaxAggregateInputType = {
   id?: true
+  tenantId?: true
   name?: true
   type?: true
   url?: true
@@ -96,6 +105,7 @@ export type MediaMaxAggregateInputType = {
 
 export type MediaCountAggregateInputType = {
   id?: true
+  tenantId?: true
   name?: true
   type?: true
   url?: true
@@ -193,6 +203,7 @@ export type MediaGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
 
 export type MediaGroupByOutputType = {
   id: number
+  tenantId: number
   name: string
   type: string
   url: string
@@ -226,6 +237,7 @@ export type MediaWhereInput = {
   OR?: Prisma.MediaWhereInput[]
   NOT?: Prisma.MediaWhereInput | Prisma.MediaWhereInput[]
   id?: Prisma.IntFilter<"Media"> | number
+  tenantId?: Prisma.IntFilter<"Media"> | number
   name?: Prisma.StringFilter<"Media"> | string
   type?: Prisma.StringFilter<"Media"> | string
   url?: Prisma.StringFilter<"Media"> | string
@@ -236,6 +248,7 @@ export type MediaWhereInput = {
 
 export type MediaOrderByWithRelationInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   type?: Prisma.SortOrder
   url?: Prisma.SortOrder
@@ -249,6 +262,7 @@ export type MediaWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.MediaWhereInput | Prisma.MediaWhereInput[]
   OR?: Prisma.MediaWhereInput[]
   NOT?: Prisma.MediaWhereInput | Prisma.MediaWhereInput[]
+  tenantId?: Prisma.IntFilter<"Media"> | number
   name?: Prisma.StringFilter<"Media"> | string
   type?: Prisma.StringFilter<"Media"> | string
   url?: Prisma.StringFilter<"Media"> | string
@@ -259,6 +273,7 @@ export type MediaWhereUniqueInput = Prisma.AtLeast<{
 
 export type MediaOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   type?: Prisma.SortOrder
   url?: Prisma.SortOrder
@@ -277,6 +292,7 @@ export type MediaScalarWhereWithAggregatesInput = {
   OR?: Prisma.MediaScalarWhereWithAggregatesInput[]
   NOT?: Prisma.MediaScalarWhereWithAggregatesInput | Prisma.MediaScalarWhereWithAggregatesInput[]
   id?: Prisma.IntWithAggregatesFilter<"Media"> | number
+  tenantId?: Prisma.IntWithAggregatesFilter<"Media"> | number
   name?: Prisma.StringWithAggregatesFilter<"Media"> | string
   type?: Prisma.StringWithAggregatesFilter<"Media"> | string
   url?: Prisma.StringWithAggregatesFilter<"Media"> | string
@@ -286,6 +302,7 @@ export type MediaScalarWhereWithAggregatesInput = {
 }
 
 export type MediaCreateInput = {
+  tenantId?: number
   name: string
   type: string
   url: string
@@ -296,6 +313,7 @@ export type MediaCreateInput = {
 
 export type MediaUncheckedCreateInput = {
   id?: number
+  tenantId?: number
   name: string
   type: string
   url: string
@@ -305,6 +323,7 @@ export type MediaUncheckedCreateInput = {
 }
 
 export type MediaUpdateInput = {
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.StringFieldUpdateOperationsInput | string
   url?: Prisma.StringFieldUpdateOperationsInput | string
@@ -315,6 +334,7 @@ export type MediaUpdateInput = {
 
 export type MediaUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.StringFieldUpdateOperationsInput | string
   url?: Prisma.StringFieldUpdateOperationsInput | string
@@ -325,6 +345,7 @@ export type MediaUncheckedUpdateInput = {
 
 export type MediaCreateManyInput = {
   id?: number
+  tenantId?: number
   name: string
   type: string
   url: string
@@ -334,6 +355,7 @@ export type MediaCreateManyInput = {
 }
 
 export type MediaUpdateManyMutationInput = {
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.StringFieldUpdateOperationsInput | string
   url?: Prisma.StringFieldUpdateOperationsInput | string
@@ -344,6 +366,7 @@ export type MediaUpdateManyMutationInput = {
 
 export type MediaUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   type?: Prisma.StringFieldUpdateOperationsInput | string
   url?: Prisma.StringFieldUpdateOperationsInput | string
@@ -354,6 +377,7 @@ export type MediaUncheckedUpdateManyInput = {
 
 export type MediaCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   type?: Prisma.SortOrder
   url?: Prisma.SortOrder
@@ -364,10 +388,12 @@ export type MediaCountOrderByAggregateInput = {
 
 export type MediaAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
 }
 
 export type MediaMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   type?: Prisma.SortOrder
   url?: Prisma.SortOrder
@@ -378,6 +404,7 @@ export type MediaMaxOrderByAggregateInput = {
 
 export type MediaMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   type?: Prisma.SortOrder
   url?: Prisma.SortOrder
@@ -388,12 +415,14 @@ export type MediaMinOrderByAggregateInput = {
 
 export type MediaSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
 }
 
 
 
 export type MediaSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   name?: boolean
   type?: boolean
   url?: boolean
@@ -404,6 +433,7 @@ export type MediaSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
 
 export type MediaSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   name?: boolean
   type?: boolean
   url?: boolean
@@ -414,6 +444,7 @@ export type MediaSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensi
 
 export type MediaSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   name?: boolean
   type?: boolean
   url?: boolean
@@ -424,6 +455,7 @@ export type MediaSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
 
 export type MediaSelectScalar = {
   id?: boolean
+  tenantId?: boolean
   name?: boolean
   type?: boolean
   url?: boolean
@@ -432,13 +464,14 @@ export type MediaSelectScalar = {
   updatedAt?: boolean
 }
 
-export type MediaOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "type" | "url" | "size" | "createdAt" | "updatedAt", ExtArgs["result"]["media"]>
+export type MediaOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "name" | "type" | "url" | "size" | "createdAt" | "updatedAt", ExtArgs["result"]["media"]>
 
 export type $MediaPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Media"
   objects: {}
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
+    tenantId: number
     name: string
     type: string
     url: string
@@ -869,6 +902,7 @@ export interface Prisma__MediaClient<T, Null = never, ExtArgs extends runtime.Ty
  */
 export interface MediaFieldRefs {
   readonly id: Prisma.FieldRef<"Media", 'Int'>
+  readonly tenantId: Prisma.FieldRef<"Media", 'Int'>
   readonly name: Prisma.FieldRef<"Media", 'String'>
   readonly type: Prisma.FieldRef<"Media", 'String'>
   readonly url: Prisma.FieldRef<"Media", 'String'>

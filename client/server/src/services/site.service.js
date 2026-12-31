@@ -1,11 +1,12 @@
 import { prisma } from '../config/database.js'
+import { getTenantId } from '../config/tenantContext.js'
 
 /**
  * Public website settings + footer content.
  *
- * Persisted in the SiteSetting singleton row (id = 1) so changes made from the
- * Admin Dashboard survive requests and are the single source of truth for the
- * public website.
+ * Persisted as one SiteSetting row per tenant so changes made from the Admin
+ * Dashboard survive requests and are the single source of truth for that
+ * tenant's public website.
  */
 
 export const DEFAULT_FOOTER_CONFIG = {
@@ -112,14 +113,13 @@ function toPublicSettings(row) {
 }
 
 async function ensureSettingsRow() {
-  const existing = await prisma.siteSetting.findUnique({ where: { id: 1 } })
+  const tenantId = getTenantId()
+  const existing = await prisma.siteSetting.findFirst({ where: { tenantId } })
   if (existing) return existing
 
-  return prisma.siteSetting.upsert({
-    where: { id: 1 },
-    update: {},
-    create: {
-      id: 1,
+  return prisma.siteSetting.create({
+    data: {
+      tenantId,
       ...DEFAULT_SITE_SETTINGS,
       footerConfig: serializeFooterConfig(DEFAULT_FOOTER_CONFIG),
     },
@@ -156,6 +156,6 @@ export const updateSiteSettings = async (patch = {}) => {
     return toPublicSettings(current)
   }
 
-  const updated = await prisma.siteSetting.update({ where: { id: 1 }, data })
+  const updated = await prisma.siteSetting.update({ where: { id: current.id }, data })
   return toPublicSettings(updated)
 }

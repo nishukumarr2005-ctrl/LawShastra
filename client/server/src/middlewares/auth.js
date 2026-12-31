@@ -2,7 +2,7 @@ import { verifyAccessToken } from '../utils/jwt.js'
 import { hasPermission } from '../config/rbac.js'
 import { sendError } from '../utils/response.js'
 
-const extractToken = (req) => {
+export const extractToken = (req) => {
   const authHeader = req.headers.authorization
   if (authHeader && authHeader.startsWith('Bearer ')) {
     return authHeader.split(' ')[1]

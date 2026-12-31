@@ -28,14 +28,17 @@ export type AggregateAdminActivityLog = {
 
 export type AdminActivityLogAvgAggregateOutputType = {
   id: number | null
+  tenantId: number | null
 }
 
 export type AdminActivityLogSumAggregateOutputType = {
   id: number | null
+  tenantId: number | null
 }
 
 export type AdminActivityLogMinAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   actor: string | null
   action: string | null
   target: string | null
@@ -45,6 +48,7 @@ export type AdminActivityLogMinAggregateOutputType = {
 
 export type AdminActivityLogMaxAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   actor: string | null
   action: string | null
   target: string | null
@@ -54,6 +58,7 @@ export type AdminActivityLogMaxAggregateOutputType = {
 
 export type AdminActivityLogCountAggregateOutputType = {
   id: number
+  tenantId: number
   actor: number
   action: number
   target: number
@@ -65,14 +70,17 @@ export type AdminActivityLogCountAggregateOutputType = {
 
 export type AdminActivityLogAvgAggregateInputType = {
   id?: true
+  tenantId?: true
 }
 
 export type AdminActivityLogSumAggregateInputType = {
   id?: true
+  tenantId?: true
 }
 
 export type AdminActivityLogMinAggregateInputType = {
   id?: true
+  tenantId?: true
   actor?: true
   action?: true
   target?: true
@@ -82,6 +90,7 @@ export type AdminActivityLogMinAggregateInputType = {
 
 export type AdminActivityLogMaxAggregateInputType = {
   id?: true
+  tenantId?: true
   actor?: true
   action?: true
   target?: true
@@ -91,6 +100,7 @@ export type AdminActivityLogMaxAggregateInputType = {
 
 export type AdminActivityLogCountAggregateInputType = {
   id?: true
+  tenantId?: true
   actor?: true
   action?: true
   target?: true
@@ -187,6 +197,7 @@ export type AdminActivityLogGroupByArgs<ExtArgs extends runtime.Types.Extensions
 
 export type AdminActivityLogGroupByOutputType = {
   id: number
+  tenantId: number
   actor: string | null
   action: string
   target: string | null
@@ -219,6 +230,7 @@ export type AdminActivityLogWhereInput = {
   OR?: Prisma.AdminActivityLogWhereInput[]
   NOT?: Prisma.AdminActivityLogWhereInput | Prisma.AdminActivityLogWhereInput[]
   id?: Prisma.IntFilter<"AdminActivityLog"> | number
+  tenantId?: Prisma.IntFilter<"AdminActivityLog"> | number
   actor?: Prisma.StringNullableFilter<"AdminActivityLog"> | string | null
   action?: Prisma.StringFilter<"AdminActivityLog"> | string
   target?: Prisma.StringNullableFilter<"AdminActivityLog"> | string | null
@@ -228,6 +240,7 @@ export type AdminActivityLogWhereInput = {
 
 export type AdminActivityLogOrderByWithRelationInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   actor?: Prisma.SortOrderInput | Prisma.SortOrder
   action?: Prisma.SortOrder
   target?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -240,6 +253,7 @@ export type AdminActivityLogWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.AdminActivityLogWhereInput | Prisma.AdminActivityLogWhereInput[]
   OR?: Prisma.AdminActivityLogWhereInput[]
   NOT?: Prisma.AdminActivityLogWhereInput | Prisma.AdminActivityLogWhereInput[]
+  tenantId?: Prisma.IntFilter<"AdminActivityLog"> | number
   actor?: Prisma.StringNullableFilter<"AdminActivityLog"> | string | null
   action?: Prisma.StringFilter<"AdminActivityLog"> | string
   target?: Prisma.StringNullableFilter<"AdminActivityLog"> | string | null
@@ -249,6 +263,7 @@ export type AdminActivityLogWhereUniqueInput = Prisma.AtLeast<{
 
 export type AdminActivityLogOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   actor?: Prisma.SortOrderInput | Prisma.SortOrder
   action?: Prisma.SortOrder
   target?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -266,6 +281,7 @@ export type AdminActivityLogScalarWhereWithAggregatesInput = {
   OR?: Prisma.AdminActivityLogScalarWhereWithAggregatesInput[]
   NOT?: Prisma.AdminActivityLogScalarWhereWithAggregatesInput | Prisma.AdminActivityLogScalarWhereWithAggregatesInput[]
   id?: Prisma.IntWithAggregatesFilter<"AdminActivityLog"> | number
+  tenantId?: Prisma.IntWithAggregatesFilter<"AdminActivityLog"> | number
   actor?: Prisma.StringNullableWithAggregatesFilter<"AdminActivityLog"> | string | null
   action?: Prisma.StringWithAggregatesFilter<"AdminActivityLog"> | string
   target?: Prisma.StringNullableWithAggregatesFilter<"AdminActivityLog"> | string | null
@@ -274,6 +290,7 @@ export type AdminActivityLogScalarWhereWithAggregatesInput = {
 }
 
 export type AdminActivityLogCreateInput = {
+  tenantId?: number
   actor?: string | null
   action: string
   target?: string | null
@@ -283,6 +300,7 @@ export type AdminActivityLogCreateInput = {
 
 export type AdminActivityLogUncheckedCreateInput = {
   id?: number
+  tenantId?: number
   actor?: string | null
   action: string
   target?: string | null
@@ -291,6 +309,7 @@ export type AdminActivityLogUncheckedCreateInput = {
 }
 
 export type AdminActivityLogUpdateInput = {
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   actor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   action?: Prisma.StringFieldUpdateOperationsInput | string
   target?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -300,6 +319,7 @@ export type AdminActivityLogUpdateInput = {
 
 export type AdminActivityLogUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   actor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   action?: Prisma.StringFieldUpdateOperationsInput | string
   target?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -309,6 +329,7 @@ export type AdminActivityLogUncheckedUpdateInput = {
 
 export type AdminActivityLogCreateManyInput = {
   id?: number
+  tenantId?: number
   actor?: string | null
   action: string
   target?: string | null
@@ -317,6 +338,7 @@ export type AdminActivityLogCreateManyInput = {
 }
 
 export type AdminActivityLogUpdateManyMutationInput = {
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   actor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   action?: Prisma.StringFieldUpdateOperationsInput | string
   target?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -326,6 +348,7 @@ export type AdminActivityLogUpdateManyMutationInput = {
 
 export type AdminActivityLogUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   actor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   action?: Prisma.StringFieldUpdateOperationsInput | string
   target?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -335,6 +358,7 @@ export type AdminActivityLogUncheckedUpdateManyInput = {
 
 export type AdminActivityLogCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   actor?: Prisma.SortOrder
   action?: Prisma.SortOrder
   target?: Prisma.SortOrder
@@ -344,10 +368,12 @@ export type AdminActivityLogCountOrderByAggregateInput = {
 
 export type AdminActivityLogAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
 }
 
 export type AdminActivityLogMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   actor?: Prisma.SortOrder
   action?: Prisma.SortOrder
   target?: Prisma.SortOrder
@@ -357,6 +383,7 @@ export type AdminActivityLogMaxOrderByAggregateInput = {
 
 export type AdminActivityLogMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   actor?: Prisma.SortOrder
   action?: Prisma.SortOrder
   target?: Prisma.SortOrder
@@ -366,12 +393,14 @@ export type AdminActivityLogMinOrderByAggregateInput = {
 
 export type AdminActivityLogSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
 }
 
 
 
 export type AdminActivityLogSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   actor?: boolean
   action?: boolean
   target?: boolean
@@ -381,6 +410,7 @@ export type AdminActivityLogSelect<ExtArgs extends runtime.Types.Extensions.Inte
 
 export type AdminActivityLogSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   actor?: boolean
   action?: boolean
   target?: boolean
@@ -390,6 +420,7 @@ export type AdminActivityLogSelectCreateManyAndReturn<ExtArgs extends runtime.Ty
 
 export type AdminActivityLogSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   actor?: boolean
   action?: boolean
   target?: boolean
@@ -399,6 +430,7 @@ export type AdminActivityLogSelectUpdateManyAndReturn<ExtArgs extends runtime.Ty
 
 export type AdminActivityLogSelectScalar = {
   id?: boolean
+  tenantId?: boolean
   actor?: boolean
   action?: boolean
   target?: boolean
@@ -406,13 +438,14 @@ export type AdminActivityLogSelectScalar = {
   createdAt?: boolean
 }
 
-export type AdminActivityLogOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "actor" | "action" | "target" | "level" | "createdAt", ExtArgs["result"]["adminActivityLog"]>
+export type AdminActivityLogOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "actor" | "action" | "target" | "level" | "createdAt", ExtArgs["result"]["adminActivityLog"]>
 
 export type $AdminActivityLogPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "AdminActivityLog"
   objects: {}
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
+    tenantId: number
     actor: string | null
     action: string
     target: string | null
@@ -842,6 +875,7 @@ export interface Prisma__AdminActivityLogClient<T, Null = never, ExtArgs extends
  */
 export interface AdminActivityLogFieldRefs {
   readonly id: Prisma.FieldRef<"AdminActivityLog", 'Int'>
+  readonly tenantId: Prisma.FieldRef<"AdminActivityLog", 'Int'>
   readonly actor: Prisma.FieldRef<"AdminActivityLog", 'String'>
   readonly action: Prisma.FieldRef<"AdminActivityLog", 'String'>
   readonly target: Prisma.FieldRef<"AdminActivityLog", 'String'>

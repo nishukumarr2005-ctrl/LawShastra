@@ -27,7 +27,10 @@ export const loginController = async (req, res, next) => {
     })
 
     return sendSuccess(res, 'Login successful', {
-      user: result.user,
+      user: {
+        ...result.user,
+        tenant: req.tenant ? { id: req.tenant.id, name: req.tenant.name, slug: req.tenant.slug } : null,
+      },
       token: result.accessToken,
     })
   } catch (error) {
@@ -46,6 +49,7 @@ export const getMeController = async (req, res, next) => {
       // Fallback to verified token payload if DB record is not accessible
       user = {
         id: req.user.id,
+        tenantId: req.user.tenantId || req.tenant?.id || 1,
         name: req.user.name || 'Admin User',
         email: req.user.email,
         role: req.user.role,
@@ -54,7 +58,10 @@ export const getMeController = async (req, res, next) => {
       }
     }
 
-    return sendSuccess(res, 'Current user profile fetched', user)
+    return sendSuccess(res, 'Current user profile fetched', {
+      ...user,
+      tenant: req.tenant ? { id: req.tenant.id, name: req.tenant.name, slug: req.tenant.slug } : null,
+    })
   } catch (error) {
     return next(error)
   }

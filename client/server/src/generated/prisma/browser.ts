@@ -18,6 +18,14 @@ export { Prisma }
 export * as $Enums from './enums.js'
 export * from './enums.js';
 /**
+ * Model Tenant
+ * *
+ *  * A tenant is an independent site/workspace with its own branding, users,
+ *  * content, settings and KV object namespace. All other tables carry tenantId
+ *  * and are automatically scoped by the database client extension.
+ */
+export type Tenant = Prisma.TenantModel
+/**
  * Model User
  * 
  */

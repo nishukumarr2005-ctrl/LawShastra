@@ -23,10 +23,12 @@ import {
   Database,
   ChevronLeft,
   ChevronRight,
+  Building2,
 } from 'lucide-react'
 import { cn } from '@/utils/cn'
-import { resolveAssetUrl } from '@/services/apiClient'
+import { getTenantSlug, resolveAssetUrl } from '@/services/apiClient'
 import { useAdminStore } from '@/features/admin/shared/adminStore'
+import { useAuth } from '@/features/admin/auth/AuthContext'
 
 export interface AdminSidebarProps {
   isCollapsed: boolean
@@ -89,6 +91,7 @@ export const adminNavigationGroups: NavGroup[] = [
   {
     group: 'System',
     items: [
+      { label: 'Tenant Management', href: '/admin/tenants', icon: Building2 },
       { label: 'Feature Flags', href: '/admin/feature-flags', icon: Flag },
       { label: 'Website Settings', href: '/admin/settings', icon: Settings },
       { label: 'Activity Logs', href: '/admin/audit-logs', icon: ScrollText },
@@ -105,6 +108,8 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
 }) => {
   const siteName = useAdminStore((s) => s.settings.siteName)
   const logoUrl = useAdminStore((s) => s.settings.logoUrl)
+  const { user } = useAuth()
+  const tenantLabel = user?.tenant?.slug || getTenantSlug() || 'lexquora'
 
   return (
     <aside
@@ -191,7 +196,24 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
       </div>
 
       {/* Footer System Status */}
-      <div className="border-t border-slate-800 p-4">
+      <div className="space-y-2 border-t border-slate-800 p-4">
+        {!isCollapsed ? (
+          <NavLink
+            to="/admin/tenants"
+            title="Active tenant — click to manage workspaces"
+            className="flex items-center justify-between rounded-xl bg-slate-900/80 px-2.5 py-2 border border-slate-800 hover:border-amber-500/40 transition-colors"
+          >
+            <span className="flex items-center gap-2 truncate">
+              <Building2 className="h-3.5 w-3.5 shrink-0 text-amber-400" />
+              <span className="truncate text-[11px] font-semibold text-slate-300">{tenantLabel}</span>
+            </span>
+            <span className="text-[9px] font-bold uppercase tracking-wider text-amber-400">Tenant</span>
+          </NavLink>
+        ) : (
+          <div className="flex justify-center text-amber-400" title={`Active tenant: ${tenantLabel}`}>
+            <Building2 className="h-4 w-4" />
+          </div>
+        )}
         {!isCollapsed ? (
           <div className="flex items-center justify-between rounded-xl bg-slate-900/80 p-2.5 border border-slate-800">
             <div className="flex items-center gap-2">

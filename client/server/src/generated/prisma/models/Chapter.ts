@@ -28,16 +28,19 @@ export type AggregateChapter = {
 
 export type ChapterAvgAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   lawId: number | null
 }
 
 export type ChapterSumAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   lawId: number | null
 }
 
 export type ChapterMinAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   lawId: number | null
   title: string | null
   content: string | null
@@ -47,6 +50,7 @@ export type ChapterMinAggregateOutputType = {
 
 export type ChapterMaxAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   lawId: number | null
   title: string | null
   content: string | null
@@ -56,6 +60,7 @@ export type ChapterMaxAggregateOutputType = {
 
 export type ChapterCountAggregateOutputType = {
   id: number
+  tenantId: number
   lawId: number
   title: number
   content: number
@@ -67,16 +72,19 @@ export type ChapterCountAggregateOutputType = {
 
 export type ChapterAvgAggregateInputType = {
   id?: true
+  tenantId?: true
   lawId?: true
 }
 
 export type ChapterSumAggregateInputType = {
   id?: true
+  tenantId?: true
   lawId?: true
 }
 
 export type ChapterMinAggregateInputType = {
   id?: true
+  tenantId?: true
   lawId?: true
   title?: true
   content?: true
@@ -86,6 +94,7 @@ export type ChapterMinAggregateInputType = {
 
 export type ChapterMaxAggregateInputType = {
   id?: true
+  tenantId?: true
   lawId?: true
   title?: true
   content?: true
@@ -95,6 +104,7 @@ export type ChapterMaxAggregateInputType = {
 
 export type ChapterCountAggregateInputType = {
   id?: true
+  tenantId?: true
   lawId?: true
   title?: true
   content?: true
@@ -191,6 +201,7 @@ export type ChapterGroupByArgs<ExtArgs extends runtime.Types.Extensions.Internal
 
 export type ChapterGroupByOutputType = {
   id: number
+  tenantId: number
   lawId: number
   title: string
   content: string
@@ -223,6 +234,7 @@ export type ChapterWhereInput = {
   OR?: Prisma.ChapterWhereInput[]
   NOT?: Prisma.ChapterWhereInput | Prisma.ChapterWhereInput[]
   id?: Prisma.IntFilter<"Chapter"> | number
+  tenantId?: Prisma.IntFilter<"Chapter"> | number
   lawId?: Prisma.IntFilter<"Chapter"> | number
   title?: Prisma.StringFilter<"Chapter"> | string
   content?: Prisma.StringFilter<"Chapter"> | string
@@ -233,6 +245,7 @@ export type ChapterWhereInput = {
 
 export type ChapterOrderByWithRelationInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   lawId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   content?: Prisma.SortOrder
@@ -246,6 +259,7 @@ export type ChapterWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.ChapterWhereInput | Prisma.ChapterWhereInput[]
   OR?: Prisma.ChapterWhereInput[]
   NOT?: Prisma.ChapterWhereInput | Prisma.ChapterWhereInput[]
+  tenantId?: Prisma.IntFilter<"Chapter"> | number
   lawId?: Prisma.IntFilter<"Chapter"> | number
   title?: Prisma.StringFilter<"Chapter"> | string
   content?: Prisma.StringFilter<"Chapter"> | string
@@ -256,6 +270,7 @@ export type ChapterWhereUniqueInput = Prisma.AtLeast<{
 
 export type ChapterOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   lawId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   content?: Prisma.SortOrder
@@ -273,6 +288,7 @@ export type ChapterScalarWhereWithAggregatesInput = {
   OR?: Prisma.ChapterScalarWhereWithAggregatesInput[]
   NOT?: Prisma.ChapterScalarWhereWithAggregatesInput | Prisma.ChapterScalarWhereWithAggregatesInput[]
   id?: Prisma.IntWithAggregatesFilter<"Chapter"> | number
+  tenantId?: Prisma.IntWithAggregatesFilter<"Chapter"> | number
   lawId?: Prisma.IntWithAggregatesFilter<"Chapter"> | number
   title?: Prisma.StringWithAggregatesFilter<"Chapter"> | string
   content?: Prisma.StringWithAggregatesFilter<"Chapter"> | string
@@ -281,6 +297,7 @@ export type ChapterScalarWhereWithAggregatesInput = {
 }
 
 export type ChapterCreateInput = {
+  tenantId?: number
   title: string
   content: string
   createdAt?: Date | string
@@ -290,6 +307,7 @@ export type ChapterCreateInput = {
 
 export type ChapterUncheckedCreateInput = {
   id?: number
+  tenantId?: number
   lawId: number
   title: string
   content: string
@@ -298,6 +316,7 @@ export type ChapterUncheckedCreateInput = {
 }
 
 export type ChapterUpdateInput = {
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -307,6 +326,7 @@ export type ChapterUpdateInput = {
 
 export type ChapterUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   lawId?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
@@ -316,6 +336,7 @@ export type ChapterUncheckedUpdateInput = {
 
 export type ChapterCreateManyInput = {
   id?: number
+  tenantId?: number
   lawId: number
   title: string
   content: string
@@ -324,6 +345,7 @@ export type ChapterCreateManyInput = {
 }
 
 export type ChapterUpdateManyMutationInput = {
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -332,6 +354,7 @@ export type ChapterUpdateManyMutationInput = {
 
 export type ChapterUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   lawId?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
@@ -351,6 +374,7 @@ export type ChapterOrderByRelationAggregateInput = {
 
 export type ChapterCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   lawId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   content?: Prisma.SortOrder
@@ -360,11 +384,13 @@ export type ChapterCountOrderByAggregateInput = {
 
 export type ChapterAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   lawId?: Prisma.SortOrder
 }
 
 export type ChapterMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   lawId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   content?: Prisma.SortOrder
@@ -374,6 +400,7 @@ export type ChapterMaxOrderByAggregateInput = {
 
 export type ChapterMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   lawId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   content?: Prisma.SortOrder
@@ -383,6 +410,7 @@ export type ChapterMinOrderByAggregateInput = {
 
 export type ChapterSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   lawId?: Prisma.SortOrder
 }
 
@@ -429,6 +457,7 @@ export type ChapterUncheckedUpdateManyWithoutLawNestedInput = {
 }
 
 export type ChapterCreateWithoutLawInput = {
+  tenantId?: number
   title: string
   content: string
   createdAt?: Date | string
@@ -437,6 +466,7 @@ export type ChapterCreateWithoutLawInput = {
 
 export type ChapterUncheckedCreateWithoutLawInput = {
   id?: number
+  tenantId?: number
   title: string
   content: string
   createdAt?: Date | string
@@ -473,6 +503,7 @@ export type ChapterScalarWhereInput = {
   OR?: Prisma.ChapterScalarWhereInput[]
   NOT?: Prisma.ChapterScalarWhereInput | Prisma.ChapterScalarWhereInput[]
   id?: Prisma.IntFilter<"Chapter"> | number
+  tenantId?: Prisma.IntFilter<"Chapter"> | number
   lawId?: Prisma.IntFilter<"Chapter"> | number
   title?: Prisma.StringFilter<"Chapter"> | string
   content?: Prisma.StringFilter<"Chapter"> | string
@@ -482,6 +513,7 @@ export type ChapterScalarWhereInput = {
 
 export type ChapterCreateManyLawInput = {
   id?: number
+  tenantId?: number
   title: string
   content: string
   createdAt?: Date | string
@@ -489,6 +521,7 @@ export type ChapterCreateManyLawInput = {
 }
 
 export type ChapterUpdateWithoutLawInput = {
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -497,6 +530,7 @@ export type ChapterUpdateWithoutLawInput = {
 
 export type ChapterUncheckedUpdateWithoutLawInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -505,6 +539,7 @@ export type ChapterUncheckedUpdateWithoutLawInput = {
 
 export type ChapterUncheckedUpdateManyWithoutLawInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   content?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -515,6 +550,7 @@ export type ChapterUncheckedUpdateManyWithoutLawInput = {
 
 export type ChapterSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   lawId?: boolean
   title?: boolean
   content?: boolean
@@ -525,6 +561,7 @@ export type ChapterSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
 
 export type ChapterSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   lawId?: boolean
   title?: boolean
   content?: boolean
@@ -535,6 +572,7 @@ export type ChapterSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
 
 export type ChapterSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   lawId?: boolean
   title?: boolean
   content?: boolean
@@ -545,6 +583,7 @@ export type ChapterSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
 
 export type ChapterSelectScalar = {
   id?: boolean
+  tenantId?: boolean
   lawId?: boolean
   title?: boolean
   content?: boolean
@@ -552,7 +591,7 @@ export type ChapterSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ChapterOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "lawId" | "title" | "content" | "createdAt" | "updatedAt", ExtArgs["result"]["chapter"]>
+export type ChapterOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "lawId" | "title" | "content" | "createdAt" | "updatedAt", ExtArgs["result"]["chapter"]>
 export type ChapterInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   law?: boolean | Prisma.LawDefaultArgs<ExtArgs>
 }
@@ -570,6 +609,7 @@ export type $ChapterPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
+    tenantId: number
     lawId: number
     title: string
     content: string
@@ -1000,6 +1040,7 @@ export interface Prisma__ChapterClient<T, Null = never, ExtArgs extends runtime.
  */
 export interface ChapterFieldRefs {
   readonly id: Prisma.FieldRef<"Chapter", 'Int'>
+  readonly tenantId: Prisma.FieldRef<"Chapter", 'Int'>
   readonly lawId: Prisma.FieldRef<"Chapter", 'Int'>
   readonly title: Prisma.FieldRef<"Chapter", 'String'>
   readonly content: Prisma.FieldRef<"Chapter", 'String'>

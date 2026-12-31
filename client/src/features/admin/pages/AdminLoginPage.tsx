@@ -4,7 +4,7 @@ import { ArrowRight, CheckCircle2, Lock, ShieldCheck, Scale, AlertCircle } from 
 import { Button } from '@/components/ui/Button'
 import { Container } from '@/components/ui/Container'
 import { useAuth } from '@/features/admin/auth/AuthContext'
-import { apiRequest } from '@/services/apiClient'
+import { apiRequest, getTenantSlug, setTenantSlug } from '@/services/apiClient'
 
 export function AdminLoginPage() {
   const navigate = useNavigate()
@@ -13,6 +13,9 @@ export function AdminLoginPage() {
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [tenantSlug, setTenantSlugInput] = useState(
+    () => new URLSearchParams(location.search).get('tenant') || getTenantSlug() || '',
+  )
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -34,14 +37,16 @@ export function AdminLoginPage() {
           email: string
           role: string
           permissions: string[]
+          tenant?: { id: number; name: string; slug: string } | null
         }
         token: string
       }>('/auth/login', {
         method: 'POST',
-        body: { email, password },
+        body: { email, password, ...(tenantSlug.trim() ? { tenantSlug: tenantSlug.trim() } : {}) },
       })
 
       if (response && response.user) {
+        setTenantSlug(response.user.tenant?.slug || tenantSlug.trim())
         login(response.user, response.token)
         navigate(from, { replace: true })
       } else {
@@ -156,6 +161,20 @@ export function AdminLoginPage() {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm text-slate-900 outline-none transition focus:border-amber-500 focus:bg-white focus:ring-3 focus:ring-amber-500/15"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="tenantSlug" className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-700">
+                  Workspace / Tenant <span className="font-medium normal-case tracking-normal text-slate-400">(optional)</span>
+                </label>
+                <input
+                  id="tenantSlug"
+                  type="text"
+                  value={tenantSlug}
+                  onChange={(e) => setTenantSlugInput(e.target.value)}
+                  placeholder="lexquora"
                   className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-2.5 text-sm text-slate-900 outline-none transition focus:border-amber-500 focus:bg-white focus:ring-3 focus:ring-amber-500/15"
                 />
               </div>

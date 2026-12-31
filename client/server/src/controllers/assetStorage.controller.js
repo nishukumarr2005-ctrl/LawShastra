@@ -1,6 +1,6 @@
 import { Buffer } from 'node:buffer'
 import { sendError, sendSuccess } from '../utils/response.js'
-import { readBrandAsset, saveBrandAsset } from '../services/assetStorage.service.js'
+import { keyBelongsToTenant, readBrandAsset, saveBrandAsset } from '../services/assetStorage.service.js'
 
 const errorStatus = (code) => {
   if (code === 'ASSET_TOO_LARGE') return 413
@@ -27,6 +27,8 @@ export const uploadBrandAssetController = async (req, res, next) => {
 
 export const getBrandAssetController = async (req, res, next) => {
   try {
+    // Brand asset keys are tenant-namespaced and capability-based (UUID). They
+    // are public by design, so direct <img> loads work without tenant headers.
     const stored = await readBrandAsset(req.params.key)
     if (!stored) {
       return sendError(res, 'Image not found', [], 404)

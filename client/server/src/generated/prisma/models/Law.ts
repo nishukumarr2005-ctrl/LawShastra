@@ -28,18 +28,21 @@ export type AggregateLaw = {
 
 export type LawAvgAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   categoryId: number | null
   views: number | null
 }
 
 export type LawSumAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   categoryId: number | null
   views: number | null
 }
 
 export type LawMinAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   title: string | null
   shortTitle: string | null
   subcategoryShortName: string | null
@@ -60,6 +63,7 @@ export type LawMinAggregateOutputType = {
 
 export type LawMaxAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   title: string | null
   shortTitle: string | null
   subcategoryShortName: string | null
@@ -80,6 +84,7 @@ export type LawMaxAggregateOutputType = {
 
 export type LawCountAggregateOutputType = {
   id: number
+  tenantId: number
   title: number
   shortTitle: number
   subcategoryShortName: number
@@ -102,18 +107,21 @@ export type LawCountAggregateOutputType = {
 
 export type LawAvgAggregateInputType = {
   id?: true
+  tenantId?: true
   categoryId?: true
   views?: true
 }
 
 export type LawSumAggregateInputType = {
   id?: true
+  tenantId?: true
   categoryId?: true
   views?: true
 }
 
 export type LawMinAggregateInputType = {
   id?: true
+  tenantId?: true
   title?: true
   shortTitle?: true
   subcategoryShortName?: true
@@ -134,6 +142,7 @@ export type LawMinAggregateInputType = {
 
 export type LawMaxAggregateInputType = {
   id?: true
+  tenantId?: true
   title?: true
   shortTitle?: true
   subcategoryShortName?: true
@@ -154,6 +163,7 @@ export type LawMaxAggregateInputType = {
 
 export type LawCountAggregateInputType = {
   id?: true
+  tenantId?: true
   title?: true
   shortTitle?: true
   subcategoryShortName?: true
@@ -261,6 +271,7 @@ export type LawGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs
 
 export type LawGroupByOutputType = {
   id: number
+  tenantId: number
   title: string
   shortTitle: string | null
   subcategoryShortName: string | null
@@ -304,6 +315,7 @@ export type LawWhereInput = {
   OR?: Prisma.LawWhereInput[]
   NOT?: Prisma.LawWhereInput | Prisma.LawWhereInput[]
   id?: Prisma.IntFilter<"Law"> | number
+  tenantId?: Prisma.IntFilter<"Law"> | number
   title?: Prisma.StringFilter<"Law"> | string
   shortTitle?: Prisma.StringNullableFilter<"Law"> | string | null
   subcategoryShortName?: Prisma.StringNullableFilter<"Law"> | string | null
@@ -328,6 +340,7 @@ export type LawWhereInput = {
 
 export type LawOrderByWithRelationInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   shortTitle?: Prisma.SortOrderInput | Prisma.SortOrder
   subcategoryShortName?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -352,13 +365,15 @@ export type LawOrderByWithRelationInput = {
 
 export type LawWhereUniqueInput = Prisma.AtLeast<{
   id?: number
-  slug?: string
+  tenantId_slug?: Prisma.LawTenantIdSlugCompoundUniqueInput
   AND?: Prisma.LawWhereInput | Prisma.LawWhereInput[]
   OR?: Prisma.LawWhereInput[]
   NOT?: Prisma.LawWhereInput | Prisma.LawWhereInput[]
+  tenantId?: Prisma.IntFilter<"Law"> | number
   title?: Prisma.StringFilter<"Law"> | string
   shortTitle?: Prisma.StringNullableFilter<"Law"> | string | null
   subcategoryShortName?: Prisma.StringNullableFilter<"Law"> | string | null
+  slug?: Prisma.StringFilter<"Law"> | string
   categoryId?: Prisma.IntFilter<"Law"> | number
   jurisdiction?: Prisma.StringFilter<"Law"> | string
   summary?: Prisma.StringFilter<"Law"> | string
@@ -375,10 +390,11 @@ export type LawWhereUniqueInput = Prisma.AtLeast<{
   subcategories?: Prisma.SubcategoryListRelationFilter
   chapters?: Prisma.ChapterListRelationFilter
   pdfs?: Prisma.LawPdfListRelationFilter
-}, "id" | "slug">
+}, "id" | "tenantId_slug">
 
 export type LawOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   shortTitle?: Prisma.SortOrderInput | Prisma.SortOrder
   subcategoryShortName?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -407,6 +423,7 @@ export type LawScalarWhereWithAggregatesInput = {
   OR?: Prisma.LawScalarWhereWithAggregatesInput[]
   NOT?: Prisma.LawScalarWhereWithAggregatesInput | Prisma.LawScalarWhereWithAggregatesInput[]
   id?: Prisma.IntWithAggregatesFilter<"Law"> | number
+  tenantId?: Prisma.IntWithAggregatesFilter<"Law"> | number
   title?: Prisma.StringWithAggregatesFilter<"Law"> | string
   shortTitle?: Prisma.StringNullableWithAggregatesFilter<"Law"> | string | null
   subcategoryShortName?: Prisma.StringNullableWithAggregatesFilter<"Law"> | string | null
@@ -426,6 +443,7 @@ export type LawScalarWhereWithAggregatesInput = {
 }
 
 export type LawCreateInput = {
+  tenantId?: number
   title: string
   shortTitle?: string | null
   subcategoryShortName?: string | null
@@ -449,6 +467,7 @@ export type LawCreateInput = {
 
 export type LawUncheckedCreateInput = {
   id?: number
+  tenantId?: number
   title: string
   shortTitle?: string | null
   subcategoryShortName?: string | null
@@ -471,6 +490,7 @@ export type LawUncheckedCreateInput = {
 }
 
 export type LawUpdateInput = {
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   shortTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subcategoryShortName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -494,6 +514,7 @@ export type LawUpdateInput = {
 
 export type LawUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   shortTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subcategoryShortName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -517,6 +538,7 @@ export type LawUncheckedUpdateInput = {
 
 export type LawCreateManyInput = {
   id?: number
+  tenantId?: number
   title: string
   shortTitle?: string | null
   subcategoryShortName?: string | null
@@ -536,6 +558,7 @@ export type LawCreateManyInput = {
 }
 
 export type LawUpdateManyMutationInput = {
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   shortTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subcategoryShortName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -555,6 +578,7 @@ export type LawUpdateManyMutationInput = {
 
 export type LawUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   shortTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subcategoryShortName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -583,8 +607,14 @@ export type LawOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type LawTenantIdSlugCompoundUniqueInput = {
+  tenantId: number
+  slug: string
+}
+
 export type LawCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   shortTitle?: Prisma.SortOrder
   subcategoryShortName?: Prisma.SortOrder
@@ -605,12 +635,14 @@ export type LawCountOrderByAggregateInput = {
 
 export type LawAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
   views?: Prisma.SortOrder
 }
 
 export type LawMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   shortTitle?: Prisma.SortOrder
   subcategoryShortName?: Prisma.SortOrder
@@ -631,6 +663,7 @@ export type LawMaxOrderByAggregateInput = {
 
 export type LawMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   shortTitle?: Prisma.SortOrder
   subcategoryShortName?: Prisma.SortOrder
@@ -651,6 +684,7 @@ export type LawMinOrderByAggregateInput = {
 
 export type LawSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   categoryId?: Prisma.SortOrder
   views?: Prisma.SortOrder
 }
@@ -745,6 +779,7 @@ export type LawUpdateOneRequiredWithoutChaptersNestedInput = {
 }
 
 export type LawCreateWithoutCategoryInput = {
+  tenantId?: number
   title: string
   shortTitle?: string | null
   subcategoryShortName?: string | null
@@ -767,6 +802,7 @@ export type LawCreateWithoutCategoryInput = {
 
 export type LawUncheckedCreateWithoutCategoryInput = {
   id?: number
+  tenantId?: number
   title: string
   shortTitle?: string | null
   subcategoryShortName?: string | null
@@ -817,6 +853,7 @@ export type LawScalarWhereInput = {
   OR?: Prisma.LawScalarWhereInput[]
   NOT?: Prisma.LawScalarWhereInput | Prisma.LawScalarWhereInput[]
   id?: Prisma.IntFilter<"Law"> | number
+  tenantId?: Prisma.IntFilter<"Law"> | number
   title?: Prisma.StringFilter<"Law"> | string
   shortTitle?: Prisma.StringNullableFilter<"Law"> | string | null
   subcategoryShortName?: Prisma.StringNullableFilter<"Law"> | string | null
@@ -836,6 +873,7 @@ export type LawScalarWhereInput = {
 }
 
 export type LawCreateWithoutPdfsInput = {
+  tenantId?: number
   title: string
   shortTitle?: string | null
   subcategoryShortName?: string | null
@@ -858,6 +896,7 @@ export type LawCreateWithoutPdfsInput = {
 
 export type LawUncheckedCreateWithoutPdfsInput = {
   id?: number
+  tenantId?: number
   title: string
   shortTitle?: string | null
   subcategoryShortName?: string | null
@@ -895,6 +934,7 @@ export type LawUpdateToOneWithWhereWithoutPdfsInput = {
 }
 
 export type LawUpdateWithoutPdfsInput = {
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   shortTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subcategoryShortName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -917,6 +957,7 @@ export type LawUpdateWithoutPdfsInput = {
 
 export type LawUncheckedUpdateWithoutPdfsInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   shortTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subcategoryShortName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -938,6 +979,7 @@ export type LawUncheckedUpdateWithoutPdfsInput = {
 }
 
 export type LawCreateWithoutSubcategoriesInput = {
+  tenantId?: number
   title: string
   shortTitle?: string | null
   subcategoryShortName?: string | null
@@ -960,6 +1002,7 @@ export type LawCreateWithoutSubcategoriesInput = {
 
 export type LawUncheckedCreateWithoutSubcategoriesInput = {
   id?: number
+  tenantId?: number
   title: string
   shortTitle?: string | null
   subcategoryShortName?: string | null
@@ -997,6 +1040,7 @@ export type LawUpdateToOneWithWhereWithoutSubcategoriesInput = {
 }
 
 export type LawUpdateWithoutSubcategoriesInput = {
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   shortTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subcategoryShortName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1019,6 +1063,7 @@ export type LawUpdateWithoutSubcategoriesInput = {
 
 export type LawUncheckedUpdateWithoutSubcategoriesInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   shortTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subcategoryShortName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1040,6 +1085,7 @@ export type LawUncheckedUpdateWithoutSubcategoriesInput = {
 }
 
 export type LawCreateWithoutChaptersInput = {
+  tenantId?: number
   title: string
   shortTitle?: string | null
   subcategoryShortName?: string | null
@@ -1062,6 +1108,7 @@ export type LawCreateWithoutChaptersInput = {
 
 export type LawUncheckedCreateWithoutChaptersInput = {
   id?: number
+  tenantId?: number
   title: string
   shortTitle?: string | null
   subcategoryShortName?: string | null
@@ -1099,6 +1146,7 @@ export type LawUpdateToOneWithWhereWithoutChaptersInput = {
 }
 
 export type LawUpdateWithoutChaptersInput = {
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   shortTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subcategoryShortName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1121,6 +1169,7 @@ export type LawUpdateWithoutChaptersInput = {
 
 export type LawUncheckedUpdateWithoutChaptersInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   shortTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subcategoryShortName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1143,6 +1192,7 @@ export type LawUncheckedUpdateWithoutChaptersInput = {
 
 export type LawCreateManyCategoryInput = {
   id?: number
+  tenantId?: number
   title: string
   shortTitle?: string | null
   subcategoryShortName?: string | null
@@ -1161,6 +1211,7 @@ export type LawCreateManyCategoryInput = {
 }
 
 export type LawUpdateWithoutCategoryInput = {
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   shortTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subcategoryShortName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1183,6 +1234,7 @@ export type LawUpdateWithoutCategoryInput = {
 
 export type LawUncheckedUpdateWithoutCategoryInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   shortTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subcategoryShortName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1205,6 +1257,7 @@ export type LawUncheckedUpdateWithoutCategoryInput = {
 
 export type LawUncheckedUpdateManyWithoutCategoryInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   shortTitle?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   subcategoryShortName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1273,6 +1326,7 @@ export type LawCountOutputTypeCountPdfsArgs<ExtArgs extends runtime.Types.Extens
 
 export type LawSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   title?: boolean
   shortTitle?: boolean
   subcategoryShortName?: boolean
@@ -1298,6 +1352,7 @@ export type LawSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = ru
 
 export type LawSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   title?: boolean
   shortTitle?: boolean
   subcategoryShortName?: boolean
@@ -1319,6 +1374,7 @@ export type LawSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extension
 
 export type LawSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   title?: boolean
   shortTitle?: boolean
   subcategoryShortName?: boolean
@@ -1340,6 +1396,7 @@ export type LawSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extension
 
 export type LawSelectScalar = {
   id?: boolean
+  tenantId?: boolean
   title?: boolean
   shortTitle?: boolean
   subcategoryShortName?: boolean
@@ -1358,7 +1415,7 @@ export type LawSelectScalar = {
   updatedAt?: boolean
 }
 
-export type LawOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "shortTitle" | "subcategoryShortName" | "slug" | "categoryId" | "jurisdiction" | "summary" | "sourceUrl" | "sourceLabel" | "status" | "pdfUrl" | "pdfExtractedText" | "pdfHtml" | "views" | "createdAt" | "updatedAt", ExtArgs["result"]["law"]>
+export type LawOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "title" | "shortTitle" | "subcategoryShortName" | "slug" | "categoryId" | "jurisdiction" | "summary" | "sourceUrl" | "sourceLabel" | "status" | "pdfUrl" | "pdfExtractedText" | "pdfHtml" | "views" | "createdAt" | "updatedAt", ExtArgs["result"]["law"]>
 export type LawInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   category?: boolean | Prisma.CategoryDefaultArgs<ExtArgs>
   subcategories?: boolean | Prisma.Law$subcategoriesArgs<ExtArgs>
@@ -1383,6 +1440,7 @@ export type $LawPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
+    tenantId: number
     title: string
     shortTitle: string | null
     subcategoryShortName: string | null
@@ -1827,6 +1885,7 @@ export interface Prisma__LawClient<T, Null = never, ExtArgs extends runtime.Type
  */
 export interface LawFieldRefs {
   readonly id: Prisma.FieldRef<"Law", 'Int'>
+  readonly tenantId: Prisma.FieldRef<"Law", 'Int'>
   readonly title: Prisma.FieldRef<"Law", 'String'>
   readonly shortTitle: Prisma.FieldRef<"Law", 'String'>
   readonly subcategoryShortName: Prisma.FieldRef<"Law", 'String'>

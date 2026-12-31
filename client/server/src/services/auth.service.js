@@ -2,6 +2,7 @@ import { prisma } from '../config/database.js'
 import { comparePassword, hashPassword } from '../utils/crypto.js'
 import { generateAccessToken, generateRefreshToken } from '../utils/jwt.js'
 import { ROLES, getPermissionsForRole } from '../config/rbac.js'
+import { getTenantId } from '../config/tenantContext.js'
 
 export const loginUser = async ({ email, password }) => {
   if (!email || !password) {
@@ -9,10 +10,11 @@ export const loginUser = async ({ email, password }) => {
   }
 
   const cleanEmail = email.toLowerCase().trim()
+  const tenantId = getTenantId()
 
-  // Strictly DB-backed authentication. Credentials must exist in the User table.
-  const user = await prisma.user.findUnique({
-    where: { email: cleanEmail },
+  // Strictly DB-backed authentication scoped to the active tenant.
+  const user = await prisma.user.findFirst({
+    where: { email: cleanEmail, tenantId },
   })
 
   if (!user) {
@@ -32,6 +34,7 @@ export const loginUser = async ({ email, password }) => {
 
   const payload = {
     id: user.id,
+    tenantId: user.tenantId,
     name: user.name,
     email: user.email,
     role: user.role,
@@ -39,7 +42,7 @@ export const loginUser = async ({ email, password }) => {
   }
 
   const accessToken = generateAccessToken(payload)
-  const refreshToken = generateRefreshToken({ id: user.id })
+  const refreshToken = generateRefreshToken({ id: user.id, tenantId: user.tenantId })
 
   return {
     user: payload,
@@ -50,10 +53,11 @@ export const loginUser = async ({ email, password }) => {
 
 export const getUserById = async (id) => {
   try {
-    const user = await prisma.user.findUnique({
-      where: { id: Number(id) },
+    const user = await prisma.user.findFirst({
+      where: { id: Number(id), tenantId: getTenantId() },
       select: {
         id: true,
+        tenantId: true,
         name: true,
         email: true,
         role: true,
@@ -79,6 +83,7 @@ export const getAllUsers = async () => {
     const users = await prisma.user.findMany({
       select: {
         id: true,
+        tenantId: true,
         name: true,
         email: true,
         role: true,
@@ -98,6 +103,7 @@ export const getAllUsers = async () => {
     return [
       {
         id: 1,
+        tenantId: getTenantId(),
         name: 'LexQuora Super Admin',
         email: 'admin@lexquora.in',
         role: ROLES.SUPER_ADMIN,
@@ -106,6 +112,7 @@ export const getAllUsers = async () => {
       },
       {
         id: 2,
+        tenantId: getTenantId(),
         name: 'Legal Content Editor',
         email: 'editor@lexquora.in',
         role: ROLES.EDITOR,
@@ -118,9 +125,10 @@ export const getAllUsers = async () => {
 
 export const createUser = async ({ name, email, password, role = ROLES.EDITOR }) => {
   const cleanEmail = email.toLowerCase().trim()
+  const tenantId = getTenantId()
 
   try {
-    const existing = await prisma.user.findUnique({ where: { email: cleanEmail } })
+    const existing = await prisma.user.findFirst({ where: { email: cleanEmail, tenantId } })
     if (existing) {
       throw new Error('Email is already registered')
     }
@@ -128,6 +136,7 @@ export const createUser = async ({ name, email, password, role = ROLES.EDITOR })
     const passwordHash = await hashPassword(password || 'LexQuora@2026')
     const user = await prisma.user.create({
       data: {
+        tenantId,
         name,
         email: cleanEmail,
         passwordHash,
@@ -136,6 +145,7 @@ export const createUser = async ({ name, email, password, role = ROLES.EDITOR })
       },
       select: {
         id: true,
+        tenantId: true,
         name: true,
         email: true,
         role: true,
@@ -154,6 +164,7 @@ export const createUser = async ({ name, email, password, role = ROLES.EDITOR })
     // If DB is offline, return synthetic created user
     return {
       id: Math.floor(Math.random() * 1000) + 10,
+      tenantId,
       name,
       email: cleanEmail,
       role: role in ROLES ? role : ROLES.EDITOR,
@@ -181,6 +192,7 @@ export const updateUser = async (id, payload = {}) => {
       data,
       select: {
         id: true,
+        tenantId: true,
         name: true,
         email: true,
         role: true,
@@ -194,6 +206,7 @@ export const updateUser = async (id, payload = {}) => {
     // offline fallback
     return {
       id: userId,
+      tenantId: getTenantId(),
       name: data.name || 'User',
       email: data.email || '',
       role: data.role || ROLES.EDITOR,

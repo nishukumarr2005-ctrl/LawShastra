@@ -51,6 +51,7 @@ export const AnyNull = runtime.AnyNull
 
 
 export const ModelName = {
+  Tenant: 'Tenant',
   User: 'User',
   RefreshToken: 'RefreshToken',
   Category: 'Category',
@@ -94,8 +95,24 @@ export const TransactionIsolationLevel = runtime.makeStrictEnum({
 export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof typeof TransactionIsolationLevel]
 
 
+export const TenantScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  slug: 'slug',
+  domain: 'domain',
+  status: 'status',
+  plan: 'plan',
+  isDefault: 'isDefault',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type TenantScalarFieldEnum = (typeof TenantScalarFieldEnum)[keyof typeof TenantScalarFieldEnum]
+
+
 export const UserScalarFieldEnum = {
   id: 'id',
+  tenantId: 'tenantId',
   name: 'name',
   email: 'email',
   passwordHash: 'passwordHash',
@@ -110,6 +127,7 @@ export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof User
 
 export const RefreshTokenScalarFieldEnum = {
   id: 'id',
+  tenantId: 'tenantId',
   token: 'token',
   userId: 'userId',
   expiresAt: 'expiresAt',
@@ -122,6 +140,7 @@ export type RefreshTokenScalarFieldEnum = (typeof RefreshTokenScalarFieldEnum)[k
 
 export const CategoryScalarFieldEnum = {
   id: 'id',
+  tenantId: 'tenantId',
   name: 'name',
   slug: 'slug',
   description: 'description',
@@ -144,6 +163,7 @@ export type CategoryScalarFieldEnum = (typeof CategoryScalarFieldEnum)[keyof typ
 
 export const LawScalarFieldEnum = {
   id: 'id',
+  tenantId: 'tenantId',
   title: 'title',
   shortTitle: 'shortTitle',
   subcategoryShortName: 'subcategoryShortName',
@@ -167,6 +187,7 @@ export type LawScalarFieldEnum = (typeof LawScalarFieldEnum)[keyof typeof LawSca
 
 export const LawPdfScalarFieldEnum = {
   id: 'id',
+  tenantId: 'tenantId',
   lawId: 'lawId',
   key: 'key',
   fileName: 'fileName',
@@ -182,6 +203,7 @@ export type LawPdfScalarFieldEnum = (typeof LawPdfScalarFieldEnum)[keyof typeof 
 
 export const LawPdfPageScalarFieldEnum = {
   id: 'id',
+  tenantId: 'tenantId',
   lawPdfId: 'lawPdfId',
   pageNumber: 'pageNumber',
   key: 'key',
@@ -196,6 +218,7 @@ export type LawPdfPageScalarFieldEnum = (typeof LawPdfPageScalarFieldEnum)[keyof
 
 export const SubcategoryScalarFieldEnum = {
   id: 'id',
+  tenantId: 'tenantId',
   name: 'name',
   lawId: 'lawId',
   createdAt: 'createdAt'
@@ -206,6 +229,7 @@ export type SubcategoryScalarFieldEnum = (typeof SubcategoryScalarFieldEnum)[key
 
 export const ChapterScalarFieldEnum = {
   id: 'id',
+  tenantId: 'tenantId',
   lawId: 'lawId',
   title: 'title',
   content: 'content',
@@ -218,6 +242,7 @@ export type ChapterScalarFieldEnum = (typeof ChapterScalarFieldEnum)[keyof typeo
 
 export const CourseScalarFieldEnum = {
   id: 'id',
+  tenantId: 'tenantId',
   title: 'title',
   category: 'category',
   level: 'level',
@@ -233,6 +258,7 @@ export type CourseScalarFieldEnum = (typeof CourseScalarFieldEnum)[keyof typeof 
 
 export const AuditLogScalarFieldEnum = {
   id: 'id',
+  tenantId: 'tenantId',
   userId: 'userId',
   action: 'action',
   entity: 'entity',
@@ -247,6 +273,7 @@ export type AuditLogScalarFieldEnum = (typeof AuditLogScalarFieldEnum)[keyof typ
 
 export const ApiKeyScalarFieldEnum = {
   id: 'id',
+  tenantId: 'tenantId',
   name: 'name',
   keyHash: 'keyHash',
   createdAt: 'createdAt',
@@ -258,6 +285,7 @@ export type ApiKeyScalarFieldEnum = (typeof ApiKeyScalarFieldEnum)[keyof typeof 
 
 export const CmsSubcategoryScalarFieldEnum = {
   id: 'id',
+  tenantId: 'tenantId',
   name: 'name',
   slug: 'slug',
   categoryId: 'categoryId',
@@ -271,6 +299,7 @@ export type CmsSubcategoryScalarFieldEnum = (typeof CmsSubcategoryScalarFieldEnu
 
 export const ArticleScalarFieldEnum = {
   id: 'id',
+  tenantId: 'tenantId',
   title: 'title',
   slug: 'slug',
   categoryId: 'categoryId',
@@ -289,6 +318,7 @@ export type ArticleScalarFieldEnum = (typeof ArticleScalarFieldEnum)[keyof typeo
 
 export const PageScalarFieldEnum = {
   id: 'id',
+  tenantId: 'tenantId',
   title: 'title',
   slug: 'slug',
   status: 'status',
@@ -303,6 +333,7 @@ export type PageScalarFieldEnum = (typeof PageScalarFieldEnum)[keyof typeof Page
 
 export const MediaScalarFieldEnum = {
   id: 'id',
+  tenantId: 'tenantId',
   name: 'name',
   type: 'type',
   url: 'url',
@@ -316,6 +347,7 @@ export type MediaScalarFieldEnum = (typeof MediaScalarFieldEnum)[keyof typeof Me
 
 export const TagScalarFieldEnum = {
   id: 'id',
+  tenantId: 'tenantId',
   name: 'name',
   slug: 'slug',
   usage: 'usage',
@@ -328,6 +360,7 @@ export type TagScalarFieldEnum = (typeof TagScalarFieldEnum)[keyof typeof TagSca
 
 export const HomepageBlockScalarFieldEnum = {
   id: 'id',
+  tenantId: 'tenantId',
   title: 'title',
   type: 'type',
   enabled: 'enabled',
@@ -342,6 +375,7 @@ export type HomepageBlockScalarFieldEnum = (typeof HomepageBlockScalarFieldEnum)
 
 export const BannerScalarFieldEnum = {
   id: 'id',
+  tenantId: 'tenantId',
   title: 'title',
   location: 'location',
   status: 'status',
@@ -361,6 +395,7 @@ export type BannerScalarFieldEnum = (typeof BannerScalarFieldEnum)[keyof typeof 
 
 export const MenuItemScalarFieldEnum = {
   id: 'id',
+  tenantId: 'tenantId',
   label: 'label',
   path: 'path',
   location: 'location',
@@ -376,6 +411,7 @@ export type MenuItemScalarFieldEnum = (typeof MenuItemScalarFieldEnum)[keyof typ
 
 export const VisibilityRuleScalarFieldEnum = {
   id: 'id',
+  tenantId: 'tenantId',
   component: 'component',
   desktop: 'desktop',
   tablet: 'tablet',
@@ -390,6 +426,7 @@ export type VisibilityRuleScalarFieldEnum = (typeof VisibilityRuleScalarFieldEnu
 
 export const SeoEntryScalarFieldEnum = {
   id: 'id',
+  tenantId: 'tenantId',
   path: 'path',
   title: 'title',
   description: 'description',
@@ -406,6 +443,7 @@ export type SeoEntryScalarFieldEnum = (typeof SeoEntryScalarFieldEnum)[keyof typ
 
 export const AdminRoleScalarFieldEnum = {
   id: 'id',
+  tenantId: 'tenantId',
   name: 'name',
   description: 'description',
   permissions: 'permissions',
@@ -418,6 +456,7 @@ export type AdminRoleScalarFieldEnum = (typeof AdminRoleScalarFieldEnum)[keyof t
 
 export const FeatureFlagScalarFieldEnum = {
   id: 'id',
+  tenantId: 'tenantId',
   key: 'key',
   label: 'label',
   enabled: 'enabled',
@@ -431,6 +470,7 @@ export type FeatureFlagScalarFieldEnum = (typeof FeatureFlagScalarFieldEnum)[key
 
 export const SiteSettingScalarFieldEnum = {
   id: 'id',
+  tenantId: 'tenantId',
   siteName: 'siteName',
   tagline: 'tagline',
   supportEmail: 'supportEmail',
@@ -453,6 +493,7 @@ export type SiteSettingScalarFieldEnum = (typeof SiteSettingScalarFieldEnum)[key
 
 export const AdminActivityLogScalarFieldEnum = {
   id: 'id',
+  tenantId: 'tenantId',
   actor: 'actor',
   action: 'action',
   target: 'target',
@@ -465,6 +506,7 @@ export type AdminActivityLogScalarFieldEnum = (typeof AdminActivityLogScalarFiel
 
 export const NotificationScalarFieldEnum = {
   id: 'id',
+  tenantId: 'tenantId',
   title: 'title',
   message: 'message',
   channel: 'channel',
@@ -477,6 +519,7 @@ export type NotificationScalarFieldEnum = (typeof NotificationScalarFieldEnum)[k
 
 export const BackupScalarFieldEnum = {
   id: 'id',
+  tenantId: 'tenantId',
   label: 'label',
   size: 'size',
   status: 'status',
@@ -488,6 +531,7 @@ export type BackupScalarFieldEnum = (typeof BackupScalarFieldEnum)[keyof typeof 
 
 export const MaintenanceTaskScalarFieldEnum = {
   id: 'id',
+  tenantId: 'tenantId',
   name: 'name',
   schedule: 'schedule',
   lastRun: 'lastRun',

@@ -28,16 +28,19 @@ export type AggregateSubcategory = {
 
 export type SubcategoryAvgAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   lawId: number | null
 }
 
 export type SubcategorySumAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   lawId: number | null
 }
 
 export type SubcategoryMinAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   name: string | null
   lawId: number | null
   createdAt: Date | null
@@ -45,6 +48,7 @@ export type SubcategoryMinAggregateOutputType = {
 
 export type SubcategoryMaxAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   name: string | null
   lawId: number | null
   createdAt: Date | null
@@ -52,6 +56,7 @@ export type SubcategoryMaxAggregateOutputType = {
 
 export type SubcategoryCountAggregateOutputType = {
   id: number
+  tenantId: number
   name: number
   lawId: number
   createdAt: number
@@ -61,16 +66,19 @@ export type SubcategoryCountAggregateOutputType = {
 
 export type SubcategoryAvgAggregateInputType = {
   id?: true
+  tenantId?: true
   lawId?: true
 }
 
 export type SubcategorySumAggregateInputType = {
   id?: true
+  tenantId?: true
   lawId?: true
 }
 
 export type SubcategoryMinAggregateInputType = {
   id?: true
+  tenantId?: true
   name?: true
   lawId?: true
   createdAt?: true
@@ -78,6 +86,7 @@ export type SubcategoryMinAggregateInputType = {
 
 export type SubcategoryMaxAggregateInputType = {
   id?: true
+  tenantId?: true
   name?: true
   lawId?: true
   createdAt?: true
@@ -85,6 +94,7 @@ export type SubcategoryMaxAggregateInputType = {
 
 export type SubcategoryCountAggregateInputType = {
   id?: true
+  tenantId?: true
   name?: true
   lawId?: true
   createdAt?: true
@@ -179,6 +189,7 @@ export type SubcategoryGroupByArgs<ExtArgs extends runtime.Types.Extensions.Inte
 
 export type SubcategoryGroupByOutputType = {
   id: number
+  tenantId: number
   name: string
   lawId: number
   createdAt: Date
@@ -209,6 +220,7 @@ export type SubcategoryWhereInput = {
   OR?: Prisma.SubcategoryWhereInput[]
   NOT?: Prisma.SubcategoryWhereInput | Prisma.SubcategoryWhereInput[]
   id?: Prisma.IntFilter<"Subcategory"> | number
+  tenantId?: Prisma.IntFilter<"Subcategory"> | number
   name?: Prisma.StringFilter<"Subcategory"> | string
   lawId?: Prisma.IntFilter<"Subcategory"> | number
   createdAt?: Prisma.DateTimeFilter<"Subcategory"> | Date | string
@@ -217,6 +229,7 @@ export type SubcategoryWhereInput = {
 
 export type SubcategoryOrderByWithRelationInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   lawId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -229,6 +242,7 @@ export type SubcategoryWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.SubcategoryWhereInput | Prisma.SubcategoryWhereInput[]
   OR?: Prisma.SubcategoryWhereInput[]
   NOT?: Prisma.SubcategoryWhereInput | Prisma.SubcategoryWhereInput[]
+  tenantId?: Prisma.IntFilter<"Subcategory"> | number
   name?: Prisma.StringFilter<"Subcategory"> | string
   lawId?: Prisma.IntFilter<"Subcategory"> | number
   createdAt?: Prisma.DateTimeFilter<"Subcategory"> | Date | string
@@ -237,6 +251,7 @@ export type SubcategoryWhereUniqueInput = Prisma.AtLeast<{
 
 export type SubcategoryOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   lawId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -252,12 +267,14 @@ export type SubcategoryScalarWhereWithAggregatesInput = {
   OR?: Prisma.SubcategoryScalarWhereWithAggregatesInput[]
   NOT?: Prisma.SubcategoryScalarWhereWithAggregatesInput | Prisma.SubcategoryScalarWhereWithAggregatesInput[]
   id?: Prisma.IntWithAggregatesFilter<"Subcategory"> | number
+  tenantId?: Prisma.IntWithAggregatesFilter<"Subcategory"> | number
   name?: Prisma.StringWithAggregatesFilter<"Subcategory"> | string
   lawId?: Prisma.IntWithAggregatesFilter<"Subcategory"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Subcategory"> | Date | string
 }
 
 export type SubcategoryCreateInput = {
+  tenantId?: number
   name: string
   createdAt?: Date | string
   law: Prisma.LawCreateNestedOneWithoutSubcategoriesInput
@@ -265,12 +282,14 @@ export type SubcategoryCreateInput = {
 
 export type SubcategoryUncheckedCreateInput = {
   id?: number
+  tenantId?: number
   name: string
   lawId: number
   createdAt?: Date | string
 }
 
 export type SubcategoryUpdateInput = {
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   law?: Prisma.LawUpdateOneRequiredWithoutSubcategoriesNestedInput
@@ -278,6 +297,7 @@ export type SubcategoryUpdateInput = {
 
 export type SubcategoryUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   lawId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -285,18 +305,21 @@ export type SubcategoryUncheckedUpdateInput = {
 
 export type SubcategoryCreateManyInput = {
   id?: number
+  tenantId?: number
   name: string
   lawId: number
   createdAt?: Date | string
 }
 
 export type SubcategoryUpdateManyMutationInput = {
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type SubcategoryUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   lawId?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -319,6 +342,7 @@ export type SubcategoryLawIdNameCompoundUniqueInput = {
 
 export type SubcategoryCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   lawId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -326,11 +350,13 @@ export type SubcategoryCountOrderByAggregateInput = {
 
 export type SubcategoryAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   lawId?: Prisma.SortOrder
 }
 
 export type SubcategoryMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   lawId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -338,6 +364,7 @@ export type SubcategoryMaxOrderByAggregateInput = {
 
 export type SubcategoryMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   name?: Prisma.SortOrder
   lawId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -345,6 +372,7 @@ export type SubcategoryMinOrderByAggregateInput = {
 
 export type SubcategorySumOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   lawId?: Prisma.SortOrder
 }
 
@@ -391,12 +419,14 @@ export type SubcategoryUncheckedUpdateManyWithoutLawNestedInput = {
 }
 
 export type SubcategoryCreateWithoutLawInput = {
+  tenantId?: number
   name: string
   createdAt?: Date | string
 }
 
 export type SubcategoryUncheckedCreateWithoutLawInput = {
   id?: number
+  tenantId?: number
   name: string
   createdAt?: Date | string
 }
@@ -431,6 +461,7 @@ export type SubcategoryScalarWhereInput = {
   OR?: Prisma.SubcategoryScalarWhereInput[]
   NOT?: Prisma.SubcategoryScalarWhereInput | Prisma.SubcategoryScalarWhereInput[]
   id?: Prisma.IntFilter<"Subcategory"> | number
+  tenantId?: Prisma.IntFilter<"Subcategory"> | number
   name?: Prisma.StringFilter<"Subcategory"> | string
   lawId?: Prisma.IntFilter<"Subcategory"> | number
   createdAt?: Prisma.DateTimeFilter<"Subcategory"> | Date | string
@@ -438,23 +469,27 @@ export type SubcategoryScalarWhereInput = {
 
 export type SubcategoryCreateManyLawInput = {
   id?: number
+  tenantId?: number
   name: string
   createdAt?: Date | string
 }
 
 export type SubcategoryUpdateWithoutLawInput = {
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type SubcategoryUncheckedUpdateWithoutLawInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type SubcategoryUncheckedUpdateManyWithoutLawInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   name?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -463,6 +498,7 @@ export type SubcategoryUncheckedUpdateManyWithoutLawInput = {
 
 export type SubcategorySelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   name?: boolean
   lawId?: boolean
   createdAt?: boolean
@@ -471,6 +507,7 @@ export type SubcategorySelect<ExtArgs extends runtime.Types.Extensions.InternalA
 
 export type SubcategorySelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   name?: boolean
   lawId?: boolean
   createdAt?: boolean
@@ -479,6 +516,7 @@ export type SubcategorySelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
 
 export type SubcategorySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   name?: boolean
   lawId?: boolean
   createdAt?: boolean
@@ -487,12 +525,13 @@ export type SubcategorySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
 
 export type SubcategorySelectScalar = {
   id?: boolean
+  tenantId?: boolean
   name?: boolean
   lawId?: boolean
   createdAt?: boolean
 }
 
-export type SubcategoryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "lawId" | "createdAt", ExtArgs["result"]["subcategory"]>
+export type SubcategoryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "name" | "lawId" | "createdAt", ExtArgs["result"]["subcategory"]>
 export type SubcategoryInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   law?: boolean | Prisma.LawDefaultArgs<ExtArgs>
 }
@@ -510,6 +549,7 @@ export type $SubcategoryPayload<ExtArgs extends runtime.Types.Extensions.Interna
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
+    tenantId: number
     name: string
     lawId: number
     createdAt: Date
@@ -938,6 +978,7 @@ export interface Prisma__SubcategoryClient<T, Null = never, ExtArgs extends runt
  */
 export interface SubcategoryFieldRefs {
   readonly id: Prisma.FieldRef<"Subcategory", 'Int'>
+  readonly tenantId: Prisma.FieldRef<"Subcategory", 'Int'>
   readonly name: Prisma.FieldRef<"Subcategory", 'String'>
   readonly lawId: Prisma.FieldRef<"Subcategory", 'Int'>
   readonly createdAt: Prisma.FieldRef<"Subcategory", 'DateTime'>

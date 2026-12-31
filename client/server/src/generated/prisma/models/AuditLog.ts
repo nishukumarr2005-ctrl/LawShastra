@@ -28,18 +28,21 @@ export type AggregateAuditLog = {
 
 export type AuditLogAvgAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   userId: number | null
   entityId: number | null
 }
 
 export type AuditLogSumAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   userId: number | null
   entityId: number | null
 }
 
 export type AuditLogMinAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   userId: number | null
   action: string | null
   entity: string | null
@@ -51,6 +54,7 @@ export type AuditLogMinAggregateOutputType = {
 
 export type AuditLogMaxAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   userId: number | null
   action: string | null
   entity: string | null
@@ -62,6 +66,7 @@ export type AuditLogMaxAggregateOutputType = {
 
 export type AuditLogCountAggregateOutputType = {
   id: number
+  tenantId: number
   userId: number
   action: number
   entity: number
@@ -75,18 +80,21 @@ export type AuditLogCountAggregateOutputType = {
 
 export type AuditLogAvgAggregateInputType = {
   id?: true
+  tenantId?: true
   userId?: true
   entityId?: true
 }
 
 export type AuditLogSumAggregateInputType = {
   id?: true
+  tenantId?: true
   userId?: true
   entityId?: true
 }
 
 export type AuditLogMinAggregateInputType = {
   id?: true
+  tenantId?: true
   userId?: true
   action?: true
   entity?: true
@@ -98,6 +106,7 @@ export type AuditLogMinAggregateInputType = {
 
 export type AuditLogMaxAggregateInputType = {
   id?: true
+  tenantId?: true
   userId?: true
   action?: true
   entity?: true
@@ -109,6 +118,7 @@ export type AuditLogMaxAggregateInputType = {
 
 export type AuditLogCountAggregateInputType = {
   id?: true
+  tenantId?: true
   userId?: true
   action?: true
   entity?: true
@@ -207,6 +217,7 @@ export type AuditLogGroupByArgs<ExtArgs extends runtime.Types.Extensions.Interna
 
 export type AuditLogGroupByOutputType = {
   id: number
+  tenantId: number
   userId: number | null
   action: string
   entity: string
@@ -241,6 +252,7 @@ export type AuditLogWhereInput = {
   OR?: Prisma.AuditLogWhereInput[]
   NOT?: Prisma.AuditLogWhereInput | Prisma.AuditLogWhereInput[]
   id?: Prisma.IntFilter<"AuditLog"> | number
+  tenantId?: Prisma.IntFilter<"AuditLog"> | number
   userId?: Prisma.IntNullableFilter<"AuditLog"> | number | null
   action?: Prisma.StringFilter<"AuditLog"> | string
   entity?: Prisma.StringFilter<"AuditLog"> | string
@@ -253,6 +265,7 @@ export type AuditLogWhereInput = {
 
 export type AuditLogOrderByWithRelationInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   userId?: Prisma.SortOrderInput | Prisma.SortOrder
   action?: Prisma.SortOrder
   entity?: Prisma.SortOrder
@@ -268,6 +281,7 @@ export type AuditLogWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.AuditLogWhereInput | Prisma.AuditLogWhereInput[]
   OR?: Prisma.AuditLogWhereInput[]
   NOT?: Prisma.AuditLogWhereInput | Prisma.AuditLogWhereInput[]
+  tenantId?: Prisma.IntFilter<"AuditLog"> | number
   userId?: Prisma.IntNullableFilter<"AuditLog"> | number | null
   action?: Prisma.StringFilter<"AuditLog"> | string
   entity?: Prisma.StringFilter<"AuditLog"> | string
@@ -280,6 +294,7 @@ export type AuditLogWhereUniqueInput = Prisma.AtLeast<{
 
 export type AuditLogOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   userId?: Prisma.SortOrderInput | Prisma.SortOrder
   action?: Prisma.SortOrder
   entity?: Prisma.SortOrder
@@ -299,6 +314,7 @@ export type AuditLogScalarWhereWithAggregatesInput = {
   OR?: Prisma.AuditLogScalarWhereWithAggregatesInput[]
   NOT?: Prisma.AuditLogScalarWhereWithAggregatesInput | Prisma.AuditLogScalarWhereWithAggregatesInput[]
   id?: Prisma.IntWithAggregatesFilter<"AuditLog"> | number
+  tenantId?: Prisma.IntWithAggregatesFilter<"AuditLog"> | number
   userId?: Prisma.IntNullableWithAggregatesFilter<"AuditLog"> | number | null
   action?: Prisma.StringWithAggregatesFilter<"AuditLog"> | string
   entity?: Prisma.StringWithAggregatesFilter<"AuditLog"> | string
@@ -309,6 +325,7 @@ export type AuditLogScalarWhereWithAggregatesInput = {
 }
 
 export type AuditLogCreateInput = {
+  tenantId?: number
   action: string
   entity: string
   entityId?: number | null
@@ -320,6 +337,7 @@ export type AuditLogCreateInput = {
 
 export type AuditLogUncheckedCreateInput = {
   id?: number
+  tenantId?: number
   userId?: number | null
   action: string
   entity: string
@@ -330,6 +348,7 @@ export type AuditLogUncheckedCreateInput = {
 }
 
 export type AuditLogUpdateInput = {
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   action?: Prisma.StringFieldUpdateOperationsInput | string
   entity?: Prisma.StringFieldUpdateOperationsInput | string
   entityId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -341,6 +360,7 @@ export type AuditLogUpdateInput = {
 
 export type AuditLogUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   action?: Prisma.StringFieldUpdateOperationsInput | string
   entity?: Prisma.StringFieldUpdateOperationsInput | string
@@ -352,6 +372,7 @@ export type AuditLogUncheckedUpdateInput = {
 
 export type AuditLogCreateManyInput = {
   id?: number
+  tenantId?: number
   userId?: number | null
   action: string
   entity: string
@@ -362,6 +383,7 @@ export type AuditLogCreateManyInput = {
 }
 
 export type AuditLogUpdateManyMutationInput = {
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   action?: Prisma.StringFieldUpdateOperationsInput | string
   entity?: Prisma.StringFieldUpdateOperationsInput | string
   entityId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -372,6 +394,7 @@ export type AuditLogUpdateManyMutationInput = {
 
 export type AuditLogUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   userId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   action?: Prisma.StringFieldUpdateOperationsInput | string
   entity?: Prisma.StringFieldUpdateOperationsInput | string
@@ -393,6 +416,7 @@ export type AuditLogOrderByRelationAggregateInput = {
 
 export type AuditLogCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   action?: Prisma.SortOrder
   entity?: Prisma.SortOrder
@@ -404,12 +428,14 @@ export type AuditLogCountOrderByAggregateInput = {
 
 export type AuditLogAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   entityId?: Prisma.SortOrder
 }
 
 export type AuditLogMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   action?: Prisma.SortOrder
   entity?: Prisma.SortOrder
@@ -421,6 +447,7 @@ export type AuditLogMaxOrderByAggregateInput = {
 
 export type AuditLogMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   action?: Prisma.SortOrder
   entity?: Prisma.SortOrder
@@ -432,6 +459,7 @@ export type AuditLogMinOrderByAggregateInput = {
 
 export type AuditLogSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   entityId?: Prisma.SortOrder
 }
@@ -479,6 +507,7 @@ export type AuditLogUncheckedUpdateManyWithoutUserNestedInput = {
 }
 
 export type AuditLogCreateWithoutUserInput = {
+  tenantId?: number
   action: string
   entity: string
   entityId?: number | null
@@ -489,6 +518,7 @@ export type AuditLogCreateWithoutUserInput = {
 
 export type AuditLogUncheckedCreateWithoutUserInput = {
   id?: number
+  tenantId?: number
   action: string
   entity: string
   entityId?: number | null
@@ -527,6 +557,7 @@ export type AuditLogScalarWhereInput = {
   OR?: Prisma.AuditLogScalarWhereInput[]
   NOT?: Prisma.AuditLogScalarWhereInput | Prisma.AuditLogScalarWhereInput[]
   id?: Prisma.IntFilter<"AuditLog"> | number
+  tenantId?: Prisma.IntFilter<"AuditLog"> | number
   userId?: Prisma.IntNullableFilter<"AuditLog"> | number | null
   action?: Prisma.StringFilter<"AuditLog"> | string
   entity?: Prisma.StringFilter<"AuditLog"> | string
@@ -538,6 +569,7 @@ export type AuditLogScalarWhereInput = {
 
 export type AuditLogCreateManyUserInput = {
   id?: number
+  tenantId?: number
   action: string
   entity: string
   entityId?: number | null
@@ -547,6 +579,7 @@ export type AuditLogCreateManyUserInput = {
 }
 
 export type AuditLogUpdateWithoutUserInput = {
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   action?: Prisma.StringFieldUpdateOperationsInput | string
   entity?: Prisma.StringFieldUpdateOperationsInput | string
   entityId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -557,6 +590,7 @@ export type AuditLogUpdateWithoutUserInput = {
 
 export type AuditLogUncheckedUpdateWithoutUserInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   action?: Prisma.StringFieldUpdateOperationsInput | string
   entity?: Prisma.StringFieldUpdateOperationsInput | string
   entityId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -567,6 +601,7 @@ export type AuditLogUncheckedUpdateWithoutUserInput = {
 
 export type AuditLogUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   action?: Prisma.StringFieldUpdateOperationsInput | string
   entity?: Prisma.StringFieldUpdateOperationsInput | string
   entityId?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -579,6 +614,7 @@ export type AuditLogUncheckedUpdateManyWithoutUserInput = {
 
 export type AuditLogSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   userId?: boolean
   action?: boolean
   entity?: boolean
@@ -591,6 +627,7 @@ export type AuditLogSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
 
 export type AuditLogSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   userId?: boolean
   action?: boolean
   entity?: boolean
@@ -603,6 +640,7 @@ export type AuditLogSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
 
 export type AuditLogSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   userId?: boolean
   action?: boolean
   entity?: boolean
@@ -615,6 +653,7 @@ export type AuditLogSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
 
 export type AuditLogSelectScalar = {
   id?: boolean
+  tenantId?: boolean
   userId?: boolean
   action?: boolean
   entity?: boolean
@@ -624,7 +663,7 @@ export type AuditLogSelectScalar = {
   createdAt?: boolean
 }
 
-export type AuditLogOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "action" | "entity" | "entityId" | "details" | "ipAddress" | "createdAt", ExtArgs["result"]["auditLog"]>
+export type AuditLogOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "userId" | "action" | "entity" | "entityId" | "details" | "ipAddress" | "createdAt", ExtArgs["result"]["auditLog"]>
 export type AuditLogInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.AuditLog$userArgs<ExtArgs>
 }
@@ -642,6 +681,7 @@ export type $AuditLogPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
+    tenantId: number
     userId: number | null
     action: string
     entity: string
@@ -1074,6 +1114,7 @@ export interface Prisma__AuditLogClient<T, Null = never, ExtArgs extends runtime
  */
 export interface AuditLogFieldRefs {
   readonly id: Prisma.FieldRef<"AuditLog", 'Int'>
+  readonly tenantId: Prisma.FieldRef<"AuditLog", 'Int'>
   readonly userId: Prisma.FieldRef<"AuditLog", 'Int'>
   readonly action: Prisma.FieldRef<"AuditLog", 'String'>
   readonly entity: Prisma.FieldRef<"AuditLog", 'String'>

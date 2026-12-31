@@ -28,14 +28,17 @@ export type AggregateVisibilityRule = {
 
 export type VisibilityRuleAvgAggregateOutputType = {
   id: number | null
+  tenantId: number | null
 }
 
 export type VisibilityRuleSumAggregateOutputType = {
   id: number | null
+  tenantId: number | null
 }
 
 export type VisibilityRuleMinAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   component: string | null
   desktop: boolean | null
   tablet: boolean | null
@@ -47,6 +50,7 @@ export type VisibilityRuleMinAggregateOutputType = {
 
 export type VisibilityRuleMaxAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   component: string | null
   desktop: boolean | null
   tablet: boolean | null
@@ -58,6 +62,7 @@ export type VisibilityRuleMaxAggregateOutputType = {
 
 export type VisibilityRuleCountAggregateOutputType = {
   id: number
+  tenantId: number
   component: number
   desktop: number
   tablet: number
@@ -71,14 +76,17 @@ export type VisibilityRuleCountAggregateOutputType = {
 
 export type VisibilityRuleAvgAggregateInputType = {
   id?: true
+  tenantId?: true
 }
 
 export type VisibilityRuleSumAggregateInputType = {
   id?: true
+  tenantId?: true
 }
 
 export type VisibilityRuleMinAggregateInputType = {
   id?: true
+  tenantId?: true
   component?: true
   desktop?: true
   tablet?: true
@@ -90,6 +98,7 @@ export type VisibilityRuleMinAggregateInputType = {
 
 export type VisibilityRuleMaxAggregateInputType = {
   id?: true
+  tenantId?: true
   component?: true
   desktop?: true
   tablet?: true
@@ -101,6 +110,7 @@ export type VisibilityRuleMaxAggregateInputType = {
 
 export type VisibilityRuleCountAggregateInputType = {
   id?: true
+  tenantId?: true
   component?: true
   desktop?: true
   tablet?: true
@@ -199,6 +209,7 @@ export type VisibilityRuleGroupByArgs<ExtArgs extends runtime.Types.Extensions.I
 
 export type VisibilityRuleGroupByOutputType = {
   id: number
+  tenantId: number
   component: string
   desktop: boolean
   tablet: boolean
@@ -233,6 +244,7 @@ export type VisibilityRuleWhereInput = {
   OR?: Prisma.VisibilityRuleWhereInput[]
   NOT?: Prisma.VisibilityRuleWhereInput | Prisma.VisibilityRuleWhereInput[]
   id?: Prisma.IntFilter<"VisibilityRule"> | number
+  tenantId?: Prisma.IntFilter<"VisibilityRule"> | number
   component?: Prisma.StringFilter<"VisibilityRule"> | string
   desktop?: Prisma.BoolFilter<"VisibilityRule"> | boolean
   tablet?: Prisma.BoolFilter<"VisibilityRule"> | boolean
@@ -244,6 +256,7 @@ export type VisibilityRuleWhereInput = {
 
 export type VisibilityRuleOrderByWithRelationInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   component?: Prisma.SortOrder
   desktop?: Prisma.SortOrder
   tablet?: Prisma.SortOrder
@@ -258,6 +271,7 @@ export type VisibilityRuleWhereUniqueInput = Prisma.AtLeast<{
   AND?: Prisma.VisibilityRuleWhereInput | Prisma.VisibilityRuleWhereInput[]
   OR?: Prisma.VisibilityRuleWhereInput[]
   NOT?: Prisma.VisibilityRuleWhereInput | Prisma.VisibilityRuleWhereInput[]
+  tenantId?: Prisma.IntFilter<"VisibilityRule"> | number
   component?: Prisma.StringFilter<"VisibilityRule"> | string
   desktop?: Prisma.BoolFilter<"VisibilityRule"> | boolean
   tablet?: Prisma.BoolFilter<"VisibilityRule"> | boolean
@@ -269,6 +283,7 @@ export type VisibilityRuleWhereUniqueInput = Prisma.AtLeast<{
 
 export type VisibilityRuleOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   component?: Prisma.SortOrder
   desktop?: Prisma.SortOrder
   tablet?: Prisma.SortOrder
@@ -288,6 +303,7 @@ export type VisibilityRuleScalarWhereWithAggregatesInput = {
   OR?: Prisma.VisibilityRuleScalarWhereWithAggregatesInput[]
   NOT?: Prisma.VisibilityRuleScalarWhereWithAggregatesInput | Prisma.VisibilityRuleScalarWhereWithAggregatesInput[]
   id?: Prisma.IntWithAggregatesFilter<"VisibilityRule"> | number
+  tenantId?: Prisma.IntWithAggregatesFilter<"VisibilityRule"> | number
   component?: Prisma.StringWithAggregatesFilter<"VisibilityRule"> | string
   desktop?: Prisma.BoolWithAggregatesFilter<"VisibilityRule"> | boolean
   tablet?: Prisma.BoolWithAggregatesFilter<"VisibilityRule"> | boolean
@@ -298,6 +314,7 @@ export type VisibilityRuleScalarWhereWithAggregatesInput = {
 }
 
 export type VisibilityRuleCreateInput = {
+  tenantId?: number
   component: string
   desktop?: boolean
   tablet?: boolean
@@ -309,6 +326,7 @@ export type VisibilityRuleCreateInput = {
 
 export type VisibilityRuleUncheckedCreateInput = {
   id?: number
+  tenantId?: number
   component: string
   desktop?: boolean
   tablet?: boolean
@@ -319,6 +337,7 @@ export type VisibilityRuleUncheckedCreateInput = {
 }
 
 export type VisibilityRuleUpdateInput = {
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   component?: Prisma.StringFieldUpdateOperationsInput | string
   desktop?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tablet?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -330,6 +349,7 @@ export type VisibilityRuleUpdateInput = {
 
 export type VisibilityRuleUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   component?: Prisma.StringFieldUpdateOperationsInput | string
   desktop?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tablet?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -341,6 +361,7 @@ export type VisibilityRuleUncheckedUpdateInput = {
 
 export type VisibilityRuleCreateManyInput = {
   id?: number
+  tenantId?: number
   component: string
   desktop?: boolean
   tablet?: boolean
@@ -351,6 +372,7 @@ export type VisibilityRuleCreateManyInput = {
 }
 
 export type VisibilityRuleUpdateManyMutationInput = {
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   component?: Prisma.StringFieldUpdateOperationsInput | string
   desktop?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tablet?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -362,6 +384,7 @@ export type VisibilityRuleUpdateManyMutationInput = {
 
 export type VisibilityRuleUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   component?: Prisma.StringFieldUpdateOperationsInput | string
   desktop?: Prisma.BoolFieldUpdateOperationsInput | boolean
   tablet?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -373,6 +396,7 @@ export type VisibilityRuleUncheckedUpdateManyInput = {
 
 export type VisibilityRuleCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   component?: Prisma.SortOrder
   desktop?: Prisma.SortOrder
   tablet?: Prisma.SortOrder
@@ -384,10 +408,12 @@ export type VisibilityRuleCountOrderByAggregateInput = {
 
 export type VisibilityRuleAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
 }
 
 export type VisibilityRuleMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   component?: Prisma.SortOrder
   desktop?: Prisma.SortOrder
   tablet?: Prisma.SortOrder
@@ -399,6 +425,7 @@ export type VisibilityRuleMaxOrderByAggregateInput = {
 
 export type VisibilityRuleMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   component?: Prisma.SortOrder
   desktop?: Prisma.SortOrder
   tablet?: Prisma.SortOrder
@@ -410,12 +437,14 @@ export type VisibilityRuleMinOrderByAggregateInput = {
 
 export type VisibilityRuleSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
 }
 
 
 
 export type VisibilityRuleSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   component?: boolean
   desktop?: boolean
   tablet?: boolean
@@ -427,6 +456,7 @@ export type VisibilityRuleSelect<ExtArgs extends runtime.Types.Extensions.Intern
 
 export type VisibilityRuleSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   component?: boolean
   desktop?: boolean
   tablet?: boolean
@@ -438,6 +468,7 @@ export type VisibilityRuleSelectCreateManyAndReturn<ExtArgs extends runtime.Type
 
 export type VisibilityRuleSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   component?: boolean
   desktop?: boolean
   tablet?: boolean
@@ -449,6 +480,7 @@ export type VisibilityRuleSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
 
 export type VisibilityRuleSelectScalar = {
   id?: boolean
+  tenantId?: boolean
   component?: boolean
   desktop?: boolean
   tablet?: boolean
@@ -458,13 +490,14 @@ export type VisibilityRuleSelectScalar = {
   updatedAt?: boolean
 }
 
-export type VisibilityRuleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "component" | "desktop" | "tablet" | "mobile" | "note" | "createdAt" | "updatedAt", ExtArgs["result"]["visibilityRule"]>
+export type VisibilityRuleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "component" | "desktop" | "tablet" | "mobile" | "note" | "createdAt" | "updatedAt", ExtArgs["result"]["visibilityRule"]>
 
 export type $VisibilityRulePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "VisibilityRule"
   objects: {}
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
+    tenantId: number
     component: string
     desktop: boolean
     tablet: boolean
@@ -896,6 +929,7 @@ export interface Prisma__VisibilityRuleClient<T, Null = never, ExtArgs extends r
  */
 export interface VisibilityRuleFieldRefs {
   readonly id: Prisma.FieldRef<"VisibilityRule", 'Int'>
+  readonly tenantId: Prisma.FieldRef<"VisibilityRule", 'Int'>
   readonly component: Prisma.FieldRef<"VisibilityRule", 'String'>
   readonly desktop: Prisma.FieldRef<"VisibilityRule", 'Boolean'>
   readonly tablet: Prisma.FieldRef<"VisibilityRule", 'Boolean'>

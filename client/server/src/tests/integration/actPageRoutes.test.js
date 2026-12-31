@@ -62,7 +62,8 @@ describe('Rendered PDF page image routes', () => {
 
     expect(upload.status).toBe(201)
     const { key, url } = upload.body.data
-    expect(key).toMatch(/^page-[a-z0-9-]{36}\.webp$/)
+    // New uploads are tenant-namespaced (t<id>:...) to isolate assets per tenant.
+    expect(key).toMatch(/^(?:t\d+:)?page-[a-z0-9-]{36}\.webp$/)
     expect(url).toBe(`/public/act-pages/${key}`)
 
     const read = await request(app).get(`/api/v1${url}`)

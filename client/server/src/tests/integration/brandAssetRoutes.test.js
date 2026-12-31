@@ -65,7 +65,8 @@ describe('Uploaded brand logo / favicon routes', () => {
 
     expect(upload.status).toBe(201)
     const { key, url } = upload.body.data
-    expect(key).toMatch(/^logo-[a-z0-9-]{36}\.png$/)
+    // New uploads are tenant-namespaced (t<id>:...) to isolate brand assets per tenant.
+    expect(key).toMatch(/^(?:t\d+:)?logo-[a-z0-9-]{36}\.png$/)
     expect(url).toBe(`/public/assets/${key}`)
 
     const read = await request(app).get(`/api/v1${url}`)
@@ -83,7 +84,7 @@ describe('Uploaded brand logo / favicon routes', () => {
       .set('Authorization', `Bearer ${token}`)
       .send(safeSvg)
     expect(ok.status).toBe(201)
-    expect(ok.body.data.key).toMatch(/^logo-[a-z0-9-]{36}\.svg$/)
+    expect(ok.body.data.key).toMatch(/^(?:t\d+:)?logo-[a-z0-9-]{36}\.svg$/)
     const read = await request(app).get(`/api/v1${ok.body.data.url}`)
     expect(read.status).toBe(200)
     expect(read.headers['content-type']).toContain('image/svg+xml')

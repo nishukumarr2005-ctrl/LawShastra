@@ -28,6 +28,7 @@ import { UsersPage } from '@/features/admin/users/pages/UsersPage'
 import { RolesPage } from '@/features/admin/users/pages/RolesPage'
 import { FeatureFlagsPage } from '@/features/admin/system/pages/FeatureFlagsPage'
 import { WebsiteSettingsPage } from '@/features/admin/system/pages/WebsiteSettingsPage'
+import { TenantManagementPage } from '@/features/admin/system/pages/TenantManagementPage'
 import { ActivityLogsPage } from '@/features/admin/system/pages/ActivityLogsPage'
 import { NotificationsPage } from '@/features/admin/system/pages/NotificationsPage'
 import { BackupMaintenancePage } from '@/features/admin/system/pages/BackupMaintenancePage'
@@ -76,6 +77,7 @@ export const router = createBrowserRouter([
       { path: 'user-activity', element: <ActivityLogsPage /> },
       { path: 'feature-flags', element: <FeatureFlagsPage /> },
       { path: 'settings', element: <WebsiteSettingsPage /> },
+      { path: 'tenants', element: <TenantManagementPage /> },
       { path: 'audit-logs', element: <ActivityLogsPage /> },
       { path: 'notifications', element: <NotificationsPage /> },
       { path: 'backups', element: <BackupMaintenancePage /> },

@@ -1,12 +1,15 @@
 import React, { createContext, useContext, useEffect, useState } from 'react'
 import { adminActions } from '@/features/admin/shared/adminStore'
+import { setTenantSlug } from '@/services/apiClient'
 
 export interface AuthUser {
   id: number
+  tenantId?: number
   name: string
   email: string
   role: string
   permissions: string[]
+  tenant?: { id: number; name: string; slug: string } | null
 }
 
 interface AuthContextValue {
@@ -61,6 +64,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const login = (userData: AuthUser, authToken?: string) => {
     setUser(userData)
+    setTenantSlug(userData.tenant?.slug || '')
     if (authToken) {
       setToken(authToken)
       localStorage.setItem('lawshastra_admin_token', authToken)

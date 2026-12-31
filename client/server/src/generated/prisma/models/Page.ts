@@ -28,14 +28,17 @@ export type AggregatePage = {
 
 export type PageAvgAggregateOutputType = {
   id: number | null
+  tenantId: number | null
 }
 
 export type PageSumAggregateOutputType = {
   id: number | null
+  tenantId: number | null
 }
 
 export type PageMinAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   title: string | null
   slug: string | null
   status: string | null
@@ -47,6 +50,7 @@ export type PageMinAggregateOutputType = {
 
 export type PageMaxAggregateOutputType = {
   id: number | null
+  tenantId: number | null
   title: string | null
   slug: string | null
   status: string | null
@@ -58,6 +62,7 @@ export type PageMaxAggregateOutputType = {
 
 export type PageCountAggregateOutputType = {
   id: number
+  tenantId: number
   title: number
   slug: number
   status: number
@@ -71,14 +76,17 @@ export type PageCountAggregateOutputType = {
 
 export type PageAvgAggregateInputType = {
   id?: true
+  tenantId?: true
 }
 
 export type PageSumAggregateInputType = {
   id?: true
+  tenantId?: true
 }
 
 export type PageMinAggregateInputType = {
   id?: true
+  tenantId?: true
   title?: true
   slug?: true
   status?: true
@@ -90,6 +98,7 @@ export type PageMinAggregateInputType = {
 
 export type PageMaxAggregateInputType = {
   id?: true
+  tenantId?: true
   title?: true
   slug?: true
   status?: true
@@ -101,6 +110,7 @@ export type PageMaxAggregateInputType = {
 
 export type PageCountAggregateInputType = {
   id?: true
+  tenantId?: true
   title?: true
   slug?: true
   status?: true
@@ -199,6 +209,7 @@ export type PageGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
 
 export type PageGroupByOutputType = {
   id: number
+  tenantId: number
   title: string
   slug: string
   status: string
@@ -233,6 +244,7 @@ export type PageWhereInput = {
   OR?: Prisma.PageWhereInput[]
   NOT?: Prisma.PageWhereInput | Prisma.PageWhereInput[]
   id?: Prisma.IntFilter<"Page"> | number
+  tenantId?: Prisma.IntFilter<"Page"> | number
   title?: Prisma.StringFilter<"Page"> | string
   slug?: Prisma.StringFilter<"Page"> | string
   status?: Prisma.StringFilter<"Page"> | string
@@ -244,6 +256,7 @@ export type PageWhereInput = {
 
 export type PageOrderByWithRelationInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -255,20 +268,23 @@ export type PageOrderByWithRelationInput = {
 
 export type PageWhereUniqueInput = Prisma.AtLeast<{
   id?: number
-  slug?: string
+  tenantId_slug?: Prisma.PageTenantIdSlugCompoundUniqueInput
   AND?: Prisma.PageWhereInput | Prisma.PageWhereInput[]
   OR?: Prisma.PageWhereInput[]
   NOT?: Prisma.PageWhereInput | Prisma.PageWhereInput[]
+  tenantId?: Prisma.IntFilter<"Page"> | number
   title?: Prisma.StringFilter<"Page"> | string
+  slug?: Prisma.StringFilter<"Page"> | string
   status?: Prisma.StringFilter<"Page"> | string
   template?: Prisma.StringFilter<"Page"> | string
   content?: Prisma.StringNullableFilter<"Page"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Page"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Page"> | Date | string
-}, "id" | "slug">
+}, "id" | "tenantId_slug">
 
 export type PageOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -288,6 +304,7 @@ export type PageScalarWhereWithAggregatesInput = {
   OR?: Prisma.PageScalarWhereWithAggregatesInput[]
   NOT?: Prisma.PageScalarWhereWithAggregatesInput | Prisma.PageScalarWhereWithAggregatesInput[]
   id?: Prisma.IntWithAggregatesFilter<"Page"> | number
+  tenantId?: Prisma.IntWithAggregatesFilter<"Page"> | number
   title?: Prisma.StringWithAggregatesFilter<"Page"> | string
   slug?: Prisma.StringWithAggregatesFilter<"Page"> | string
   status?: Prisma.StringWithAggregatesFilter<"Page"> | string
@@ -298,6 +315,7 @@ export type PageScalarWhereWithAggregatesInput = {
 }
 
 export type PageCreateInput = {
+  tenantId?: number
   title: string
   slug: string
   status?: string
@@ -309,6 +327,7 @@ export type PageCreateInput = {
 
 export type PageUncheckedCreateInput = {
   id?: number
+  tenantId?: number
   title: string
   slug: string
   status?: string
@@ -319,6 +338,7 @@ export type PageUncheckedCreateInput = {
 }
 
 export type PageUpdateInput = {
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -330,6 +350,7 @@ export type PageUpdateInput = {
 
 export type PageUncheckedUpdateInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -341,6 +362,7 @@ export type PageUncheckedUpdateInput = {
 
 export type PageCreateManyInput = {
   id?: number
+  tenantId?: number
   title: string
   slug: string
   status?: string
@@ -351,6 +373,7 @@ export type PageCreateManyInput = {
 }
 
 export type PageUpdateManyMutationInput = {
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -362,6 +385,7 @@ export type PageUpdateManyMutationInput = {
 
 export type PageUncheckedUpdateManyInput = {
   id?: Prisma.IntFieldUpdateOperationsInput | number
+  tenantId?: Prisma.IntFieldUpdateOperationsInput | number
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
@@ -371,8 +395,14 @@ export type PageUncheckedUpdateManyInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+export type PageTenantIdSlugCompoundUniqueInput = {
+  tenantId: number
+  slug: string
+}
+
 export type PageCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -384,10 +414,12 @@ export type PageCountOrderByAggregateInput = {
 
 export type PageAvgOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
 }
 
 export type PageMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -399,6 +431,7 @@ export type PageMaxOrderByAggregateInput = {
 
 export type PageMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   status?: Prisma.SortOrder
@@ -410,12 +443,14 @@ export type PageMinOrderByAggregateInput = {
 
 export type PageSumOrderByAggregateInput = {
   id?: Prisma.SortOrder
+  tenantId?: Prisma.SortOrder
 }
 
 
 
 export type PageSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   title?: boolean
   slug?: boolean
   status?: boolean
@@ -427,6 +462,7 @@ export type PageSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
 
 export type PageSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   title?: boolean
   slug?: boolean
   status?: boolean
@@ -438,6 +474,7 @@ export type PageSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
 
 export type PageSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
+  tenantId?: boolean
   title?: boolean
   slug?: boolean
   status?: boolean
@@ -449,6 +486,7 @@ export type PageSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
 
 export type PageSelectScalar = {
   id?: boolean
+  tenantId?: boolean
   title?: boolean
   slug?: boolean
   status?: boolean
@@ -458,13 +496,14 @@ export type PageSelectScalar = {
   updatedAt?: boolean
 }
 
-export type PageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "slug" | "status" | "template" | "content" | "createdAt" | "updatedAt", ExtArgs["result"]["page"]>
+export type PageOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "title" | "slug" | "status" | "template" | "content" | "createdAt" | "updatedAt", ExtArgs["result"]["page"]>
 
 export type $PagePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Page"
   objects: {}
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: number
+    tenantId: number
     title: string
     slug: string
     status: string
@@ -896,6 +935,7 @@ export interface Prisma__PageClient<T, Null = never, ExtArgs extends runtime.Typ
  */
 export interface PageFieldRefs {
   readonly id: Prisma.FieldRef<"Page", 'Int'>
+  readonly tenantId: Prisma.FieldRef<"Page", 'Int'>
   readonly title: Prisma.FieldRef<"Page", 'String'>
   readonly slug: Prisma.FieldRef<"Page", 'String'>
   readonly status: Prisma.FieldRef<"Page", 'String'>
