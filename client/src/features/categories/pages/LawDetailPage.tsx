@@ -27,7 +27,7 @@ import {
   ZoomOut,
 } from 'lucide-react'
 import { LawDetailPageSkeleton } from '@/components/ui/PageSkeletons'
-import { Skeleton } from '@/components/ui/Skeleton'
+import { BrandMiniLoader, Skeleton } from '@/components/ui/Skeleton'
 import { usePublicCms } from '@/hooks/usePublicCms'
 import { recordRecentAct } from '@/hooks/useRecentlyViewed'
 import { startSiteTour } from '@/features/tour/tour'
@@ -113,13 +113,23 @@ function LawPageImage({
       <div className="no-print mb-1.5 flex items-center justify-between px-1 text-[10px] font-bold text-[#7E7786]">
         <span>Page {index + 1} of {total}</span>
         {logoUrl ? (
-          <img src={logoUrl} alt={brandName} className="h-4 w-auto max-w-[100px] object-contain" />
+          <img
+            src={logoUrl}
+            alt={brandName}
+            loading="lazy"
+            decoding="async"
+            className="h-4 w-auto max-w-[100px] object-contain"
+          />
         ) : (
           <span>{brandName}</span>
         )}
       </div>
       <div className="relative overflow-hidden rounded-[4px] bg-white">
-        {!loaded && <Skeleton className="no-print absolute inset-0 z-10 rounded-[4px]" aria-hidden="true" />}
+        {!loaded && (
+          <Skeleton className="no-print absolute inset-0 z-10 grid place-items-center rounded-[4px]" aria-hidden="true">
+            <BrandMiniLoader />
+          </Skeleton>
+        )}
         <img
           ref={imgRef}
           src={resolveApiUrl(page.imageUrl || page.url || '')}
@@ -403,6 +413,8 @@ export function LawDetailPage() {
           <img
             src={brandLogoUrl || '/lexquora-mark.svg'}
             alt=""
+            loading="eager"
+            decoding="async"
             className="h-6 w-auto object-contain"
           />
           <span className="law-print-watermark-brand">{brandName}</span>

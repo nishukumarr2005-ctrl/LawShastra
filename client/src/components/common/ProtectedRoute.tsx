@@ -3,6 +3,7 @@ import { Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from '@/features/admin/auth/AuthContext'
 import { ShieldAlert } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
+import { BrandLoader } from '@/components/common/BrandLoader'
 
 export interface ProtectedRouteProps {
   children: React.ReactNode
@@ -18,13 +19,8 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50 dark:bg-slate-950">
-        <div className="flex flex-col items-center gap-3">
-          <div className="h-9 w-9 animate-spin rounded-full border-3 border-amber-500 border-t-transparent" />
-          <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-            Verifying Security Session...
-          </span>
-        </div>
+      <div className="flex min-h-screen items-center justify-center bg-[#FFFDF8] dark:bg-slate-950">
+        <BrandLoader size="lg" label="Verifying security session" />
       </div>
     )
   }

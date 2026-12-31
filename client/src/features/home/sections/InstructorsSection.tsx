@@ -87,6 +87,8 @@ export function InstructorsSection({ content }: Props) {
                     <img
                       src={person.avatar}
                       alt={person.name}
+                      loading="lazy"
+                      decoding="async"
                       className="w-20 h-20 rounded-2xl object-cover border-2 border-[#EFEBE1]"
                     />
                   ) : (

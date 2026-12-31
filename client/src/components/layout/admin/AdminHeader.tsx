@@ -31,7 +31,7 @@ export interface AdminHeaderProps {
 
 const FALLBACK_USER = {
   name: 'Administrator',
-  email: 'lexsquora@gmail.com',
+  email: 'admin@lexquora.in',
   role: 'SUPER_ADMIN',
 }
 
@@ -51,7 +51,8 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
   const { user: authUser, logout } = useAuth()
   const [isDarkMode, setIsDarkMode] = useState(false)
   const [unreadCount] = useState(3)
-  const { hydrating, syncError } = useAdminStore((s) => ({ hydrating: s.hydrating, syncError: s.syncError }))
+  const hydrating = useAdminStore((s) => s.hydrating)
+  const syncError = useAdminStore((s) => s.syncError)
 
   const currentUser = user || (authUser ? { name: authUser.name, email: authUser.email, role: authUser.role } : FALLBACK_USER)
 
@@ -112,18 +113,18 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
   return (
     <header
       className={cn(
-        'sticky top-0 z-20 flex h-18 w-full items-center justify-between border-b border-slate-200 bg-white/95 px-4 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95 sm:px-6',
+        'sticky top-0 z-20 flex h-16 w-full items-center justify-between gap-3 border-b border-slate-200/80 bg-white/95 px-4 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95 sm:px-6',
         className
       )}
     >
       {/* Left: Mobile Sidebar Trigger & Global Search */}
-      <div className="flex items-center gap-3 flex-1 max-w-xl">
+      <div className="flex items-center gap-3 flex-1 min-w-0 max-w-xl">
         <button
           type="button"
           onClick={onMenuClick}
           data-tour="admin-menu"
           aria-label="Open sidebar"
-          className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 dark:border-slate-800 dark:text-slate-300 md:hidden"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 dark:border-slate-800 dark:text-slate-300 md:hidden"
         >
           <Menu className="h-5 w-5" />
         </button>
@@ -133,13 +134,16 @@ export const AdminHeader: React.FC<AdminHeaderProps> = ({
           <input
             type="search"
             placeholder="Search legal content, settings, statutes... (⌘K)"
-            className="w-full rounded-2xl border border-slate-200 bg-slate-50/80 py-2 pl-10 pr-4 text-xs font-medium text-slate-900 placeholder:text-slate-400 transition-all focus:border-amber-500 focus:bg-white focus:outline-none focus:ring-3 focus:ring-amber-500/15 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-100"
+            className="w-full rounded-xl border border-slate-200 bg-slate-50/80 py-2 pl-10 pr-16 text-xs font-medium text-slate-900 placeholder:text-slate-400 transition-all focus:border-amber-500 focus:bg-white focus:outline-none focus:ring-3 focus:ring-amber-500/15 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-100"
           />
+          <kbd className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-bold text-slate-400 dark:border-slate-700 dark:bg-slate-900">
+            ⌘K
+          </kbd>
         </div>
       </div>
 
       {/* Right Actions */}
-      <div data-tour="admin-actions" className="flex items-center gap-2 sm:gap-3">
+      <div data-tour="admin-actions" className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
         {/* Guided tour replay */}
         <button
           type="button"

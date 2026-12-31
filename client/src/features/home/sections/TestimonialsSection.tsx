@@ -87,7 +87,7 @@ export function TestimonialsSection({ content }: Props) {
               <div className="pt-4 border-t border-[#F5F2EA]">
                 <div className="flex items-center gap-3 mb-3">
                   {test.avatar ? (
-                    <img src={test.avatar} alt={name} className="w-10 h-10 rounded-full object-cover border border-[#EFEBE1]" />
+                    <img src={test.avatar} alt={name} loading="lazy" decoding="async" className="w-10 h-10 rounded-full object-cover border border-[#EFEBE1]" />
                   ) : (
                     <div className="flex h-10 w-10 items-center justify-center rounded-full border border-[#EFEBE1] bg-[#FFF9E5] text-sm font-bold text-[#9A7300]">
                       {String(name).charAt(0)}

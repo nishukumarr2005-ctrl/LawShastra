@@ -97,10 +97,10 @@ export const WebsiteSettingsPage: React.FC = () => {
 
               <div className="mt-4 flex flex-wrap items-center gap-4 rounded-xl border border-dashed border-[#E2D7C5] bg-white p-4">
                 {logoPreview ? (
-                  <img src={logoPreview} alt="Current website logo" className="h-12 w-auto max-w-[220px] object-contain" />
+                  <img src={logoPreview} alt="Current website logo" loading="eager" decoding="async" className="h-12 w-auto max-w-[220px] object-contain" />
                 ) : (
                   <div className="flex items-center gap-2.5">
-                    <img src="/lexquora-mark.svg" alt="" className="h-10 w-10 rounded-2xl shadow-xs" />
+                    <img src="/lexquora-mark.svg" alt="" loading="eager" decoding="async" className="h-10 w-10 rounded-2xl shadow-xs" />
                     <span className="text-xl font-extrabold tracking-tight text-[#25232B]">
                       {brand.lead}
                       {brand.accent && <span className="text-[#FF8A45]">{brand.accent}</span>}

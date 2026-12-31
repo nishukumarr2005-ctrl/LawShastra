@@ -8,3 +8,6 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>,
 )
+
+// Hide the static boot loader once React has mounted the app.
+requestAnimationFrame(() => document.getElementById('boot-loader')?.remove())

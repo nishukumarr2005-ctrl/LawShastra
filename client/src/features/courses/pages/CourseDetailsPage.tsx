@@ -145,6 +145,8 @@ export function CourseDetailsPage() {
                 <img
                   src={course.thumbnail}
                   alt={course.title}
+                  loading="eager"
+                  decoding="async"
                   className="w-full h-full object-cover"
                 />
                 <div className="absolute inset-0 bg-black/30 flex items-center justify-center">
@@ -313,6 +315,8 @@ export function CourseDetailsPage() {
                 <img
                   src={course.instructorAvatar}
                   alt={course.instructor}
+                  loading="lazy"
+                  decoding="async"
                   className="w-20 h-20 rounded-2xl object-cover border-2 border-[#EFEBE1]"
                 />
                 <div>

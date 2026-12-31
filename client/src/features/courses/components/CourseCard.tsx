@@ -3,6 +3,7 @@ import { Star, Clock, BookOpen } from 'lucide-react'
 
 import type { Course } from '@/types'
 import { Badge } from '@/components/ui/Badge'
+import { LazyImage } from '@/components/common/LazyImage'
 import { cn } from '@/utils/cn'
 
 export interface CourseCardProps {
@@ -35,10 +36,10 @@ export function CourseCard({ course, layout = 'grid' }: CourseCardProps) {
           isList ? 'w-full sm:w-72 aspect-video sm:aspect-auto' : 'w-full aspect-[16/10]'
         )}
       >
-        <img
+        <LazyImage
           src={course.thumbnail}
           alt={course.title}
-          loading="lazy"
+          wrapperClassName="h-full w-full"
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
         />
         {/* Category Pill Over Image */}
@@ -89,6 +90,8 @@ export function CourseCard({ course, layout = 'grid' }: CourseCardProps) {
             <img
               src={course.instructorAvatar}
               alt={course.instructor}
+              loading="lazy"
+              decoding="async"
               className="w-7 h-7 rounded-full object-cover border border-[#EFEBE1]"
             />
             <div className="flex flex-col">

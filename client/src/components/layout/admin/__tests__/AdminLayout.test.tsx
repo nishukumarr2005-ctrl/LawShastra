@@ -1,17 +1,20 @@
 import { render, screen, fireEvent } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
+import { AuthProvider } from '@/features/admin/auth/AuthContext'
 import { AdminSidebar } from '../AdminSidebar'
 import { AdminHeader } from '../AdminHeader'
 import { AdminBreadcrumb } from '../AdminBreadcrumb'
 import { AdminLayout } from '../AdminLayout'
 
+const withProviders = (ui: React.ReactElement, route = '/admin') => (
+  <AuthProvider>
+    <MemoryRouter initialEntries={[route]}>{ui}</MemoryRouter>
+  </AuthProvider>
+)
+
 describe('AdminSidebar Component', () => {
   it('renders all required module groups and items', () => {
-    render(
-      <MemoryRouter initialEntries={['/admin']}>
-        <AdminSidebar isCollapsed={false} onToggle={vi.fn()} />
-      </MemoryRouter>
-    )
+    render(withProviders(<AdminSidebar isCollapsed={false} onToggle={vi.fn()} />))
 
     // Check Branding
     expect(screen.getByText('LEXQUORA')).toBeInTheDocument()
@@ -48,11 +51,7 @@ describe('AdminSidebar Component', () => {
 
   it('triggers onToggle when collapse button is clicked', () => {
     const handleToggle = vi.fn()
-    render(
-      <MemoryRouter>
-        <AdminSidebar isCollapsed={false} onToggle={handleToggle} />
-      </MemoryRouter>
-    )
+    render(withProviders(<AdminSidebar isCollapsed={false} onToggle={handleToggle} />))
 
     const toggleBtn = screen.getByRole('button', { name: /toggle sidebar/i })
     fireEvent.click(toggleBtn)
@@ -62,11 +61,7 @@ describe('AdminSidebar Component', () => {
 
 describe('AdminHeader Component', () => {
   it('renders search input, notifications bell, and user profile', () => {
-    render(
-      <MemoryRouter>
-        <AdminHeader onMenuClick={vi.fn()} />
-      </MemoryRouter>
-    )
+    render(withProviders(<AdminHeader onMenuClick={vi.fn()} />))
 
     expect(screen.getByPlaceholderText(/search legal content, settings/i)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /notifications/i })).toBeInTheDocument()
@@ -89,17 +84,17 @@ describe('AdminBreadcrumb Component', () => {
 })
 
 describe('AdminLayout Shell Component', () => {
-  it('renders sidebar, header, and page children inside the layout workspace', () => {
+  it('renders sidebar, header, and page children inside the layout workspace', async () => {
     render(
-      <MemoryRouter initialEntries={['/admin']}>
+      withProviders(
         <AdminLayout>
           <div data-testid="admin-page-content">Custom Content Dashboard</div>
-        </AdminLayout>
-      </MemoryRouter>
+        </AdminLayout>,
+      ),
     )
 
+    expect(await screen.findByTestId('admin-page-content')).toBeInTheDocument()
     expect(screen.getByText('LEXQUORA')).toBeInTheDocument()
-    expect(screen.getByTestId('admin-page-content')).toBeInTheDocument()
     expect(screen.getByText('Custom Content Dashboard')).toBeInTheDocument()
   })
 })

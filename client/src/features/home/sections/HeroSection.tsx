@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom'
 import { Sparkles, Search, Star, Users, CheckCircle2, ArrowRight, GraduationCap } from 'lucide-react'
 import { Container } from '@/components/ui/Container'
 import { Button } from '@/components/ui/Button'
+import { LazyImage } from '@/components/common/LazyImage'
 import { sectionArray, sectionText, type SectionContent } from '@/utils/homeContent'
 
 type HeroProps = {
@@ -159,6 +160,8 @@ export function HeroSection({ content, featuredLaw }: HeroProps) {
                         key={`${src}-${index}`}
                         src={src}
                         alt=""
+                        loading="lazy"
+                        decoding="async"
                         className="w-8 h-8 rounded-full border-2 border-white object-cover"
                       />
                     ))}
@@ -198,7 +201,7 @@ export function HeroSection({ content, featuredLaw }: HeroProps) {
           <div className="lg:col-span-5 relative">
             <div className="relative bg-white border border-[#EFEBE1] rounded-3xl p-4 sm:p-5 shadow-lg">
               <div className="relative aspect-video rounded-2xl overflow-hidden bg-[#F4F1EA] mb-4">
-                <img src={featuredImage} alt={featuredTitle} className="w-full h-full object-cover" />
+                <LazyImage src={featuredImage} alt={featuredTitle} eager wrapperClassName="h-full w-full" className="w-full h-full object-cover" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
                 <div className="absolute bottom-3 left-3 text-white">
                   <span className="px-2 py-0.5 rounded-lg bg-[#FF8A45] text-[11px] font-bold uppercase tracking-wider">

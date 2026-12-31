@@ -534,7 +534,7 @@ export function CategoriesPage() {
                         >
                           <div className="flex w-full items-start gap-4">
                             {section.image ? (
-                              <img src={section.image} alt={section.name} className="h-14 w-14 shrink-0 rounded-2xl object-cover ring-1 ring-[#EFEBE1]" />
+                              <img src={section.image} alt={section.name} loading="lazy" decoding="async" className="h-14 w-14 shrink-0 rounded-2xl object-cover ring-1 ring-[#EFEBE1]" />
                             ) : (
                               <div className={`grid h-14 w-14 shrink-0 place-items-center rounded-2xl text-[26px] ring-1 ring-black/5 ${section.accent}`}>
                                 {section.icon}

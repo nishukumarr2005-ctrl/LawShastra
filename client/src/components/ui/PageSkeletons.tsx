@@ -7,7 +7,7 @@ const card = 'rounded-[24px] border border-[#EFE6D8] bg-white p-6'
 /** Full homepage loading state: hero, category grid and featured resources. */
 export function HomePageSkeleton() {
   return (
-    <SkeletonGroup label="Loading homepage" className="bg-[#FFFDF8]">
+    <SkeletonGroup label="Loading homepage" showBrandLoader className="bg-[#FFFDF8]">
       <div className="border-b border-[#EFEBE1] bg-gradient-to-b from-[#FFF9E5]/70 to-[#FFFDF8] py-12 lg:py-20">
         <Container>
           <div className="grid items-center gap-10 lg:grid-cols-12">
@@ -173,7 +173,7 @@ export function CategoryCardsSkeleton() {
 /** Full act detail page loading state: header, tabs, reading pane and sidebar. */
 export function LawDetailPageSkeleton() {
   return (
-    <SkeletonGroup label="Loading bare act" className="min-h-screen bg-[#FFFDF8] py-10">
+    <SkeletonGroup label="Loading bare act" showBrandLoader className="min-h-screen bg-[#FFFDF8] py-10">
       <div className="mx-auto max-w-[1240px] px-4 md:px-7">
         <Skeleton className="h-4 w-56" />
         <div className="mt-7 flex flex-wrap items-center gap-2">
@@ -252,7 +252,7 @@ export function ArticlesListSkeleton() {
 /** Article detail page. */
 export function ArticleDetailSkeleton() {
   return (
-    <SkeletonGroup label="Loading article" className="min-h-screen bg-[#FFF9F2] py-8 lg:py-12">
+    <SkeletonGroup label="Loading article" showBrandLoader className="min-h-screen bg-[#FFF9F2] py-8 lg:py-12">
       <Container>
         <div className="mx-auto mt-6 max-w-3xl">
           <Skeleton className="h-4 w-28" />
@@ -282,7 +282,7 @@ export function ArticleDetailSkeleton() {
 /** CMS static page (About, Contact, FAQ, legal pages). */
 export function PageViewSkeleton() {
   return (
-    <SkeletonGroup label="Loading page" className="min-h-screen bg-[#FFF9F2] py-8 lg:py-12">
+    <SkeletonGroup label="Loading page" showBrandLoader className="min-h-screen bg-[#FFF9F2] py-8 lg:py-12">
       <Container>
         <div className="max-w-3xl">
           <Skeleton className="h-4 w-24" />

@@ -34,6 +34,8 @@ export function BrandLogo({
       <img
         src={resolveAssetUrl(logoUrl)}
         alt={siteName}
+        loading="eager"
+        decoding="async"
         className={cn('h-10 w-auto max-w-[200px] object-contain', className)}
         onError={() => setImgFailed(true)}
       />
@@ -46,6 +48,8 @@ export function BrandLogo({
         src="/lexquora-mark.svg"
         alt=""
         aria-hidden="true"
+        loading="eager"
+        decoding="async"
         className="h-10 w-10 shrink-0 rounded-2xl shadow-xs transition-transform group-hover:rotate-6"
       />
       <span className="flex flex-col">

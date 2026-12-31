@@ -115,22 +115,30 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
     <aside
       data-tour="admin-sidebar"
       className={cn(
-        'relative flex flex-col border-r border-slate-800 bg-[#0F172A] text-slate-300 transition-all duration-300 select-none z-30',
+        'relative flex h-screen flex-col border-r border-slate-800/90 bg-[#0F172A] text-slate-300 transition-all duration-300 select-none z-30',
         isCollapsed ? 'w-20' : 'w-72',
         className
       )}
     >
       {/* Brand Header */}
-      <div className="flex h-18 items-center justify-between border-b border-slate-800 px-4">
+      <div className="flex h-16 shrink-0 items-center justify-between border-b border-slate-800/90 px-4">
         <div className="flex items-center gap-3 overflow-hidden">
           {logoUrl ? (
             <img
               src={resolveAssetUrl(logoUrl)}
               alt={siteName}
-              className="h-10 w-auto max-w-[140px] shrink-0 rounded-lg object-contain"
+              loading="eager"
+              decoding="async"
+              className="h-9 w-auto max-w-[140px] shrink-0 rounded-lg object-contain"
             />
           ) : (
-            <img src="/lexquora-mark.svg" alt="" className="h-10 w-10 shrink-0 rounded-2xl shadow-md shadow-amber-500/10" />
+            <img
+              src="/lexquora-mark.svg"
+              alt=""
+              loading="eager"
+              decoding="async"
+              className="h-9 w-9 shrink-0 rounded-xl shadow-md shadow-amber-500/10"
+            />
           )}
           {!isCollapsed && !logoUrl && (
             <div className="flex flex-col truncate">
@@ -146,22 +154,22 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
           type="button"
           onClick={onToggle}
           aria-label="Toggle sidebar"
-          className="hidden md:flex h-8 w-8 items-center justify-center rounded-xl bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-white transition-colors"
+          className="hidden md:flex h-8 w-8 items-center justify-center rounded-xl bg-slate-800/80 text-slate-400 hover:bg-slate-700 hover:text-white transition-colors"
         >
           {isCollapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
         </button>
       </div>
 
       {/* Navigation Group List */}
-      <div className="flex-1 overflow-y-auto px-3 py-4 space-y-6 scrollbar-thin scrollbar-thumb-slate-800">
+      <div className="admin-scroll flex-1 overflow-y-auto px-3 py-4 space-y-5">
         {adminNavigationGroups.map((group) => (
           <div key={group.group} data-tour={group.tour} className="space-y-1">
             {!isCollapsed ? (
-              <h4 className="px-3 text-[10px] font-black uppercase tracking-widest text-slate-500">
+              <h4 className="px-3 pb-1 text-[10px] font-black uppercase tracking-[0.16em] text-slate-500">
                 {group.group}
               </h4>
             ) : (
-              <div className="h-2" />
+              <div className="mx-auto my-1 h-px w-6 bg-slate-800" />
             )}
 
             {group.items.map((item) => {
@@ -173,10 +181,10 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
                   end={item.href === '/admin'}
                   className={({ isActive }) =>
                     cn(
-                      'group flex items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-semibold transition-all',
+                      'group relative flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-semibold transition-all duration-150',
                       isActive
-                        ? 'bg-gradient-to-r from-amber-500/20 to-amber-500/5 text-amber-400 border border-amber-500/30'
-                        : 'text-slate-400 hover:bg-slate-800/80 hover:text-slate-200'
+                        ? 'bg-gradient-to-r from-amber-500/20 to-amber-500/5 text-amber-300 shadow-sm before:absolute before:left-0 before:top-1/2 before:h-5 before:w-[3px] before:-translate-y-1/2 before:rounded-full before:bg-amber-400'
+                        : 'text-slate-400 hover:bg-slate-800/70 hover:text-slate-100'
                     )
                   }
                   title={isCollapsed ? item.label : undefined}
@@ -184,7 +192,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
                   <Icon className="h-4 w-4 shrink-0 transition-transform group-hover:scale-110" />
                   {!isCollapsed && <span className="flex-1 truncate">{item.label}</span>}
                   {!isCollapsed && item.badge && (
-                    <span className="rounded-full bg-amber-400/20 px-2 py-0.5 text-[9px] font-extrabold text-amber-300">
+                    <span className="rounded-full bg-amber-400/15 px-2 py-0.5 text-[9px] font-extrabold text-amber-300">
                       {item.badge}
                     </span>
                   )}

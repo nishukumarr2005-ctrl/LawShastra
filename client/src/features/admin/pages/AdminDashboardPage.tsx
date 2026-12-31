@@ -26,6 +26,7 @@ import {
   UploadCloud,
 } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
+import { BrandMiniLoader } from '@/components/ui/Skeleton'
 import {
   createCategory,
   createCourse,
@@ -730,7 +731,8 @@ export function AdminDashboardPage() {
     <>
       {dashboardBanner}
       {isLoading && (
-        <div className="mb-4 rounded-2xl border border-[#EFE7DA] bg-[#FFFDF9] px-4 py-3 text-sm text-[#5E5B6B]">
+        <div className="mb-4 flex items-center gap-3 rounded-2xl border border-[#EFE7DA] bg-[#FFFDF9] px-4 py-2.5 text-sm font-semibold text-[#5E5B6B]">
+          <BrandMiniLoader className="h-7 w-7" />
           Loading legal records from the database...
         </div>
       )}
