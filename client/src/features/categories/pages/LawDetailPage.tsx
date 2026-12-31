@@ -222,7 +222,7 @@ export function LawDetailPage() {
   )
 
   // Acts imported from a PDF keep the extracted document text for search,
-  // accessibility and the "Read as text" view.
+  // accessibility, SEO and deep-linked chapter text.
   const fullText = useMemo(() => {
     const pageText = pages.map((page) => String(page.text || '').trim()).filter(Boolean).join('\n\n')
     return pageText || String(law?.pdfExtractedText || '').trim()
@@ -504,77 +504,38 @@ export function LawDetailPage() {
       <main className="mx-auto max-w-[1240px] px-4 pb-16 pt-8 md:px-7">
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_300px]">
           <div className="min-w-0">
-            {pages.length > 0 && (
-              <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-[#EEE6DC] bg-white px-4 py-3 shadow-[0_10px_28px_rgba(48,35,18,0.04)]">
-                <div className="inline-flex flex-wrap rounded-full bg-[#F6F2EA] p-1">
+            {pages.length > 0 && viewMode === 'pages' && (
+              <div className="no-print mb-4 flex flex-wrap items-center justify-end gap-3 rounded-[20px] border border-[#EEE6DC] bg-white px-4 py-2.5 shadow-[0_10px_28px_rgba(48,35,18,0.04)]">
+                <div className="flex items-center gap-1.5">
                   <button
                     type="button"
-                    onClick={() => setViewMode('pages')}
-                    className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-extrabold transition-all ${
-                      viewMode === 'pages'
-                        ? 'bg-[#171936] text-white shadow-sm'
-                        : 'text-[#6E6878] hover:text-[#171936]'
-                    }`}
+                    onClick={() => setPageZoom((z) => Math.max(0.65, Number((z - 0.1).toFixed(2))))}
+                    className="rounded-lg border border-[#E6DCCB] bg-white p-1.5 text-[#5D5867] hover:border-[#C9B7FA] hover:text-[#5F42D9]"
+                    title="Zoom out"
+                    aria-label="Zoom out pages"
                   >
-                    <FileText className="h-3.5 w-3.5" /> Original Pages
-                    <span className="rounded-full bg-black/10 px-1.5 py-0.5 text-[10px] tabular-nums">{pages.length}</span>
+                    <ZoomOut className="h-3.5 w-3.5" />
+                  </button>
+                  <span className="min-w-[44px] text-center text-[11px] font-bold tabular-nums text-[#5D5867]">
+                    {Math.round(pageZoom * 100)}%
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setPageZoom((z) => Math.min(1.4, Number((z + 0.1).toFixed(2))))}
+                    className="rounded-lg border border-[#E6DCCB] bg-white p-1.5 text-[#5D5867] hover:border-[#C9B7FA] hover:text-[#5F42D9]"
+                    title="Zoom in"
+                    aria-label="Zoom in pages"
+                  >
+                    <ZoomIn className="h-3.5 w-3.5" />
                   </button>
                   <button
                     type="button"
-                    onClick={() => setViewMode('text')}
-                    className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-extrabold transition-all ${
-                      viewMode === 'text'
-                        ? 'bg-[#171936] text-white shadow-sm'
-                        : 'text-[#6E6878] hover:text-[#171936]'
-                    }`}
+                    onClick={() => setPageZoom(1)}
+                    className="rounded-full border border-[#E6DCCB] bg-white px-2.5 py-1 text-[10px] font-bold text-[#5D5867] hover:border-[#C9B7FA] hover:text-[#5F42D9]"
                   >
-                    <BookOpen className="h-3.5 w-3.5" /> Read as text
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setViewMode('chapters')}
-                    className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-extrabold transition-all ${
-                      viewMode === 'chapters'
-                        ? 'bg-[#171936] text-white shadow-sm'
-                        : 'text-[#6E6878] hover:text-[#171936]'
-                    }`}
-                  >
-                    <ListTree className="h-3.5 w-3.5" /> Chapters &amp; Search
+                    Reset
                   </button>
                 </div>
-
-                {viewMode === 'pages' && (
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => setPageZoom((z) => Math.max(0.65, Number((z - 0.1).toFixed(2))))}
-                      className="rounded-lg border border-[#E6DCCB] bg-white p-1.5 text-[#5D5867] hover:border-[#C9B7FA] hover:text-[#5F42D9]"
-                      title="Zoom out"
-                      aria-label="Zoom out pages"
-                    >
-                      <ZoomOut className="h-3.5 w-3.5" />
-                    </button>
-                    <span className="min-w-[44px] text-center text-[11px] font-bold tabular-nums text-[#5D5867]">
-                      {Math.round(pageZoom * 100)}%
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setPageZoom((z) => Math.min(1.4, Number((z + 0.1).toFixed(2))))}
-                      className="rounded-lg border border-[#E6DCCB] bg-white p-1.5 text-[#5D5867] hover:border-[#C9B7FA] hover:text-[#5F42D9]"
-                      title="Zoom in"
-                      aria-label="Zoom in pages"
-                    >
-                      <ZoomIn className="h-3.5 w-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setPageZoom(1)}
-                      className="rounded-full border border-[#E6DCCB] bg-white px-2.5 py-1 text-[10px] font-bold text-[#5D5867] hover:border-[#C9B7FA] hover:text-[#5F42D9]"
-                    >
-                      Reset
-                    </button>
-                  </div>
-                )}
               </div>
             )}
 
@@ -607,19 +568,6 @@ export function LawDetailPage() {
                     )}
                   </Fragment>
                 ))}
-              </div>
-            ) : pages.length > 0 && viewMode === 'text' ? (
-              <div data-tour="act-chapters" className="overflow-hidden rounded-[24px] border border-[#EEE6DC] bg-white shadow-[0_12px_34px_rgba(48,35,18,0.045)]">
-                <div className="flex flex-wrap items-center gap-2 border-b border-[#EEE6DC] bg-[#FFFDF8] px-4 py-3 md:px-6">
-                  <BookOpen className="h-4 w-4 shrink-0 text-[#7952D9]" />
-                  <h3 className="text-sm font-black tracking-[-0.02em] text-[#171936]">Readable text</h3>
-                  <span className="rounded-full bg-[#FFF3CA] px-2 py-0.5 text-[10px] font-bold text-[#9A7300]">
-                    Searchable copy
-                  </span>
-                </div>
-                <div className="max-w-[76ch] whitespace-pre-wrap px-4 py-6 text-[14px] leading-[1.85] text-[#3F3B48] md:px-7 md:py-8">
-                  {fullText}
-                </div>
               </div>
             ) : (
             <>
