@@ -96,5 +96,10 @@ describe('AdminLayout Shell Component', () => {
     expect(await screen.findByTestId('admin-page-content')).toBeInTheDocument()
     expect(screen.getByText('LEXQUORA')).toBeInTheDocument()
     expect(screen.getByText('Custom Content Dashboard')).toBeInTheDocument()
+
+    // Fixed-height shell keeps the sidebar anchored while only the main column scrolls.
+    const shell = screen.getByText('LEXQUORA').closest('aside')?.parentElement?.parentElement
+    expect(shell).toHaveClass('h-screen', 'overflow-hidden')
+    expect(screen.getByTestId('admin-page-content').closest('.overflow-y-auto')).not.toBeNull()
   })
 })

@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react'
-import { Outlet } from 'react-router-dom'
+import React, { useEffect, useRef, useState } from 'react'
+import { Outlet, useLocation } from 'react-router-dom'
 import { AdminSidebar } from './AdminSidebar'
 import { AdminHeader } from './AdminHeader'
 import { AdminBreadcrumb } from './AdminBreadcrumb'
@@ -19,10 +19,16 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children, className })
   const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false)
   const hydrated = useAdminStore((s) => s.hydrated)
   const hydrating = useAdminStore((s) => s.hydrating)
+  const mainScrollRef = useRef<HTMLDivElement | null>(null)
+  const { pathname } = useLocation()
 
   useEffect(() => {
     void adminActions.hydrate()
   }, [])
+
+  useEffect(() => {
+    if (mainScrollRef.current) mainScrollRef.current.scrollTop = 0
+  }, [pathname])
 
   return (
     <ToastProvider>
@@ -33,9 +39,9 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children, className })
           <div className="h-full w-1/3 animate-[admin-progress_1.1s_ease-in-out_infinite] bg-amber-500" />
         </div>
       )}
-      <div className="flex min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased">
+      <div className="flex h-screen overflow-hidden bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans antialiased">
         {/* Desktop Sidebar */}
-        <div className="hidden md:flex">
+        <div className="hidden md:flex shrink-0">
           <AdminSidebar
             isCollapsed={isSidebarCollapsed}
             onToggle={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
@@ -58,8 +64,11 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children, className })
           </div>
         )}
 
-        {/* Main Content Area */}
-        <div className="flex flex-1 flex-col min-w-0">
+        {/* Main Content Area — only this column scrolls, so the sidebar stays fixed */}
+        <div
+          ref={mainScrollRef}
+          className="admin-scroll flex h-screen flex-1 flex-col min-w-0 overflow-y-auto"
+        >
           <AdminHeader onMenuClick={() => setIsMobileSidebarOpen(true)} />
 
           <main className={cn('flex-1 w-full min-w-0', className)}>

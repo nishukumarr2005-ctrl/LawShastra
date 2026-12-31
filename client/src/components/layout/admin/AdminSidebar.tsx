@@ -115,7 +115,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({
     <aside
       data-tour="admin-sidebar"
       className={cn(
-        'relative flex h-screen flex-col border-r border-slate-800/90 bg-[#0F172A] text-slate-300 transition-all duration-300 select-none z-30',
+        'relative flex h-screen shrink-0 flex-col border-r border-slate-800/90 bg-[#0F172A] text-slate-300 transition-all duration-300 select-none z-30',
         isCollapsed ? 'w-20' : 'w-72',
         className
       )}
