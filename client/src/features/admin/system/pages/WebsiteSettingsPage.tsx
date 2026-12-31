@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { Download, ImagePlus, Settings, Trash2, Upload } from 'lucide-react'
+import { Download, Eye, ImagePlus, Settings, Trash2, Upload } from 'lucide-react'
 import { adminActions, useAdminStore } from '@/features/admin/shared/adminStore'
 import { PageShell, SectionCard, Field, TextInput, SelectInput, TextArea } from '@/features/admin/shared/AdminPrimitives'
 import { Button } from '@/components/ui/Button'
@@ -7,6 +7,7 @@ import { Switch } from '@/components/ui/Switch'
 import { resolveAssetUrl } from '@/services/apiClient'
 import { uploadBrandAsset } from '@/services/lawService'
 import { splitSiteName } from '@/utils/siteBrand'
+import { ImagePreviewModal } from '@/components/ui/ImagePreviewModal'
 
 export const WebsiteSettingsPage: React.FC = () => {
   const settings = useAdminStore((s) => s.settings)
@@ -14,6 +15,7 @@ export const WebsiteSettingsPage: React.FC = () => {
   const [saved, setSaved] = useState(false)
   const [uploading, setUploading] = useState<'logo' | 'favicon' | null>(null)
   const [uploadError, setUploadError] = useState('')
+  const [preview, setPreview] = useState<{ src: string; title: string; caption?: string } | null>(null)
   const logoInputRef = useRef<HTMLInputElement>(null)
   const faviconInputRef = useRef<HTMLInputElement>(null)
 
@@ -107,7 +109,7 @@ export const WebsiteSettingsPage: React.FC = () => {
                     </span>
                   </div>
                 )}
-                <div className="ml-auto flex items-center gap-2">
+                <div className="ml-auto flex flex-wrap items-center gap-2">
                   <input
                     ref={logoInputRef}
                     type="file"
@@ -115,6 +117,19 @@ export const WebsiteSettingsPage: React.FC = () => {
                     className="hidden"
                     onChange={(e) => { void uploadImage('logo', e.target.files?.[0]) }}
                   />
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    leftIcon={<Eye className="h-4 w-4" />}
+                    onClick={() => setPreview({
+                      src: logoPreview || '/lexquora-logo.svg',
+                      title: 'Website logo',
+                      caption: logoPreview ? 'Current public site logo' : 'Default LexQuora logo',
+                    })}
+                  >
+                    View
+                  </Button>
                   <Button
                     type="button"
                     size="sm"
@@ -152,7 +167,30 @@ export const WebsiteSettingsPage: React.FC = () => {
                 <Button type="button" size="sm" variant="outline" isLoading={uploading === 'favicon'} leftIcon={<ImagePlus className="h-4 w-4" />} onClick={() => faviconInputRef.current?.click()}>
                   Upload icon
                 </Button>
+                {draft.faviconUrl && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    leftIcon={<Eye className="h-4 w-4" />}
+                    onClick={() => setPreview({ src: resolveAssetUrl(draft.faviconUrl || ''), title: 'Favicon', caption: 'Browser tab icon' })}
+                  >
+                    View
+                  </Button>
+                )}
               </div>
+              {draft.faviconUrl && (
+                <div className="mt-2 flex items-center gap-2 text-[11px] text-slate-500">
+                  <img
+                    src={resolveAssetUrl(draft.faviconUrl)}
+                    alt="Current favicon"
+                    loading="lazy"
+                    decoding="async"
+                    className="h-6 w-6 rounded border border-slate-200 bg-white object-contain"
+                  />
+                  <span>Favicon preview</span>
+                </div>
+              )}
             </Field>
             <Field label="Support Email"><TextInput type="email" value={draft.supportEmail} onChange={(e) => setDraft({ ...draft, supportEmail: e.target.value })} /></Field>
             <Field label="Contact Phone"><TextInput value={draft.contactPhone} onChange={(e) => setDraft({ ...draft, contactPhone: e.target.value })} /></Field>
@@ -180,6 +218,13 @@ export const WebsiteSettingsPage: React.FC = () => {
           </div>
         </SectionCard>
       </div>
+      <ImagePreviewModal
+        open={Boolean(preview)}
+        src={preview?.src}
+        title={preview?.title || 'Image preview'}
+        caption={preview?.caption}
+        onClose={() => setPreview(null)}
+      />
     </PageShell>
   )
 }
