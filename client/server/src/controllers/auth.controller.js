@@ -1,5 +1,5 @@
-import { sendSuccess, sendError } from '../utils/response.js'
-import { loginUser, getUserById } from '../services/auth.service.js'
+﻿import { sendSuccess, sendError } from '../utils/response.js'
+import { loginUser, getUserById, changeUserPassword } from '../services/auth.service.js'
 import { env } from '../config/env.js'
 
 export const loginController = async (req, res, next) => {
@@ -43,26 +43,36 @@ export const loginController = async (req, res, next) => {
 
 export const getMeController = async (req, res, next) => {
   try {
-    if (!req.user || !req.user.id) {
-      return sendError(res, 'Unauthorized', [], 401)
-    }
-
     const user = await getUserById(req.user.id)
     if (!user || user.isActive === false) {
       return sendError(res, 'Session invalid. Please sign in again.', [], 401)
     }
 
-    return sendSuccess(res, 'Current user profile fetched', {
-      ...user,
-      tenant: req.tenant ? { id: req.tenant.id, name: req.tenant.name, slug: req.tenant.slug } : null,
-    })
+    const tenant = req.tenant ? { id: req.tenant.id, name: req.tenant.name, slug: req.tenant.slug } : null
+    return sendSuccess(res, 'Profile fetched successfully', { ...user, tenant })
   } catch (error) {
-    return next(error)
+    return sendError(res, error.message || 'Could not fetch profile', [], 500)
   }
 }
 
-export const logoutController = async (req, res) => {
-  res.clearCookie('access_token')
-  res.clearCookie('refresh_token')
-  return sendSuccess(res, 'Logged out successfully', { loggedOut: true })
+export const logoutController = async (_req, res) => {
+  res.clearCookie('access_token', { path: '/' })
+  res.clearCookie('refresh_token', { path: '/' })
+  return sendSuccess(res, 'Logged out successfully', null)
+}
+
+export const changePasswordController = async (req, res) => {
+  try {
+    const { currentPassword, newPassword } = req.body || {}
+    await changeUserPassword({
+      userId: req.user?.id,
+      currentPassword,
+      newPassword,
+    })
+    return sendSuccess(res, 'Password updated successfully. Use your new password next time you sign in.', { changed: true })
+  } catch (error) {
+    const message = error.message || 'Could not change password'
+    const status = /incorrect|required|least 8|different|too long|invalid/i.test(message) ? 400 : 500
+    return sendError(res, message, [], status)
+  }
 }

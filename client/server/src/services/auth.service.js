@@ -1,4 +1,4 @@
-import { prisma } from '../config/database.js'
+﻿import { prisma } from '../config/database.js'
 import { comparePassword, hashPassword } from '../utils/crypto.js'
 import { generateAccessToken, generateRefreshToken } from '../utils/jwt.js'
 import { ROLES, getPermissionsForRole } from '../config/rbac.js'
@@ -49,6 +49,26 @@ export const loginUser = async ({ email, password }) => {
     accessToken,
     refreshToken,
   }
+}
+
+export const changeUserPassword = async ({ userId, currentPassword, newPassword }) => {
+  const id = Number(userId)
+  const tenantId = getTenantId()
+  if (!Number.isInteger(id) || id <= 0) throw new Error('Invalid user session')
+  if (!currentPassword || !newPassword) throw new Error('Current password and new password are required')
+  if (String(newPassword).length < 8) throw new Error('New password must be at least 8 characters')
+  if (String(newPassword).length > 128) throw new Error('New password is too long')
+  if (String(currentPassword) === String(newPassword)) throw new Error('New password must be different')
+
+  const user = await prisma.user.findFirst({ where: { id, tenantId } })
+  if (!user || !user.isActive) throw new Error('Account not found or inactive')
+
+  const ok = await comparePassword(currentPassword, user.passwordHash)
+  if (!ok) throw new Error('Current password is incorrect')
+
+  const passwordHash = await hashPassword(newPassword)
+  await prisma.user.update({ where: { id: user.id }, data: { passwordHash } })
+  return { id: user.id }
 }
 
 export const getUserById = async (id) => {

@@ -1,10 +1,10 @@
-import React, { useEffect, useRef, useState } from 'react'
-import { Download, Eye, ImagePlus, Settings, Trash2, Upload } from 'lucide-react'
+﻿import React, { useEffect, useRef, useState } from 'react'
+import { Download, Eye, ImagePlus, KeyRound, Settings, Trash2, Upload } from 'lucide-react'
 import { adminActions, useAdminStore } from '@/features/admin/shared/adminStore'
 import { PageShell, SectionCard, Field, TextInput, SelectInput, TextArea } from '@/features/admin/shared/AdminPrimitives'
 import { Button } from '@/components/ui/Button'
 import { Switch } from '@/components/ui/Switch'
-import { resolveAssetUrl } from '@/services/apiClient'
+import { apiRequest, resolveAssetUrl } from '@/services/apiClient'
 import { uploadBrandAsset } from '@/services/lawService'
 import { splitSiteName } from '@/utils/siteBrand'
 import { ImagePreviewModal } from '@/components/ui/ImagePreviewModal'
@@ -16,6 +16,9 @@ export const WebsiteSettingsPage: React.FC = () => {
   const [uploading, setUploading] = useState<'logo' | 'favicon' | null>(null)
   const [uploadError, setUploadError] = useState('')
   const [preview, setPreview] = useState<{ src: string; title: string; caption?: string } | null>(null)
+  const [pw, setPw] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' })
+  const [pwBusy, setPwBusy] = useState(false)
+  const [pwMsg, setPwMsg] = useState<{ tone: 'ok' | 'err'; text: string } | null>(null)
   const logoInputRef = useRef<HTMLInputElement>(null)
   const faviconInputRef = useRef<HTMLInputElement>(null)
 
@@ -57,6 +60,35 @@ export const WebsiteSettingsPage: React.FC = () => {
     setDraft((prev) => ({ ...prev, [field]: '' }))
     await adminActions.updateSettings({ [field]: '' })
     markSaved()
+  }
+
+  const changePassword = async () => {
+    setPwMsg(null)
+    if (!pw.currentPassword || !pw.newPassword) {
+      setPwMsg({ tone: 'err', text: 'Enter your current password and a new password.' })
+      return
+    }
+    if (pw.newPassword.length < 8) {
+      setPwMsg({ tone: 'err', text: 'New password must be at least 8 characters.' })
+      return
+    }
+    if (pw.newPassword !== pw.confirmPassword) {
+      setPwMsg({ tone: 'err', text: 'New password and confirmation do not match.' })
+      return
+    }
+    setPwBusy(true)
+    try {
+      await apiRequest('/auth/change-password', {
+        method: 'POST',
+        body: { currentPassword: pw.currentPassword, newPassword: pw.newPassword },
+      })
+      setPw({ currentPassword: '', newPassword: '', confirmPassword: '' })
+      setPwMsg({ tone: 'ok', text: 'Password updated. Use the new password next time you sign in.' })
+    } catch (error) {
+      setPwMsg({ tone: 'err', text: error instanceof Error ? error.message : 'Could not change password.' })
+    } finally {
+      setPwBusy(false)
+    }
   }
 
   const brand = splitSiteName(draft.siteName || 'LexQuora')
@@ -146,7 +178,7 @@ export const WebsiteSettingsPage: React.FC = () => {
                   )}
                 </div>
               </div>
-              <p className="mt-2 text-[11px] text-slate-500">PNG, JPEG, WebP or SVG · up to 5 MB (SVG up to 256 KB). Uploading saves and updates the public site immediately.</p>
+              <p className="mt-2 text-[11px] text-slate-500">PNG, JPEG, WebP or SVG A— up to 5 MB (SVG up to 256 KB). Uploading saves and updates the public site immediately.</p>
             </div>
 
             <Field label="Site Name" hint="Used in the public header, footer and browser title."><TextInput value={draft.siteName} onChange={(e) => setDraft({ ...draft, siteName: e.target.value })} /></Field>
@@ -215,6 +247,31 @@ export const WebsiteSettingsPage: React.FC = () => {
               </Field>
             )}
             <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-800 dark:border-emerald-900/40 dark:bg-emerald-950/30 dark:text-emerald-200">Changes are saved to the CMS database and reflected on the public website. Footer-specific content is managed in <strong>Footer Content</strong>.</div>
+          </div>
+        </SectionCard>
+
+        <SectionCard title="Change Password" description="Update the password for your current admin account.">
+          <div className="grid gap-4">
+            <Field label="Current password">
+              <TextInput type="password" autoComplete="current-password" value={pw.currentPassword} onChange={(e) => setPw({ ...pw, currentPassword: e.target.value })} />
+            </Field>
+            <Field label="New password" hint="At least 8 characters.">
+              <TextInput type="password" autoComplete="new-password" value={pw.newPassword} onChange={(e) => setPw({ ...pw, newPassword: e.target.value })} />
+            </Field>
+            <Field label="Confirm new password">
+              <TextInput type="password" autoComplete="new-password" value={pw.confirmPassword} onChange={(e) => setPw({ ...pw, confirmPassword: e.target.value })} />
+            </Field>
+            {pwMsg && (
+              <div className={`rounded-xl border px-4 py-3 text-sm font-semibold ${pwMsg.tone === 'ok' ? 'border-emerald-200 bg-emerald-50 text-emerald-700' : 'border-red-200 bg-red-50 text-red-700'}`}>
+                {pwMsg.text}
+              </div>
+            )}
+            <div className="flex items-center justify-between gap-3">
+              <p className="text-xs text-slate-500">This changes only your own account password.</p>
+              <Button type="button" isLoading={pwBusy} leftIcon={<KeyRound className="h-4 w-4" />} onClick={() => { void changePassword() }}>
+                Update password
+              </Button>
+            </div>
           </div>
         </SectionCard>
       </div>
