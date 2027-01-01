@@ -1,4 +1,4 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { ArrowRight, CheckCircle2, Lock, ShieldCheck, Scale, AlertCircle } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
@@ -47,7 +47,7 @@ export function AdminLoginPage() {
 
       if (response && response.user) {
         setTenantSlug(response.user.tenant?.slug || tenantSlug.trim())
-        login(response.user)
+        login(response.user, response.token)
         navigate(from, { replace: true })
       } else {
         setError('Login failed. Please verify your credentials.')
@@ -106,7 +106,7 @@ export function AdminLoginPage() {
               {[
                 'Role-Based Access Control (RBAC) across 7 specialized admin roles',
                 'Dynamic component visibility controls for desktop, tablet, and mobile',
-                'Audited CMS workflow: Draft → Review → Approved → Published',
+                'Audited CMS workflow: Draft â†’ Review â†’ Approved â†’ Published',
               ].map((point) => (
                 <div key={point} className="flex items-start gap-3 rounded-2xl border border-slate-200/80 bg-white/70 p-3">
                   <div className="mt-0.5 flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">

@@ -2,6 +2,13 @@
 import { loginUser, getUserById, changeUserPassword } from '../services/auth.service.js'
 import { env } from '../config/env.js'
 
+const cookieBase = () => ({
+  httpOnly: true,
+  secure: env.isProduction,
+  sameSite: env.isProduction ? 'none' : 'lax',
+  path: '/',
+})
+
 export const loginController = async (req, res, next) => {
   try {
     const { email, password } = req.body || {}
@@ -13,19 +20,13 @@ export const loginController = async (req, res, next) => {
 
     // HttpOnly cookies are the primary session transport.
     res.cookie('access_token', result.accessToken, {
-      httpOnly: true,
-      secure: env.isProduction,
-      sameSite: 'strict',
+      ...cookieBase(),
       maxAge: 15 * 60 * 1000, // 15 mins
-      path: '/',
     })
 
     res.cookie('refresh_token', result.refreshToken, {
-      httpOnly: true,
-      secure: env.isProduction,
-      sameSite: 'strict',
+      ...cookieBase(),
       maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
-      path: '/',
     })
 
     return sendSuccess(res, 'Login successful', {
@@ -33,7 +34,7 @@ export const loginController = async (req, res, next) => {
         ...result.user,
         tenant: req.tenant ? { id: req.tenant.id, name: req.tenant.name, slug: req.tenant.slug } : null,
       },
-      // Returned for backward-compatible clients; cookie auth is preferred.
+      // Also returned for cross-origin clients where cookies may be blocked.
       token: result.accessToken,
     })
   } catch (error) {
@@ -56,8 +57,9 @@ export const getMeController = async (req, res, next) => {
 }
 
 export const logoutController = async (_req, res) => {
-  res.clearCookie('access_token', { path: '/' })
-  res.clearCookie('refresh_token', { path: '/' })
+  const base = cookieBase()
+  res.clearCookie('access_token', base)
+  res.clearCookie('refresh_token', base)
   return sendSuccess(res, 'Logged out successfully', null)
 }
 

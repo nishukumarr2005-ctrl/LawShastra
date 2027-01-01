@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from 'react'
+﻿import React, { createContext, useContext, useEffect, useState } from 'react'
 import { adminActions } from '@/features/admin/shared/adminStore'
 import { setAuthSession, setTenantSlug } from '@/services/apiClient'
 
@@ -16,7 +16,7 @@ interface AuthContextValue {
   user: AuthUser | null
   isAuthenticated: boolean
   isLoading: boolean
-  login: (userData: AuthUser) => void
+  login: (userData: AuthUser, token?: string) => void
   logout: () => void
   hasPermission: (permission: string) => boolean
 }
@@ -47,10 +47,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [user])
 
-  const login = (userData: AuthUser) => {
+  const login = (userData: AuthUser, token?: string) => {
     setUser(userData)
     setTenantSlug(userData.tenant?.slug || '')
-    setAuthSession(true)
+    setAuthSession(true, token)
     localStorage.setItem('lawshastra_admin_user', JSON.stringify(userData))
     void adminActions.hydrate()
   }
