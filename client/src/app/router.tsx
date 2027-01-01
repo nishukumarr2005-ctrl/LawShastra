@@ -1,22 +1,23 @@
+import React, { Suspense, lazy } from 'react'
 import { Navigate, createBrowserRouter, useLocation } from 'react-router-dom'
 import { MainLayout } from '@/components/layout/MainLayout'
-import { HomePage } from '@/features/home/pages/HomePage'
-import { CategoriesPage } from '@/features/categories/pages/CategoriesPage'
-import { LawDetailPage } from '@/features/categories/pages/LawDetailPage'
-import { PageViewPage } from '@/features/content/pages/PageViewPage'
-import { ArticlesListPage } from '@/features/content/pages/ArticlesListPage'
-import { ArticleDetailPage } from '@/features/content/pages/ArticleDetailPage'
-import { NotFoundPage } from '@/components/common/NotFoundPage'
-import { AdminLoginPage } from '@/features/admin/pages/AdminLoginPage'
+const HomePage = lazy(() => import('@/features/home/pages/HomePage').then(m=>({default:m.HomePage})))
+const CategoriesPage = lazy(() => import('@/features/categories/pages/CategoriesPage').then(m=>({default:m.CategoriesPage})))
+const LawDetailPage = lazy(() => import('@/features/categories/pages/LawDetailPage').then(m=>({default:m.LawDetailPage})))
+const PageViewPage = lazy(() => import('@/features/content/pages/PageViewPage').then(m=>({default:m.PageViewPage})))
+const ArticlesListPage = lazy(() => import('@/features/content/pages/ArticlesListPage').then(m=>({default:m.ArticlesListPage})))
+const ArticleDetailPage = lazy(() => import('@/features/content/pages/ArticleDetailPage').then(m=>({default:m.ArticleDetailPage})))
+const NotFoundPage = lazy(() => import('@/components/common/NotFoundPage').then(m=>({default:m.NotFoundPage})))
+const AdminLoginPage = lazy(() => import('@/features/admin/pages/AdminLoginPage').then(m=>({default:m.AdminLoginPage})))
 import { ProtectedRoute } from '@/components/common/ProtectedRoute'
 import { AdminLayout } from '@/components/layout/admin/AdminLayout'
-import { AdminOverviewPage } from '@/features/admin/dashboard/pages/AdminOverviewPage'
-import { AnalyticsPage } from '@/features/admin/analytics/pages/AnalyticsPage'
-import { AdminCategoriesPage } from '@/features/admin/categories/pages/AdminCategoriesPage'
-import { ArticlesPage } from '@/features/admin/content/pages/ArticlesPage'
-import { LegalResourcesPage } from '@/features/admin/content/pages/LegalResourcesPage'
+const AdminOverviewPage = lazy(() => import('@/features/admin/dashboard/pages/AdminOverviewPage').then(m=>({default:m.AdminOverviewPage})))
+const AnalyticsPage = lazy(() => import('@/features/admin/analytics/pages/AnalyticsPage').then(m=>({default:m.AnalyticsPage})))
+const AdminCategoriesPage = lazy(() => import('@/features/admin/categories/pages/AdminCategoriesPage').then(m=>({default:m.AdminCategoriesPage})))
+const ArticlesPage = lazy(() => import('@/features/admin/content/pages/ArticlesPage').then(m=>({default:m.ArticlesPage})))
+const LegalResourcesPage = lazy(() => import('@/features/admin/content/pages/LegalResourcesPage').then(m=>({default:m.LegalResourcesPage})))
 import { PagesManagementPage } from '@/features/admin/content/pages/PagesManagementPage'
-import { MediaLibraryPage } from '@/features/admin/content/pages/MediaLibraryPage'
+const MediaLibraryPage = lazy(() => import('@/features/admin/content/pages/MediaLibraryPage').then(m=>({default:m.MediaLibraryPage})))
 import { TagsPage } from '@/features/admin/content/pages/TagsPage'
 import { HomepageBuilderPage } from '@/features/admin/website/pages/HomepageBuilderPage'
 import { BannersPage } from '@/features/admin/website/pages/BannersPage'
@@ -29,8 +30,8 @@ import { RolesPage } from '@/features/admin/users/pages/RolesPage'
 import { FeatureFlagsPage } from '@/features/admin/system/pages/FeatureFlagsPage'
 import { WebsiteSettingsPage } from '@/features/admin/system/pages/WebsiteSettingsPage'
 import { TenantManagementPage } from '@/features/admin/system/pages/TenantManagementPage'
-import { ActivityLogsPage } from '@/features/admin/system/pages/ActivityLogsPage'
-import { NotificationsPage } from '@/features/admin/system/pages/NotificationsPage'
+const ActivityLogsPage = lazy(() => import('@/features/admin/system/pages/ActivityLogsPage').then(m=>({default:m.ActivityLogsPage})))
+const NotificationsPage = lazy(() => import('@/features/admin/system/pages/NotificationsPage').then(m=>({default:m.NotificationsPage})))
 import { BackupMaintenancePage } from '@/features/admin/system/pages/BackupMaintenancePage'
 
 /** Redirect legacy paths while keeping query strings and nested segments intact. */
@@ -40,10 +41,12 @@ function LegacyRedirect({ prefix, to }: { prefix: string; to: string }) {
   return <Navigate to={{ pathname: `${to}${suffix}`, search: location.search, hash: location.hash }} replace />
 }
 
+const withSuspense = (node: React.ReactElement) => <Suspense fallback={<div className='min-h-[40vh] grid place-items-center text-slate-400 text-sm'>Loading?</div>}>{node}</Suspense>
+
 export const router = createBrowserRouter([
   {
     path: '/admin/login',
-    element: <AdminLoginPage />,
+    element: withSuspense(<AdminLoginPage  />),
   },
   {
     path: '/admin',
@@ -53,35 +56,35 @@ export const router = createBrowserRouter([
       </ProtectedRoute>
     ),
     children: [
-      { index: true, element: <AdminOverviewPage /> },
-      { path: 'analytics', element: <AnalyticsPage /> },
-      { path: 'activities', element: <ActivityLogsPage /> },
-      { path: 'categories', element: <AdminCategoriesPage /> },
-      { path: 'subcategories', element: <AdminCategoriesPage /> },
-      { path: 'articles', element: <ArticlesPage /> },
-      { path: 'laws', element: <LegalResourcesPage /> },
-      { path: 'pages', element: <PagesManagementPage /> },
-      { path: 'tags', element: <TagsPage /> },
-      { path: 'media', element: <MediaLibraryPage /> },
-      { path: 'homepage-builder', element: <HomepageBuilderPage /> },
-      { path: 'sections', element: <HomepageBuilderPage /> },
-      { path: 'banners', element: <BannersPage /> },
-      { path: 'menus', element: <MenusPage /> },
-      { path: 'footer', element: <FooterPage /> },
-      { path: 'visibility', element: <VisibilityPage /> },
-      { path: 'seo', element: <SeoPage /> },
-      { path: 'redirects', element: <SeoPage /> },
-      { path: 'users', element: <UsersPage /> },
-      { path: 'roles', element: <RolesPage /> },
-      { path: 'permissions', element: <RolesPage /> },
-      { path: 'user-activity', element: <ActivityLogsPage /> },
-      { path: 'feature-flags', element: <FeatureFlagsPage /> },
-      { path: 'settings', element: <WebsiteSettingsPage /> },
-      { path: 'tenants', element: <TenantManagementPage /> },
-      { path: 'audit-logs', element: <ActivityLogsPage /> },
-      { path: 'notifications', element: <NotificationsPage /> },
-      { path: 'backups', element: <BackupMaintenancePage /> },
-      { path: 'maintenance', element: <BackupMaintenancePage /> },
+      { index: true, element: withSuspense(<AdminOverviewPage  />) },
+      { path: 'analytics', element: withSuspense(<AnalyticsPage  />) },
+      { path: 'activities', element: withSuspense(<ActivityLogsPage  />) },
+      { path: 'categories', element: withSuspense(<AdminCategoriesPage  />) },
+      { path: 'subcategories', element: withSuspense(<AdminCategoriesPage  />) },
+      { path: 'articles', element: withSuspense(<ArticlesPage  />) },
+      { path: 'laws', element: withSuspense(<LegalResourcesPage  />) },
+      { path: 'pages', element: withSuspense(<PagesManagementPage  />) },
+      { path: 'tags', element: withSuspense(<TagsPage  />) },
+      { path: 'media', element: withSuspense(<MediaLibraryPage  />) },
+      { path: 'homepage-builder', element: withSuspense(<HomepageBuilderPage  />) },
+      { path: 'sections', element: withSuspense(<HomepageBuilderPage  />) },
+      { path: 'banners', element: withSuspense(<BannersPage  />) },
+      { path: 'menus', element: withSuspense(<MenusPage  />) },
+      { path: 'footer', element: withSuspense(<FooterPage  />) },
+      { path: 'visibility', element: withSuspense(<VisibilityPage  />) },
+      { path: 'seo', element: withSuspense(<SeoPage  />) },
+      { path: 'redirects', element: withSuspense(<SeoPage  />) },
+      { path: 'users', element: withSuspense(<UsersPage  />) },
+      { path: 'roles', element: withSuspense(<RolesPage  />) },
+      { path: 'permissions', element: withSuspense(<RolesPage  />) },
+      { path: 'user-activity', element: withSuspense(<ActivityLogsPage  />) },
+      { path: 'feature-flags', element: withSuspense(<FeatureFlagsPage  />) },
+      { path: 'settings', element: withSuspense(<WebsiteSettingsPage  />) },
+      { path: 'tenants', element: withSuspense(<TenantManagementPage  />) },
+      { path: 'audit-logs', element: withSuspense(<ActivityLogsPage  />) },
+      { path: 'notifications', element: withSuspense(<NotificationsPage  />) },
+      { path: 'backups', element: withSuspense(<BackupMaintenancePage  />) },
+      { path: 'maintenance', element: withSuspense(<BackupMaintenancePage  />) },
     ],
   },
   {
@@ -91,7 +94,7 @@ export const router = createBrowserRouter([
     children: [
       {
         index: true,
-        element: <HomePage />,
+        element: withSuspense(<HomePage  />),
       },
       {
         path: 'courses',
@@ -107,19 +110,19 @@ export const router = createBrowserRouter([
       },
       {
         path: 'bare-acts',
-        element: <CategoriesPage />,
+        element: withSuspense(<CategoriesPage  />),
       },
       {
         path: 'bare-acts/:lawSlug',
-        element: <LawDetailPage />,
+        element: withSuspense(<LawDetailPage  />),
       },
       {
         path: 'articles',
-        element: <ArticlesListPage />,
+        element: withSuspense(<ArticlesListPage  />),
       },
       {
         path: 'articles/:slug',
-        element: <ArticleDetailPage />,
+        element: withSuspense(<ArticleDetailPage  />),
       },
       {
         path: 'insights',
@@ -127,39 +130,39 @@ export const router = createBrowserRouter([
       },
       {
         path: 'pages/:slug',
-        element: <PageViewPage />,
+        element: withSuspense(<PageViewPage  />),
       },
       {
         path: 'about',
-        element: <PageViewPage slug="about" />,
+        element: withSuspense(<PageViewPage slug="about"  />),
       },
       {
         path: 'contact',
-        element: <PageViewPage slug="contact" />,
+        element: withSuspense(<PageViewPage slug="contact"  />),
       },
       {
         path: 'privacy-policy',
-        element: <PageViewPage slug="privacy-policy" />,
+        element: withSuspense(<PageViewPage slug="privacy-policy"  />),
       },
       {
         path: 'terms',
-        element: <PageViewPage slug="terms-of-use" />,
+        element: withSuspense(<PageViewPage slug="terms-of-use"  />),
       },
       {
         path: 'terms-of-use',
-        element: <PageViewPage slug="terms-of-use" />,
+        element: withSuspense(<PageViewPage slug="terms-of-use"  />),
       },
       {
         path: 'disclaimer',
-        element: <PageViewPage slug="disclaimer" />,
+        element: withSuspense(<PageViewPage slug="disclaimer"  />),
       },
       {
         path: 'faq',
-        element: <PageViewPage slug="faq" />,
+        element: withSuspense(<PageViewPage slug="faq"  />),
       },
       {
         path: '*',
-        element: <NotFoundPage />,
+        element: withSuspense(<NotFoundPage  />),
       },
     ],
   },

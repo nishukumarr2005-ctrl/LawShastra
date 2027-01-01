@@ -6,7 +6,6 @@ import rateLimit from 'express-rate-limit'
 import { env } from './config/env.js'
 import { swaggerSpec } from './config/swagger.js'
 import apiRoutes from './routes/index.js'
-import pdfRoutes from './routes/pdf.routes.js'
 import { tenantResolver } from './middlewares/tenant.js'
 import { notFoundHandler } from './middlewares/notFound.js'
 import { errorHandler } from './middlewares/errorHandler.js'
@@ -18,13 +17,15 @@ const allowedOrigins = env.corsOrigin
   .map((o) => o.trim())
   .filter(Boolean)
 
+const isAllowedDevOrigin = (origin) =>
+  env.nodeEnv !== 'production' && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)
+
 const corsOptions = {
   origin(origin, callback) {
-    // allow non-browser/ same-origin requests with no Origin header
+    // allow non-browser / same-origin requests with no Origin header
     if (!origin) return callback(null, true)
     if (allowedOrigins.includes(origin)) return callback(null, true)
-    // allow any localhost dev port
-    if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(origin)) return callback(null, true)
+    if (isAllowedDevOrigin(origin)) return callback(null, true)
     return callback(new Error(`Not allowed by CORS: ${origin}`))
   },
   credentials: true,
@@ -34,11 +35,28 @@ const corsOptions = {
 
 app.use(cors(corsOptions))
 app.options('*', cors(corsOptions))
-// Disable CSP so /api/docs (Swagger UI via CDN + inline init) can load; keep other helmet protections
-app.use(helmet({ contentSecurityPolicy: false }))
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      useDefaults: true,
+      directives: {
+        defaultSrc: ["'self'"],
+        baseUri: ["'self'"],
+        frameAncestors: ["'none'"],
+        objectSrc: ["'none'"],
+        imgSrc: ["'self'", 'data:', 'https:', 'blob:'],
+        scriptSrc: ["'self'", "'unsafe-inline'", 'https://cdn.jsdelivr.net'],
+        styleSrc: ["'self'", "'unsafe-inline'", 'https://cdn.jsdelivr.net', 'https://fonts.googleapis.com'],
+        fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
+        connectSrc: ["'self'", 'https:', 'http:'],
+      },
+    },
+    crossOriginEmbedderPolicy: false,
+  }),
+)
 
 // Lightweight body parsing to avoid body-parser/iconv-lite issues in Workers runtime
-app.use((req, _res, next) => {
+app.use((req, res, next) => {
   const method = (req.method || '').toUpperCase()
   if (!['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) return next()
   const ct = String(req.headers['content-type'] || '').toLowerCase()
@@ -47,14 +65,19 @@ app.use((req, _res, next) => {
     return next()
   }
   let raw = ''
+  let tooLarge = false
   req.setEncoding?.('utf8')
   req.on('data', (chunk) => {
+    if (tooLarge) return
     raw += chunk
-    if (raw.length > 10_000_000) {
-      req.destroy?.()
+    if (raw.length > 1_000_000) {
+      tooLarge = true
     }
   })
   req.on('end', () => {
+    if (tooLarge) {
+      return res.status(413).json({ success: false, message: 'Request body too large', errors: [] })
+    }
     if (!raw) {
       req.body = {}
       return next()
@@ -62,7 +85,7 @@ app.use((req, _res, next) => {
     try {
       req.body = JSON.parse(raw)
     } catch {
-      req.body = {}
+      return res.status(400).json({ success: false, message: 'Invalid JSON body', errors: [] })
     }
     next()
   })
@@ -119,15 +142,33 @@ app.use('/api', tenantResolver)
 app.use('/api/v1/auth', (req, res, next) => getAuthLimiter()(req, res, next))
 app.use('/api/v1', (req, res, next) => getApiLimiter()(req, res, next))
 
+const noStore = (_req, res, next) => {
+  res.setHeader('Cache-Control', 'no-store')
+  next()
+}
+
+const publicCache = (req, res, next) => {
+  if ((req.method || 'GET').toUpperCase() !== 'GET') return next()
+  res.setHeader('Cache-Control', 'public, max-age=60, s-maxage=300, stale-while-revalidate=600')
+  next()
+}
+
+app.use('/api/v1/admin', noStore)
+app.use('/api/v1/auth', noStore)
+
 app.get('/api/health', (req, res) => {
   res.json({ success: true, message: 'API is healthy', data: { status: 'ok' } })
 })
 
+const canExposeDocs = env.nodeEnv !== 'production' || env.exposeDocs === 'true'
+
 app.get('/api/docs.json', (req, res) => {
+  if (!canExposeDocs) return res.status(404).json({ success: false, message: 'Not found', errors: [] })
   res.json(swaggerSpec)
 })
 
 app.get('/api/docs', (req, res) => {
+  if (!canExposeDocs) return res.status(404).json({ success: false, message: 'Not found', errors: [] })
   const spec = swaggerSpec || {}
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
   const groups = {}
@@ -167,7 +208,8 @@ ${sections || '<p>No paths found in spec.</p>'}
   res.type('html').send(html)
 })
 
-app.use('/api/pdf', pdfRoutes)
+// Public GET responses are safe to cache briefly at edge/CDN; admin/auth are no-store.
+app.use(`/api/${env.apiVersion}/public`, publicCache)
 app.use(`/api/${env.apiVersion}`, apiRoutes)
 
 app.use(notFoundHandler)

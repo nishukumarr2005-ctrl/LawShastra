@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react'
 import { adminActions } from '@/features/admin/shared/adminStore'
-import { setTenantSlug } from '@/services/apiClient'
+import { setAuthSession, setTenantSlug } from '@/services/apiClient'
 
 export interface AuthUser {
   id: number
@@ -14,10 +14,9 @@ export interface AuthUser {
 
 interface AuthContextValue {
   user: AuthUser | null
-  token: string | null
   isAuthenticated: boolean
   isLoading: boolean
-  login: (userData: AuthUser, token?: string) => void
+  login: (userData: AuthUser) => void
   logout: () => void
   hasPermission: (permission: string) => boolean
 }
@@ -26,9 +25,7 @@ const AuthContext = createContext<AuthContextValue | null>(null)
 
 export const useAuth = () => {
   const ctx = useContext(AuthContext)
-  if (!ctx) {
-    throw new Error('useAuth must be used within an AuthProvider')
-  }
+  if (!ctx) throw new Error('useAuth must be used within an AuthProvider')
   return ctx
 }
 
@@ -41,43 +38,29 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return null
     }
   })
-
-  const [token, setToken] = useState<string | null>(() => {
-    try {
-      return localStorage.getItem('lawshastra_admin_token')
-    } catch {
-      return null
-    }
-  })
-
   const [isLoading] = useState(false)
 
   useEffect(() => {
-    // Admin CMS data is only needed inside /admin. Hydrating on public pages
-    // with an old token can produce a 401 and interrupt public browsing.
-    const isAdminRoute =
-      typeof window !== 'undefined' && window.location.pathname.startsWith('/admin')
-    if (isAdminRoute && (user || token)) {
+    const isAdminRoute = typeof window !== 'undefined' && window.location.pathname.startsWith('/admin')
+    if (isAdminRoute && user) {
       void adminActions.hydrate()
     }
-  }, [user, token])
+  }, [user])
 
-  const login = (userData: AuthUser, authToken?: string) => {
+  const login = (userData: AuthUser) => {
     setUser(userData)
     setTenantSlug(userData.tenant?.slug || '')
-    if (authToken) {
-      setToken(authToken)
-      localStorage.setItem('lawshastra_admin_token', authToken)
-    }
+    setAuthSession(true)
     localStorage.setItem('lawshastra_admin_user', JSON.stringify(userData))
     void adminActions.hydrate()
   }
 
   const logout = () => {
     setUser(null)
-    setToken(null)
+    setAuthSession(false)
     localStorage.removeItem('lawshastra_admin_user')
     localStorage.removeItem('lawshastra_admin_token')
+    fetch((import.meta.env.VITE_API_BASE_URL || 'https://lexquora-api.amanj0314.workers.dev/api/v1').replace(/\/$/, '') + '/auth/logout', { method: 'POST', credentials: 'include' }).catch(() => {})
   }
 
   const hasPermission = (requiredPermission: string): boolean => {
@@ -87,17 +70,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }
 
   return (
-    <AuthContext.Provider
-      value={{
-        user,
-        token,
-        isAuthenticated: !!user,
-        isLoading,
-        login,
-        logout,
-        hasPermission,
-      }}
-    >
+    <AuthContext.Provider value={{ user, isAuthenticated: !!user, isLoading, login, logout, hasPermission }}>
       {children}
     </AuthContext.Provider>
   )

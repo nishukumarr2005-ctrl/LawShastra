@@ -4,6 +4,7 @@ import { ArrowLeft, CalendarDays, Eye, UserRound } from 'lucide-react'
 import { Container } from '@/components/ui/Container'
 import { ArticleDetailSkeleton } from '@/components/ui/PageSkeletons'
 import { getPublicArticle, recordArticleView, type PublicArticle } from '@/services/lawService'
+import { sanitizeRichHtml } from '@/utils/sanitizeHtml'
 
 export function ArticleDetailPage() {
   const { slug } = useParams<{ slug: string }>()
@@ -102,7 +103,7 @@ export function ArticleDetailPage() {
 
             <div className="mt-8 rounded-[28px] border border-[#EEDFCB] bg-white p-6 shadow-[0_16px_35px_rgba(88,62,24,0.06)] sm:p-10 lg:p-12">
               {article.content ? (
-                <div className="cms-prose" dangerouslySetInnerHTML={{ __html: article.content }} />
+                <div className="cms-prose" dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(article.content) }} />
               ) : (
                 <p className="text-sm leading-7 text-[#6E6A7D]">This article has no content yet.</p>
               )}

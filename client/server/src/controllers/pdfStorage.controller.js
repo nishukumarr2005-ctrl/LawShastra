@@ -18,7 +18,7 @@ const errorStatus = (code) => {
   return 400
 }
 
-const assertTenantKey = (key, res) => {
+const assertTenantKey = (req, res, key) => {
   if (!keyBelongsToTenant(key, req.tenant?.id)) {
     sendError(res, 'File not found', [], 404)
     return false

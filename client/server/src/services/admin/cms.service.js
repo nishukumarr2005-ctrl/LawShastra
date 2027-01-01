@@ -1,4 +1,5 @@
 ﻿import { prisma } from '../../config/database.js'
+import { sanitizeRichHtml } from '../../utils/sanitize.js'
 import {
   isBannerVisible,
   isPublishedStatus,
@@ -99,7 +100,7 @@ const COLLECTIONS = {
       if (b.slug !== undefined || b.title !== undefined) data.slug = asText(b.slug, '') || slugify(b.title || b.slug || 'untitled')
       if (b.categoryId !== undefined) data.categoryId = b.categoryId === null || b.categoryId === '' ? null : toInt(b.categoryId, 0)
       if (b.excerpt !== undefined) data.excerpt = asText(b.excerpt)
-      if (b.content !== undefined) data.content = asText(b.content)
+      if (b.content !== undefined) data.content = sanitizeRichHtml(asText(b.content))
       if (b.status !== undefined) data.status = asText(b.status)
       if (b.author !== undefined) data.author = asText(b.author)
       if (b.tags !== undefined) data.tags = toJson(Array.isArray(b.tags) ? b.tags.map(String) : parseJson(b.tags, []), [])
@@ -131,7 +132,7 @@ const COLLECTIONS = {
       if (b.slug !== undefined || b.title !== undefined) data.slug = asText(b.slug, '') || slugify(b.title || b.slug || 'untitled')
       if (b.status !== undefined) data.status = asText(b.status)
       if (b.template !== undefined) data.template = asText(b.template)
-      if (b.content !== undefined) data.content = asText(b.content)
+      if (b.content !== undefined) data.content = sanitizeRichHtml(asText(b.content))
       return data
     },
     serialize: (row) => row,

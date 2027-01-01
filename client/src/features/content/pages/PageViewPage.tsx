@@ -4,6 +4,7 @@ import { ArrowLeft, CalendarDays } from 'lucide-react'
 import { Container } from '@/components/ui/Container'
 import { PageViewSkeleton } from '@/components/ui/PageSkeletons'
 import { getPublicPage, type PublicPage } from '@/services/lawService'
+import { sanitizeRichHtml } from '@/utils/sanitizeHtml'
 
 type Props = {
   slug?: string
@@ -74,7 +75,7 @@ export function PageViewPage({ slug: fixedSlug }: Props) {
           </div>
           <div className="mt-8 rounded-[28px] border border-[#EEDFCB] bg-white p-6 shadow-[0_16px_35px_rgba(88,62,24,0.06)] sm:p-10 lg:p-12">
             {page.content ? (
-              <div className="cms-prose" dangerouslySetInnerHTML={{ __html: page.content }} />
+              <div className="cms-prose" dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(page.content) }} />
             ) : (
               <p className="text-sm leading-7 text-[#6E6A7D]">This page has no content yet.</p>
             )}

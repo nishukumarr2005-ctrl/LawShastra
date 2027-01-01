@@ -47,7 +47,7 @@ export function AdminLoginPage() {
 
       if (response && response.user) {
         setTenantSlug(response.user.tenant?.slug || tenantSlug.trim())
-        login(response.user, response.token)
+        login(response.user)
         navigate(from, { replace: true })
       } else {
         setError('Login failed. Please verify your credentials.')
@@ -201,26 +201,7 @@ export function AdminLoginPage() {
               </Button>
             </form>
 
-            {/* <div className="mt-6 rounded-2xl border border-dashed border-amber-200 bg-amber-50/50 p-4">
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-100 text-amber-800">
-                    <BookMarked className="h-4 w-4" />
-                  </div>
-                  <div>
-                    <div className="text-xs font-bold text-slate-900">Default Credentials</div>
-                    <div className="text-2xs font-mono text-slate-500">admin@lexquora.in / admin123</div>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={fillDemo}
-                  className="rounded-lg bg-white px-2.5 py-1 text-2xs font-bold text-amber-800 border border-amber-200 hover:bg-amber-100 transition-colors shadow-2xs"
-                >
-                  Auto Fill
-                </button>
-              </div>
-            </div> */}
+
 
             <div className="mt-6 flex items-center justify-center gap-2 text-2xs text-slate-500">
               <Lock className="h-3.5 w-3.5 text-slate-400" />

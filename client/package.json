@@ -34,7 +34,7 @@
     "clsx": "^2.1.1",
     "driver.js": "^1.14.0",
     "lucide-react": "^1.66.0",
-    "pdfjs-dist": "^5.6.205",
+    "pdfjs-dist": "5.7.284",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-hook-form": "^7.91.0",
@@ -53,7 +53,7 @@
     "jsdom": "^29.1.1",
     "oxlint": "^1.89.0",
     "typescript": "~7.0.2",
-    "vite": "^8.3.5",
+    "vite": "8.3.6",
     "vitest": "^5.0.5"
   }
 }

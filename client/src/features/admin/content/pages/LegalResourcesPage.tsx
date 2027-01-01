@@ -30,7 +30,6 @@ import { Dialog } from '@/components/ui/Dialog'
 import { Button } from '@/components/ui/Button'
 import { RichTextEditor } from '@/components/ui/RichTextEditor'
 import { extractPdf, type PdfExtractionResult } from '@/utils/pdfExtraction'
-import { convertPdfToHtmlApi } from '@/services/lawService'
 import { countConvertedPdfPages, mergeConvertedPdfHtml } from '@/utils/pdfHtmlMerge'
 import { cn } from '@/utils/cn'
 
@@ -401,8 +400,7 @@ export const LegalResourcesPage: React.FC = () => {
     const failures: string[] = [...rejected]
     const pendingUploads: PendingPdfUpload[] = []
     const convertedHtmlParts: string[] = []
-    const htmlConversionWarnings: string[] = []
-    const batchId = `batch-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
+        const batchId = `batch-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
     let emptyTextCount = 0
     let openedPages = 0
 
@@ -424,14 +422,8 @@ export const LegalResourcesPage: React.FC = () => {
           batchId,
           pages: result.pages,
         })
-        try {
-          const htmlRes = await convertPdfToHtmlApi(file)
-          if (htmlRes?.html) convertedHtmlParts.push(htmlRes.html)
-        } catch (convErr) {
-          htmlConversionWarnings.push(
-            convErr instanceof Error ? convErr.message : 'Server HTML converter unavailable',
-          )
-        }
+        // Legacy server PDF->HTML conversion removed for security/Workers compatibility.
+        // Page images + extracted text are used instead.
         if (!result.text.trim()) {
           emptyTextCount += 1
           continue
@@ -536,10 +528,7 @@ export const LegalResourcesPage: React.FC = () => {
     }
     if (batchConvertedHtml) {
       parts.push('Pixel-accurate HTML layout generated as an additional fallback.')
-    } else if (htmlConversionWarnings.length) {
-      parts.push(`Layout HTML note: ${htmlConversionWarnings[0]}.`)
-    }
-    if (emptyTextCount) parts.push(`${emptyTextCount} had no selectable text, so only the page images are shown.`)
+    } else if (emptyTextCount) parts.push(`${emptyTextCount} had no selectable text, so only the page images are shown.`)
     if (failures.length) parts.push(`Skipped: ${failures.join('; ')}.`)
     parts.push('Files and layout are saved when you press Save.')
 

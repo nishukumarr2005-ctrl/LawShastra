@@ -1,4 +1,4 @@
-import { API_BASE_URL, apiRequest, getAuthToken, resolveApiUrl } from './apiClient'
+import { API_BASE_URL, apiRequest, resolveApiUrl } from './apiClient'
 import type { PublicArticle, PublicCms, PublicMenu, PublicPage } from '@/types/site'
 
 export type { PublicArticle, PublicCms, PublicMenu, PublicPage }
@@ -113,14 +113,10 @@ export async function uploadLawPdf(
   if (meta.label) params.set('label', meta.label)
   if (meta.pageCount) params.set('pageCount', String(meta.pageCount))
 
-  const token = getAuthToken()
   const response = await fetch(`${API_BASE_URL}/admin/pdfs?${params.toString()}`, {
     method: 'POST',
     credentials: 'include',
-    headers: {
-      'Content-Type': 'application/pdf',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
+    headers: { 'Content-Type': 'application/pdf' },
     body: file,
   })
 
@@ -149,14 +145,10 @@ export async function uploadLawPdfPage(
     width: String(meta.width),
     height: String(meta.height),
   })
-  const token = getAuthToken()
   const response = await fetch(`${API_BASE_URL}/admin/pdfs/pages?${params.toString()}`, {
     method: 'POST',
     credentials: 'include',
-    headers: {
-      'Content-Type': blob.type || 'image/webp',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
+    headers: { 'Content-Type': blob.type || 'image/webp' },
     body: blob,
   })
 
@@ -172,14 +164,10 @@ export async function uploadLawPdfPage(
 
 /** Upload a logo or favicon image for the public website. Returns an API-relative URL. */
 export async function uploadBrandAsset(file: File): Promise<{ key: string; url: string; contentType: string; size: number }> {
-  const token = getAuthToken()
   const response = await fetch(`${API_BASE_URL}/admin/assets`, {
     method: 'POST',
     credentials: 'include',
-    headers: {
-      'Content-Type': file.type || 'image/png',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
+    headers: { 'Content-Type': file.type || 'image/png' },
     body: file,
   })
 
@@ -211,15 +199,12 @@ export async function convertPdfToHtmlApi(file: File): Promise<PdfToHtmlResponse
   const customBase = (import.meta.env.VITE_PDF_CONVERTER_URL || '').replace(/\/$/, '')
   const apiRoot = customBase || API_BASE_URL.replace(/\/v\d+$/i, '')
   const endpoint = `${apiRoot}/pdf/convert?format=json`
-  const token = getAuthToken()
-
   const formData = new FormData()
   formData.append('pdf', file)
 
   const response = await fetch(endpoint, {
     method: 'POST',
-    credentials: 'include',
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    credentials: 'include',
     body: formData,
   })
 
@@ -236,11 +221,9 @@ export async function convertPdfToHtmlApi(file: File): Promise<PdfToHtmlResponse
 /** Remove a stored PDF that was uploaded but never attached to a resource. */
 export async function deleteLawPdf(key: string): Promise<void> {
   if (!key) return
-  const token = getAuthToken()
   await fetch(`${API_BASE_URL}/admin/pdfs/${encodeURIComponent(key)}`, {
     method: 'DELETE',
-    credentials: 'include',
-    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    credentials: 'include',
   })
 }
 

@@ -1,4 +1,5 @@
 import { prisma } from '../config/database.js'
+import { sanitizeRichHtml } from '../utils/sanitize.js'
 import { deletePdfByKey, isPdfKey, isPdfPageKey } from './pdfStorage.service.js'
 import {
   CONTENT_STATUS,
@@ -268,14 +269,14 @@ export const createLaw = async (payload = {}) => {
       status: toDbStatus(payload.status || 'Draft'),
       pdfUrl: payload.pdfUrl || null,
       pdfExtractedText: payload.pdfExtractedText || null,
-      pdfHtml: payload.pdfHtml || null,
+      pdfHtml: payload.pdfHtml ? sanitizeRichHtml(payload.pdfHtml) : null,
       subcategories: {
         create: legalSubcategories.map((name) => ({ name })),
       },
       chapters: {
         create: chapters.map((chapter) => ({
           title: chapter.title || 'Untitled chapter',
-          content: chapter.content || '',
+          content: sanitizeRichHtml(chapter.content || ''),
         })),
       },
       ...(legalPdfs.length
@@ -322,7 +323,7 @@ export const updateLaw = async (id, payload = {}) => {
       status: payload.status ? toDbStatus(payload.status) : existing.status,
       pdfUrl: payload.pdfUrl ?? existing.pdfUrl,
       pdfExtractedText: payload.pdfExtractedText ?? existing.pdfExtractedText,
-      pdfHtml: payload.pdfHtml ?? existing.pdfHtml,
+      pdfHtml: payload.pdfHtml !== undefined ? (payload.pdfHtml ? sanitizeRichHtml(payload.pdfHtml) : null) : existing.pdfHtml,
     },
     include: {
       category: true,
@@ -347,7 +348,7 @@ export const updateLaw = async (id, payload = {}) => {
       data: payload.chapters.map((chapter) => ({
         lawId: updated.id,
         title: chapter.title || 'Untitled chapter',
-        content: chapter.content || '',
+        content: sanitizeRichHtml(chapter.content || ''),
       })),
     })
   }

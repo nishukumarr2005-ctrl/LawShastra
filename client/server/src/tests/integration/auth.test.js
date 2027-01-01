@@ -19,7 +19,7 @@ describe('Authentication and RBAC Endpoints', () => {
     expect(res.body.success).toBe(false)
   })
 
-  it('allows access to /api/v1/auth/me with a valid Bearer token', async () => {
+  it('rejects token-only access when the user record is not active/present', async () => {
     const permissions = getPermissionsForRole(ROLES.SUPER_ADMIN)
     const token = generateAccessToken({
       id: 999,
@@ -33,11 +33,8 @@ describe('Authentication and RBAC Endpoints', () => {
       .get('/api/v1/auth/me')
       .set('Authorization', `Bearer ${token}`)
 
-    expect(res.status).toBe(200)
-    expect(res.body.success).toBe(true)
-    expect(res.body.data.email).toBe('admin@lexquora.in')
-    expect(res.body.data.role).toBe(ROLES.SUPER_ADMIN)
-    expect(res.body.data.permissions).toContain('*')
+    expect(res.status).toBe(401)
+    expect(res.body.success).toBe(false)
   })
 
   it('enforces RBAC permissions: rejects user with insufficient permissions', async () => {

@@ -1,5 +1,6 @@
 import { sendSuccess, sendError } from '../utils/response.js'
 import { loginUser, getUserById } from '../services/auth.service.js'
+import { env } from '../config/env.js'
 
 export const loginController = async (req, res, next) => {
   try {
@@ -10,20 +11,21 @@ export const loginController = async (req, res, next) => {
 
     const result = await loginUser({ email, password })
 
-    // Set secure HttpOnly cookies for session storage
-    const isProduction = process.env.NODE_ENV === 'production'
+    // HttpOnly cookies are the primary session transport.
     res.cookie('access_token', result.accessToken, {
       httpOnly: true,
-      secure: isProduction,
+      secure: env.isProduction,
       sameSite: 'strict',
       maxAge: 15 * 60 * 1000, // 15 mins
+      path: '/',
     })
 
     res.cookie('refresh_token', result.refreshToken, {
       httpOnly: true,
-      secure: isProduction,
+      secure: env.isProduction,
       sameSite: 'strict',
       maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+      path: '/',
     })
 
     return sendSuccess(res, 'Login successful', {
@@ -31,6 +33,7 @@ export const loginController = async (req, res, next) => {
         ...result.user,
         tenant: req.tenant ? { id: req.tenant.id, name: req.tenant.name, slug: req.tenant.slug } : null,
       },
+      // Returned for backward-compatible clients; cookie auth is preferred.
       token: result.accessToken,
     })
   } catch (error) {
@@ -44,18 +47,9 @@ export const getMeController = async (req, res, next) => {
       return sendError(res, 'Unauthorized', [], 401)
     }
 
-    let user = await getUserById(req.user.id)
-    if (!user) {
-      // Fallback to verified token payload if DB record is not accessible
-      user = {
-        id: req.user.id,
-        tenantId: req.user.tenantId || req.tenant?.id || 1,
-        name: req.user.name || 'Admin User',
-        email: req.user.email,
-        role: req.user.role,
-        isActive: true,
-        permissions: req.user.permissions,
-      }
+    const user = await getUserById(req.user.id)
+    if (!user || user.isActive === false) {
+      return sendError(res, 'Session invalid. Please sign in again.', [], 401)
     }
 
     return sendSuccess(res, 'Current user profile fetched', {

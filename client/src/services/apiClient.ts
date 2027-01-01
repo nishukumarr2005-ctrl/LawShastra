@@ -1,14 +1,22 @@
-export const API_BASE_URL = (
+﻿export const API_BASE_URL = (
   import.meta.env.VITE_API_BASE_URL || 'https://lexquora-api.amanj0314.workers.dev/api/v1'
 ).replace(/\/$/, '')
 
-export function getAuthToken(): string | null {
+export function setAuthSession(active: boolean) {
   try {
-    return localStorage.getItem('lawshastra_admin_token')
+    if (active) localStorage.setItem('lawshastra_admin_session', '1')
+    else localStorage.removeItem('lawshastra_admin_session')
+  } catch {}
+}
+
+export function hasAuthSession(): boolean {
+  try {
+    return localStorage.getItem('lawshastra_admin_session') === '1'
   } catch {
-    return null
+    return false
   }
 }
+export function getAuthToken(): string | null { return null }
 
 const TENANT_KEY = 'lawshastra_tenant_slug'
 
@@ -63,7 +71,6 @@ export async function apiRequest<T>(
 ): Promise<T> {
   // Public reads opt out of the admin bearer token so they always receive the
   // public response shape (rendered page images, no internal PDF references).
-  const token = options.auth === false ? null : getAuthToken()
   const tenantSlug = getTenantSlug()
   const tenantHost = typeof window !== 'undefined' ? window.location.host : ''
 
@@ -72,7 +79,7 @@ export async function apiRequest<T>(
     credentials: 'include',
     headers: {
       'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      // Bearer token intentionally not sent from localStorage; cookie auth is primary.
       ...(tenantSlug ? { 'x-tenant-slug': tenantSlug } : {}),
       ...(tenantHost ? { 'x-tenant-host': tenantHost } : {}),
     },
@@ -102,7 +109,7 @@ export async function apiRequest<T>(
   }
 
   if (response.status === 429) {
-    // Don't clear auth on throttling — the credentials are still valid.
+    // Don't clear auth on throttling â€” the credentials are still valid.
     throw new Error('Too many requests. Please wait a moment and try again.')
   }
 

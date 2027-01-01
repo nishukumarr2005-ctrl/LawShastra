@@ -33,6 +33,7 @@ import { recordRecentAct } from '@/hooks/useRecentlyViewed'
 import { startSiteTour } from '@/features/tour/tour'
 import { getPublicLawBySlug, getPublicLaws, recordLawView, type LawApiItem, type LawPdfPage } from '@/services/lawService'
 import { resolveApiUrl, resolveAssetUrl } from '@/services/apiClient'
+import { sanitizeRichHtml } from '@/utils/sanitizeHtml'
 
 type ApiChapter = { id?: number; title: string; content: string }
 
@@ -650,7 +651,7 @@ export function LawDetailPage() {
                   {/<[a-z][\s\S]*>/i.test(fullText) ? (
                     <div
                       className="law-rich max-w-[76ch] px-4 py-6 text-[14px] leading-[1.85] text-[#3F3B48] md:px-7 md:py-8"
-                      dangerouslySetInnerHTML={{ __html: fullText }}
+                      dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(fullText) }}
                     />
                   ) : (
                     <div className="max-w-[76ch] whitespace-pre-wrap px-4 py-6 text-[14px] leading-[1.85] text-[#3F3B48] md:px-7 md:py-8">
@@ -733,7 +734,7 @@ export function LawDetailPage() {
                         <div className="border-t border-[#EFE9E0] bg-[#FFFCF8] px-4 py-5 md:px-7 md:py-7">
                           {chapter.content ? (
                             /<\/?[a-z][\s\S]*>/i.test(chapter.content) ? (
-                              <div className="law-rich max-w-[76ch] text-[14px] leading-[1.85] text-[#3F3B48]" dangerouslySetInnerHTML={{ __html: chapter.content }} />
+                              <div className="law-rich max-w-[76ch] text-[14px] leading-[1.85] text-[#3F3B48]" dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(chapter.content) }} />
                             ) : (
                               <div className="max-w-[76ch] whitespace-pre-wrap text-[14px] leading-[1.85] text-[#3F3B48]">{chapter.content}</div>
                             )
